@@ -24,7 +24,7 @@
 --bg:light-dark(#ffffff,#0f1624);--ink:light-dark(#1a1d24,#e6eaf0);--soft:light-dark(#5f6673,#9ba5b5);
 --line:light-dark(#e1e5ec,#243046);--panel:light-dark(#f2f5f9,#172133);
 --bar:light-dark(#1b2a4a,#0b1322);--barink:#f3f6fb;--accent:light-dark(#2a4f8f,#8fb3ea);
---gold:#c79a3b;--red:light-dark(#b0101f,#ff7a7a);--fs:21px;--lh:2.2;--tf:"Crimson Pro",Georgia,serif;--vnc:var(--accent);--mw:720px}
+--gold:#c79a3b;--red:light-dark(#b0101f,#ff7a7a);--fs:21px;--lh:2.2;--tf:"TeX Gyre Schola","Century Schoolbook",Georgia,serif;--vnc:var(--accent);--mw:720px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=sepia]{color-scheme:light;--bg:#f6eedc;--ink:#3d2f22;--soft:#7d6a55;--line:#e3d5b8;--panel:#eee3c9;--bar:#4a3020;--accent:#8a3b1c}
 :root[data-theme=black]{color-scheme:dark;--bg:#000;--ink:#e8e2da;--soft:#9a928a;--line:#262324;--panel:#121011;--bar:#120910}
@@ -132,7 +132,7 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .chip:hover{border-color:var(--soft)}
-.sample{font:600 18px "Crimson Pro",Georgia,serif;padding:0 .15em}
+.sample{font:600 18px var(--tf);padding:0 .15em}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{position:relative}
 .seg input{position:absolute;opacity:0;inset:0;margin:0}
@@ -3139,7 +3139,7 @@ addEventListener("keydown", e => { if ($("#layer").innerHTML || e.target.closest
 // ================================================================ display settings (kept on this device)
 // [label, Google Fonts family to load (or ""), CSS font stack]
 const FONTS = {
-  crimson: ["Crimson Pro", "Crimson Pro"], schoolbook: ["Century Schoolbook", "", `"Century Schoolbook","TeX Gyre Schola","Century Schoolbook L",serif`],
+  schoolbook: ["Century Schoolbook", "", `"TeX Gyre Schola","Century Schoolbook","Century Schoolbook L",serif`], crimson: ["Crimson Pro", "Crimson Pro"],
   garamond: ["EB Garamond", "EB Garamond"], lora: ["Lora", "Lora"], literata: ["Literata", "Literata"],
   source: ["Source Serif", "Source Serif 4"], merri: ["Merriweather", "Merriweather"], georgia: ["Georgia", "", "Georgia,'Times New Roman',serif"],
   inter: ["Inter (sans)", "Inter"], atkinson: ["Atkinson Hyperlegible", "Atkinson Hyperlegible"],
@@ -3155,16 +3155,17 @@ const SWATCHES = ["#ffffff", "#fbf6ea", "#f6eedc", "#f1e4c6", "#eeeeeb", "#e9f2e
   "#1d3b2a", "#2e5d3a", "#2e8b57", "#7fb88f", "#138a8a", "#0f4c5c", "#0a111b", "#16212f",
   "#1d2c4c", "#2f5d8a", "#1f5fbf", "#3a9ad9", "#8fb6e8", "#2d1b4e", "#4b2a7b", "#7b3fa0"];
 const THEMES = [["auto", "Match device"], ["light", "Light"], ["sepia", "Sepia"], ["paper", "Paper"], ["dark", "Dark"], ["night", "Night blue"], ["black", "Black"]];
-const DDEF = {mode: "chapter", theme: "auto", font: "crimson", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on", page: "", ink: "", bar: "", barink: "", title: "", accent: "", vnc: "", redc: "", ital: ""};
+const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on", page: "", ink: "", bar: "", barink: "", title: "", accent: "", vnc: "", redc: "", ital: ""};
 const LOOK = ["theme", "font", ...COLOR_ROWS.map(r => r[0])];   // what a saved theme remembers
 let D = {...DDEF, fs: LS.get("kjvmark.fs", 21), ...LS.get("kjvmark.disp", {})};
 if (D.vnc === "soft") D.vnc = "#9a9a9a";
+if (!LS.get("kjvmark.font2", 0)) { LS.set("kjvmark.font2", 1); if (D.font === "crimson") D.font = "schoolbook"; }   // Century Schoolbook became the default
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || "");
 const loadedFonts = new Set(["Crimson Pro", "Inter"]);
 function applyDisplay(){
   const r = document.documentElement, st = r.style;
   if (D.theme === "auto") delete r.dataset.theme; else r.dataset.theme = D.theme;
-  const f = FONTS[D.font] || FONTS.crimson;
+  const f = FONTS[D.font] || FONTS[DDEF.font];
   if (f[1] && !loadedFonts.has(f[1])) {
     loadedFonts.add(f[1]);
     const l = document.createElement("link"); l.rel = "stylesheet";
@@ -3192,6 +3193,30 @@ function contrast(a, b){
 const probe = css => { const el = document.createElement("span"); el.style.color = css; el.hidden = true; document.body.append(el); const c = getComputedStyle(el).color; el.remove();
   const m = c.match(/[\d.]+/g); return m ? "#" + m.slice(0, 3).map(x => Math.round(+x).toString(16).padStart(2, "0")).join("") : "#000000"; };
 const colorNow = k => { const r = COLOR_ROWS.find(x => x[0] === k); return probe(`var(${r[2]}${r[3] ? "," + r[3] : ""})`); };
+// Your own fonts: the files stay on this device (IndexedDB) and join the font list.
+let myFonts = [];   // [{id, name}]
+const fontDB = () => new Promise((res, rej) => { const r = indexedDB.open("kjvmark", 1); r.onupgradeneeded = () => r.result.createObjectStore("fonts", {keyPath: "id"}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const fontTx = async (mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction("fonts", mode), q = fn(tx.objectStore("fonts")); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
+async function addFontFace(f){ const face = new FontFace("U-" + f.id, f.data); await face.load(); document.fonts.add(face); FONTS["u" + f.id] = [f.name, "", `"U-${f.id}",Georgia,serif`]; }
+async function loadMyFonts(){
+  try { for (const f of await fontTx("readonly", st => st.getAll()) || []) { try { await addFontFace(f); myFonts.push({id: f.id, name: f.name}); } catch {} } } catch {}
+  if (FONTS[D.font] && String(D.font).startsWith("u")) { applyDisplay(); renderText(); }
+}
+async function importFont(file){
+  if (!file) return false;
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) { toast("Choose a font file: .ttf, .otf, .woff or .woff2."); return false; }
+  if (file.size > 8e6) { toast("That font file is too large (over 8 MB)."); return false; }
+  const data = await file.arrayBuffer(), id = Date.now().toString(36), name = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim().slice(0, 40) || "My font";
+  try { await addFontFace({id, name, data}); } catch { toast("That file couldn't be read as a font."); return false; }
+  try { await fontTx("readwrite", st => st.put({id, name, data})); } catch { toast("The font works for now, but this device wouldn't keep it after you close the app."); }
+  myFonts.push({id, name}); D.font = "u" + id; applyDisplay(); renderText(); toast(`Added “${name}”`); return true;
+}
+async function removeFont(id){
+  try { await fontTx("readwrite", st => st.delete(id)); } catch {}
+  const gone = myFonts.find(f => f.id === id); myFonts = myFonts.filter(f => f.id !== id); delete FONTS["u" + id];
+  if (D.font === "u" + id) { D.font = DDEF.font; applyDisplay(); renderText(); }
+  if (gone) toast(`Removed “${gone.name}”`);
+}
 let myThemes = LS.get("kjvmark.mythemes", []), dispTab = "theme";
 function openDisplay(openRow){
   const preview = `<div class="dprev" aria-hidden="true"><div class="mbar"><span>‹</span><span>John 3 ▾</span><span>Aa</span></div><div class="mpage"><div class="mtitle">John 3</div>
@@ -3210,7 +3235,11 @@ function openDisplay(openRow){
       <div id="dwarn"></div><div class="row" style="margin-top:12px"><button class="btn sm" id="cclear">Clear my colors</button></div></div>`;
   if (T === "text") h += `<div class="sec" style="border:0"><p class="lab">Reading</p>${radios("dmode", [["chapter", "Chapter by chapter"], ["scroll", "Continuous scroll"], ["pages", "Turn pages"]], readMode())}
       <p class="hint" style="margin:4px 0 0">${readMode() === "scroll" ? "Keep scrolling: the next chapter follows on, and the one before is above." : readMode() === "pages" ? "Swipe sideways, or use ‹ ›, to turn pages. The last page leads into the next chapter." : "One chapter at a time, with Previous and Next at the end."}</p></div>
-    <div class="sec"><p class="lab">Font</p>${radios("dfont", Object.entries(FONTS).map(([k, v]) => [k, v[0]]), D.font, (v, l) => `<b style="font-weight:inherit;font-family:${FONTS[v][2] || `'${FONTS[v][1]}',serif`}">${esc(l)}</b>`)}</div>
+    <div class="sec"><p class="lab">Font</p>${radios("dfont", Object.entries(FONTS).map(([k, v]) => [k, v[0]]), FONTS[D.font] ? D.font : DDEF.font, (v, l) => `<b style="font-weight:inherit;font-family:${esc(FONTS[v][2] || `'${FONTS[v][1]}',serif`)}">${esc(l)}</b>`)}
+      <p class="lab" style="margin-top:14px">Your own fonts</p>
+      ${myFonts.map(f => `<div class="onw"><span class="grow" style="font-family:'U-${esc(f.id)}',serif;font-size:18px">${esc(f.name)}</span><button class="btn sm" data-fontrm="${esc(f.id)}">Remove</button></div>`).join("")}
+      <label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">Add a font file…<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden></label>
+      <p class="hint">Use a font file you have (.ttf, .otf, .woff or .woff2). It's kept on this device only, and isn't part of backups.</p></div>
     <div class="sec"><p class="lab">Size</p><div class="row"><button class="btn sm" id="fsm" aria-label="Smaller text">A−</button><input type="range" id="dfs" min="14" max="34" step="1" value="${D.fs}" style="flex:1" aria-label="Text size"><button class="btn sm" id="fsp" aria-label="Larger text">A+</button></div>
       <p class="lab" style="margin-top:12px">Line spacing</p>${radios("dlh", [["1.8", "Compact"], ["2.2", "Normal"], ["2.6", "Airy"]], D.lh)}
       <p class="lab" style="margin-top:12px">Text width</p>${radios("dmw", [["600", "Narrow"], ["720", "Normal"], ["900", "Wide"]], D.mw)}
@@ -3233,6 +3262,7 @@ function openDisplay(openRow){
   p.addEventListener("change", e => {
     const t = e.target;
     if (t.name === "dmode") { D.mode = t.value; applyDisplay(); const y = p.scrollTop; openDisplay(); const np = $(".panel"); if (np) np.scrollTop = y; return; }
+    if (t.id === "fontfile") { importFont(t.files[0]).then(ok => { if (ok && $(".dprev")) redraw(); }); return; }
     const map = {dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
     if (t.name === "dtheme") {
@@ -3256,6 +3286,7 @@ function openDisplay(openRow){
   });
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.fontrm) { removeFont(t.dataset.fontrm).then(() => { if ($(".dprev")) redraw(); }); return; }
     if (t.dataset.row) return redraw(openRow === t.dataset.row ? null : t.dataset.row);
     if (t.dataset.col !== undefined) { set(openRow, t.dataset.col); return redraw(openRow); }
     if (t.id === "fsm" || t.id === "fsp") { set("fs", D.fs + (t.id === "fsp" ? 1 : -1)); p.querySelector("#dfs").value = D.fs; return; }
@@ -3286,7 +3317,7 @@ async function start(hot){
   setTimeout(() => loadStrongs().catch(() => {}), 4000);
   if (!VERS.some(v => v.id === VER)) { VER = "kjv"; LS.set("kjvmark.ver", VER); }
   if (PAR && !VERS.some(v => v.id === PAR)) PAR = "";
-  renderVerLabel(); autoDownload();
+  renderVerLabel(); autoDownload(); loadMyFonts();
   if (OFFLINE) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.storage?.persist?.().catch?.(() => {}); } catch {} }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
