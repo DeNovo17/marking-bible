@@ -89,7 +89,9 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .above,.below{position:absolute;left:50%;top:-.95em;transform:translateX(-50%);line-height:1;pointer-events:none;white-space:nowrap}
 .below{top:1.12em}
 .behind{position:absolute;inset:-.15em 0;display:flex;align-items:center;justify-content:center;z-index:-1;pointer-events:none;opacity:.4;overflow:visible}
-.behind .sy{width:1.55em;height:1.55em;stroke-width:1.8}
+.behind .sy{width:1.55em;height:1.55em;stroke-width:1.8;flex:none}
+.sy.szs{width:.58em;height:.58em}.sy.szl{width:1.15em;height:1.15em;vertical-align:-.2em}
+.behind .sy.szs{width:1.1em;height:1.1em}.behind .sy.szl{width:2.1em;height:2.1em}
 svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 svg.links g{opacity:.22;transition:opacity .2s}
 svg.links g.on{opacity:1}
@@ -315,10 +317,19 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 .snote{display:flex;align-items:center;gap:1px;border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:8px;padding:3px 6px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .snote svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 .snote.on{color:var(--accent);border-color:var(--accent)}
+.sflags{display:flex;gap:2px}
+.sflag{border:0;background:none;padding:3px;border-radius:7px;color:var(--soft);cursor:pointer;min-width:28px;min-height:28px;display:grid;place-items:center}
+.sflag svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.sflag.f-star.on{color:#d4a017}.sflag.f-star.on svg{fill:#f2c94c}
+.sflag.f-key.on{color:var(--accent)}.sflag.f-key.on svg{stroke-width:2.4}
+.sit.iskey .sbody{border-left:3px solid var(--accent);padding-left:8px}
+.keytag{display:block;font:700 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.sfilt{margin:10px 0 2px;gap:6px}.sfilt span{min-height:32px;padding:4px 10px;font-size:13.5px}
 .scomp{position:sticky;bottom:0;z-index:2;box-shadow:0 40px 0 var(--bg);background:var(--bg);padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin:0 -2px}
 .seg.stype{gap:5px}
 .seg.stype label{flex:none}
 .seg.stype span{white-space:nowrap;min-height:34px;padding:5px 10px;font-size:13.5px}
+.spick[hidden]{display:none}
 .spick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:44px;font-weight:600}
 .spick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rpc{font-size:15px;margin:0 0 10px;color:var(--soft)}
@@ -456,11 +467,11 @@ const isHex = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 // A mark can combine styles, one from each group (a highlight + a curved line above + a box, say).
 const STYLE_GROUPS = [
  ["fill", "Highlight", [["hl","Full"],["hlsoft","Light"],["hlstrong","Strong"],["half","Bottom half"],["halftop","Top half"],["hlmid","Middle band"],["hlround","Rounded"],["hlfade","Fading"]]],
- ["under", "Under the word", [["ul","Line"],["thick","Thick"],["dul","Double"],["dash","Dashed"],["dot","Dotted"],["wavy","Wavy"],["zig","Jagged"],["curveu","Curved"]]],
- ["over", "Above the word", [["over","Line"],["thickover","Thick"],["dashover","Dashed"],["curveo","Curved"],["archo","Arch"]]],
- ["frame", "Around the word", [["box","Box"],["dbox","Double box"],["dashbox","Dashed box"],["circle","Circle"],["brk","Brackets"]]],
+ ["under", "Under the word", [["ul","Line"],["thick","Thick"],["dul","Double"],["dash","Dashed"],["dot","Dotted"],["wavy","Wavy"],["zig","Jagged"],["curveu","Curved"],["arrowu","Arrow"]]],
+ ["over", "Above the word", [["over","Line"],["thickover","Thick"],["dashover","Dashed"],["wavyo","Wavy"],["curveo","Curved"],["archo","Arch"],["roof","Roof (tent)"]]],
+ ["frame", "Around the word", [["box","Box"],["rbox","Rounded box"],["dbox","Double box"],["dashbox","Dashed box"],["circle","Circle"],["cloud","Cloud"],["banner","Banner"],["brk","Brackets"]]],
  ["word", "The word itself", [["text","Colored & bold"],["tcolor","Colored"]]],
- ["through", "Through the word", [["strike","Strike-through"],["dstrike","Double strike"],["xout","Crossed out (X)"]]],
+ ["through", "Through the word", [["strike","Strike-through"],["dstrike","Double strike"],["slash","Slash"],["xout","Crossed out (X)"]]],
 ];
 const STYLE_GROUP = Object.fromEntries(STYLE_GROUPS.flatMap(([g, , l]) => l.map(([v]) => [v, g])));
 const STYLE_NAME = Object.fromEntries(STYLE_GROUPS.flatMap(([, gl, l]) => l.map(([v, n]) => [v, n === "Full" || n === "Line" ? gl.split(" ")[0] === "Highlight" ? "Highlight" : `${n} ${gl.toLowerCase()}` : `${n} ${gl === "Highlight" ? "highlight" : gl === "The word itself" ? "" : gl.toLowerCase()}`.trim()])));
@@ -542,6 +553,26 @@ const SYMS = {
  temple:["Temple","<path d=\"M2.5 9L12 3l9.5 6z\"/><path d=\"M4 9.5v10M9 9.5v10M15 9.5v10M20 9.5v10M2 21.5h20\" fill=\"none\"/>"],
  ark:["Ark (Noah)","<path d=\"M1.5 13.5h21L19 19.5H5z\"/><path d=\"M5.5 13.5V9h13v4.5M8 9V6.5h8V9\" fill=\"none\"/>"],
  mouth:["Mouth (spoke, said)","<path d=\"M2 12c3-3.5 6-4 8-3l2 1 2-1c2-1 5-.5 8 3-3 4-6.5 6-10 6s-7-2-10-6z\"/><path d=\"M2 12c4 1.5 16 1.5 20 0\" fill=\"none\"/>"],
+ davidstar:["Star of David (Israel, Jew)","<path d=\"M12 2.5l8.5 14.5h-17z\"/><path d=\"M12 21.5l8.5-14.5h-17z\"/>"],
+ bulb:["Light bulb (light)","<path d=\"M8.5 15c-2-1.6-3.5-3.6-3.5-6.5a7 7 0 0 1 14 0c0 2.9-1.5 4.9-3.5 6.5z\"/><path d=\"M9 18h6M9.5 21h5\" fill=\"none\"/>"],
+ dollar:["Dollar sign (money, wages)","<path d=\"M16.5 6.5c-1-1.5-2.7-2-4.5-2-2.5 0-4.5 1.3-4.5 3.5 0 4.5 9 2.5 9 7.5 0 2.2-2 3.5-4.5 3.5-2 0-3.8-.7-4.8-2.3M12 2v20\" fill=\"none\"/>"],
+ megaphone:["Megaphone (proclaim, prophet)","<path d=\"M3 9.5h4l10-5.5v16l-10-5.5H3z\"/><path d=\"M7 15l1.5 5.5h3L10 15.5M20.5 9.5v5\" fill=\"none\"/>"],
+ male:["Man (husband)","<circle cx=\"10\" cy=\"14\" r=\"6\"/><path d=\"M14.5 9.5L21 3M15.5 3H21v5.5\" fill=\"none\"/>"],
+ female:["Woman (wife)","<circle cx=\"12\" cy=\"9\" r=\"6\"/><path d=\"M12 15v7M8.5 18.5h7\" fill=\"none\"/>"],
+ angel:["Angel","<ellipse cx=\"12\" cy=\"3\" rx=\"3.5\" ry=\"1.2\" fill=\"none\"/><circle cx=\"12\" cy=\"8\" r=\"2.5\"/><path d=\"M12 10.5v6M8.5 21.5l3.5-5 3.5 5\" fill=\"none\"/><path d=\"M12 12.5L3 9.5l2.5 6zM12 12.5l9-3-2.5 6z\"/>"],
+ octagon:["Stop sign (sign)","<path d=\"M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z\"/>"],
+ nosign:["Circle slash (sin, not)","<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M5.3 5.3l13.4 13.4\" fill=\"none\"/>"],
+ uparrow:["Up arrow (arise, raise)","<path d=\"M12 21V4M5.5 10L12 3.5 18.5 10\" fill=\"none\"/>"],
+ downarrow:["Down arrow (come down, fall)","<path d=\"M12 3v17M5.5 14L12 20.5 18.5 14\" fill=\"none\"/>"],
+ uturn:["U-turn (return, repent)","<path d=\"M18 21V10a6 6 0 0 0-12 0v3\" fill=\"none\"/><path d=\"M2.5 10.5L6 14.5l3.5-4\" fill=\"none\"/>"],
+ broken:["Broken heart (hate)","<path d=\"M12 20.5S3 15 3 8.8A4.6 4.6 0 0 1 12 6.5a4.6 4.6 0 0 1 9 2.3c0 6.2-9 11.7-9 11.7z\"/><path d=\"M12 6.5l-2 4 3.5 2.5-2 4\" fill=\"none\"/>"],
+ bowl:["Incense bowl (prayer)","<path d=\"M3.5 11h17a8.5 8.5 0 0 1-17 0z\"/><path d=\"M9.5 8c0-2 2-2.5 2-4.5M14.5 8c0-2 2-2.5 2-4.5M8 21.5h8\" fill=\"none\"/>"],
+ wall:["Wall (fortress)","<path d=\"M3 21.5V5.5h3v3h3v-3h3v3h3v-3h3v3h3v-3h0V21.5z\"/><path d=\"M3 14h18M9 14v7.5M15 14v7.5M6 8.5v5.5M12 8.5v5.5M18 8.5v5.5\" fill=\"none\"/>"],
+ gate:["Gate","<path d=\"M3.5 21.5V9a8.5 6 0 0 1 17 0v12.5z\"/><path d=\"M12 3.5v18M9.5 13v2M14.5 13v2\" fill=\"none\"/>"],
+ beast:["Beast","<path d=\"M4 3l3.5 5h9L20 3l1 9c0 5-4 9.5-9 9.5S3 17 3 12z\"/><path d=\"M7.5 12.5l3 1.5M16.5 12.5l-3 1.5M10 18h4\" fill=\"none\"/>"],
+ spear:["Spear","<path d=\"M3 21L16 8\" fill=\"none\"/><path d=\"M14.5 5L21 3l-2 6.5-2 .5-3-3z\"/>"],
+ idol:["Idol (false god)","<circle cx=\"12\" cy=\"5\" r=\"2.8\"/><path d=\"M8.5 9.5h7l-1 7h-5zM7 21.5h10l-1.5-5h-7z\"/>"],
+ letter:["Letter or initial","<text x=\"12\" y=\"18.5\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" font-family=\"Georgia,serif\" stroke=\"none\" fill=\"currentColor\">A</text>"],
  hand:["Hand (power, works)","<path d=\"M8 21.5L4 14c-.5-1 .5-2.5 2-1.5l2.5 2.5V5a1.5 1.5 0 0 1 3 0v6V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V7.5a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7z\"/>"],
 };
 const LEGACY_SOLID = new Set(["heart","drop","flame"]);
@@ -556,12 +587,15 @@ const SYM_POS = new Set(["before", "after", "above", "below", "behind", "in", "o
 const stacked = p => p === "in" || p === "over";
 function symsOf(k){
   if (Array.isArray(k.syms)) return k.syms.filter(e => e && SYMS[e.sym]).slice(0, 3).map(e => ({sym: e.sym,
-    ss: ["outline", "solid", "two"].includes(e.ss) ? e.ss : "outline", sf: symColor(e.sf), color: symColor(e.color), pos: SYM_POS.has(e.pos) ? e.pos : "after"}));
+    ss: ["outline", "solid", "two"].includes(e.ss) ? e.ss : "outline", sf: symColor(e.sf), color: symColor(e.color), pos: SYM_POS.has(e.pos) ? e.pos : "after",
+    size: ["s", "l"].includes(e.size) ? e.size : "m", t: String(e.t || "").slice(0, 3)}));
   if (!k.sym || !SYMS[k.sym]) return [];
   return [{sym: k.sym, ss: k.symStyle || (LEGACY_SOLID.has(k.sym) ? "solid" : "outline"), sf: symColor(k.symFill), color: "", pos: SYM_POS.has(k.pos) && !stacked(k.pos) ? k.pos : "after"}];
 }
 function layerG(e, kc, small){
   const c = e.color || kc, fill = e.ss === "solid" ? c : e.ss === "two" && e.sf ? e.sf : "none";
+  if (e.sym === "letter") { const t = e.t || "A", fs = t.length > 2 ? 10 : t.length > 1 ? 13.5 : 19;
+    return `<g${small ? ' transform="translate(12 12) scale(.56) translate(-12 -12)"' : ""}><text x="12" y="${12 + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Georgia,serif" style="fill:${c};stroke:${e.ss === "two" && e.sf ? e.sf : "none"};stroke-width:${e.ss === "two" ? 3 : 0};paint-order:stroke">${esc(t)}</text></g>`; }
   return `<g style="stroke:${c};fill:${fill}"${small ? ' transform="translate(12 12) scale(.56) translate(-12 -12)" stroke-width="4"' : ""}>${SYMS[e.sym][1]}</g>`;
 }
 // [[pos, svg]] — one svg per symbol, with any "in"/"over" symbols drawn into the one before them.
@@ -571,7 +605,7 @@ function symStacks(k){
     if (stacked(e.pos) && groups.length) groups.at(-1).layers.push(e);
     else groups.push({pos: stacked(e.pos) ? "after" : e.pos, layers: [e]});
   }
-  return groups.map(g => [g.pos, `<svg class="sy" viewBox="0 0 24 24" aria-hidden="true">${g.layers.map((e, i) => layerG(e, kc, i > 0 && e.pos === "in")).join("")}</svg>`]);
+  return groups.map(g => [g.pos, `<svg class="sy${g.layers[0].size === "m" ? "" : " sz" + g.layers[0].size}" viewBox="0 0 24 24" aria-hidden="true">${g.layers.map((e, i) => layerG(e, kc, i > 0 && e.pos === "in")).join("")}</svg>`]);
 }
 const TRASH = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const ICON = {
@@ -754,11 +788,13 @@ function keysOnVerse(b, vo, vk, only){
   return per;
 }
 const zigURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5"><path d="M0 4.4L2 .6 4 4.4 6 .6 8 4.4" fill="none" stroke="${c}" stroke-width="1.4"/></svg>`)}')`;
+const waveURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="12" height="5"><path d="M0 2.5Q3 -.3 6 2.5T12 2.5" fill="none" stroke="${c}" stroke-width="1.4"/></svg>`)}')`;
+const cloudURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M8 8A4 4 0 0 1 16 8M8 16A4 4 0 0 0 16 16M8 8A4 4 0 0 0 8 16M16 8A4 4 0 0 1 16 16M8 8A3.2 3.2 0 0 0 3.6 3.6M16 8A3.2 3.2 0 0 1 20.4 3.6M8 16A3.2 3.2 0 0 1 3.6 20.4M16 16A3.2 3.2 0 0 0 20.4 20.4" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`)}')`;
 const svgURL = (c, w, hgt, d, dash = "") => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"${dash}/></svg>`)}')`;
 function styleFor(ks){
   const st = {}, sh = [], img = [], under = [], top = [];   // img: [image, position, size, repeat]; under/top: layers that sit below the highlights
   const all = ks.flatMap(({k}) => stylesOf(k));
-  const pt = all.some(s => s === "curveo" || s === "archo") ? .32 : 0, pb = all.includes("curveu") ? .26 : 0;   // room for the curves, outside the line of text
+  const pt = all.some(s => ["curveo", "archo", "roof", "wavyo"].includes(s)) ? .32 : 0, pb = all.includes("curveu") ? .26 : 0;   // room for the curves, outside the line of text
   const band = (c, y, hh, x = "0", w = "100%") => [`linear-gradient(${c},${c})`, `${x} calc(${pt}em + (100% - ${pt + pb}em) * ${y})`, `${w} calc((100% - ${pt + pb}em) * ${hh})`, "no-repeat"];
   const line = (c, y, px) => [`linear-gradient(${c},${c})`, `0 ${y}`, `100% ${px}px`, "no-repeat"];
   let round = false;
@@ -781,6 +817,13 @@ function styleFor(ks){
       else if (s === "dot") img.push([`radial-gradient(circle,${c} 1.4px,transparent 1.8px)`, "0 100%", "6px 4px", "repeat-x"]);
       else if (s === "wavy") { st["text-decoration"] = `underline wavy ${c}`; st["text-decoration-thickness"] = "1.5px"; st["text-underline-offset"] = ".24em"; st["text-decoration-skip-ink"] = "none"; }
       else if (s === "zig") img.push([zigURL(c), "0 100%", "8px 5px", "repeat-x"]);
+      else if (s === "arrowu") img.push(line(c, "calc(100% - .25em + 1px)", 2), [svgURL(c, 10, 10, "M2 1L9 5L2 9"), "100% 100%", ".5em .5em", "no-repeat"]);
+      else if (s === "wavyo") img.push([waveURL(c), "0 .08em", "12px 5px", "repeat-x"]);
+      else if (s === "roof") img.push([svgURL(c, 100, 10, "M2 10L50 1.5L98 10"), "0 0", "100% .42em", "no-repeat"]);
+      else if (s === "rbox") { st.border = `2px solid ${c}`; st["border-radius"] = ".55em"; }
+      else if (s === "cloud") { st.border = "8px solid transparent"; st["border-image"] = `${cloudURL(c)} 8 round`; st.padding = "0 1px"; }
+      else if (s === "banner") { st["border-left"] = st["border-right"] = `2px solid ${c}`; img.push([waveURL(c), "0 0", "12px 5px", "repeat-x"], [waveURL(c), "0 100%", "12px 5px", "repeat-x"]); st.padding = ".12em .2em"; }
+      else if (s === "slash") top.push([svgURL(c, 100, 10, "M3 9L97 1"), `0 calc(${pt}em + (100% - ${pt + pb}em) * .15)`, `100% calc((100% - ${pt + pb}em) * .75)`, "no-repeat"]);
       else if (s === "curveu") img.push([svgURL(c, 100, 10, "M2 1Q50 17 98 1"), "0 100%", `100% ${pb + .1}em`, "no-repeat"]);
       else if (s === "over") img.push(line(c, `${pt + .14}em`, 2));
       else if (s === "thickover") img.push(line(c, `${pt + .12}em`, 4));
@@ -805,7 +848,8 @@ function styleFor(ks){
   if (pb) st["padding-bottom"] = pb + "em";
   if (!st["border-radius"]) st["border-radius"] = round ? ".45em" : img.length || top.length ? "0" : "3px";   // lines run straight to the ends
   if (sh.length) st["box-shadow"] = sh.join(",");
-  if (!layers.length && !st.border && !st["border-left"] && !st["text-decoration"]) st.padding = "0";   // nothing drawn around it: no extra gap
+  if (!layers.length && !st.border && !st["border-left"] && !st["text-decoration"]) st.padding = "0";
+  if (st["border-image"]) delete st["border-radius"];   // nothing drawn around it: no extra gap
   if (layers.length) { st["background-image"] = layers.map(x => x[0]).join(","); st["background-position"] = layers.map(x => x[1]).join(","); st["background-size"] = layers.map(x => x[2]).join(","); st["background-repeat"] = layers.map(x => x[3]).join(","); }
   return Object.entries(st).map(([a, b]) => a + ":" + b).join(";");
 }
@@ -2147,7 +2191,7 @@ function openKeys(){
 }
 function openEditor(id){
   const orig = keys.find(k => k.id === id);
-  const k = orig ? JSON.parse(JSON.stringify(orig)) : {id: newId("k"), name: "", color: "#c62828", style: "box", fill: "", syms: [], rules: [], ex: [], o: keys.length};
+  const k = orig ? JSON.parse(JSON.stringify(orig)) : {id: newId("k"), name: "", color: "#c62828", style: "none", styles: [], fill: "", syms: [], rules: [], ex: [], o: keys.length};
   k.syms = symsOf(k); delete k.sym; delete k.symStyle; delete k.symFill; delete k.pos;
   let delArmed = false, li = 0, etab = "look";
   const symIcon = v => `<svg class="sy" viewBox="0 0 24 24" style="width:20px;height:20px;fill:none">${SYMS[v][1]}</svg>`;
@@ -2155,14 +2199,17 @@ function openEditor(id){
   const symSec = () => {
     let h = `<div class="sec" style="border:0"><p class="hint" style="margin-top:0">Up to 3 symbols. Stack one inside or across another to combine them.</p><div class="seg" style="margin-bottom:10px">`
       + k.syms.map((e, i) => `<button class="btn sm${i === li ? " pri" : ""}" data-layer="${i}">${symIcon(e.sym)} Symbol ${i + 1}</button>`).join("")
-      + (k.syms.length < 3 ? `<button class="btn sm" id="ladd">+ Add a symbol</button>` : "") + `</div>`;
+      + (k.syms.length && k.syms.length < 3 ? `<button class="btn sm${li >= k.syms.length ? " pri" : ""}" id="ladd">+ Add a symbol</button>` : "") + `</div>`;
+    const grid = sel => `<div class="icons-wrap">${radios("ys", Object.entries(SYMS).map(([v, [l]]) => [v, l]), sel, (v, l) => symIcon(v) + `<small>${esc(l.replace(/ \(.*\)$/, ""))}</small>`).replace('class="seg"', 'class="seg icons"')}</div>`;
     const e = k.syms[li];
-    if (!e) return h + `<p class="hint">No symbol. Add one, or leave the mark as color and style only.</p></div>`;
+    if (!e) return h + `<p class="lab" style="margin-top:4px">${k.syms.length ? `Choose symbol ${k.syms.length + 1}` : "Choose a symbol"}</p><p class="hint" style="margin:0 0 8px">${k.syms.length ? "Tap one to add it." : "Tap one to add it, or leave the mark as color and style only."}</p>${grid(null)}</div>`;
     h += `<p class="lab">Goes</p>${radios("yp", POS_OPTS(li), e.pos)}
       <p class="lab" style="margin-top:12px">Drawn as</p>${radios("yss", [["outline", "Outline"], ["solid", "Solid"], ["two", "Outline + fill color"]], e.ss)}
       <div id="ysfrow"${e.ss === "two" ? "" : " hidden"}><p class="lab" style="margin-top:12px">Fill color</p>${colorPick("ysf", e.sf, "", true)}</div>
       <p class="lab" style="margin-top:12px">Color</p>${colorPick("yc", e.color, "Same as the mark", true)}
-      <p class="lab" style="margin-top:12px">Symbol: <b id="ysname" style="text-transform:none;letter-spacing:0">${esc(SYMS[e.sym][0])}</b></p><div class="icons-wrap">${radios("ys", Object.entries(SYMS).map(([v, [l]]) => [v, l]), e.sym, (v, l) => symIcon(v) + `<small>${esc(l.replace(/ \(.*\)$/, ""))}</small>`).replace('class="seg"', 'class="seg icons"')}</div>
+      <p class="lab" style="margin-top:12px">Size</p>${radios("ysz", [["s", "Small"], ["m", "Medium"], ["l", "Large"]], e.size || "m")}
+      <div id="ytrow"${e.sym === "letter" ? "" : " hidden"}><label class="lab" for="yt" style="margin-top:12px;display:block">Letter or initials</label><input type="text" id="yt" value="${esc(e.t || "")}" maxlength="3" placeholder="E" style="width:90px"></div>
+      <p class="lab" style="margin-top:12px">Symbol: <b id="ysname" style="text-transform:none;letter-spacing:0">${esc(SYMS[e.sym][0])}</b></p>${grid(e.sym)}
       <div class="row" style="margin-top:12px"><button class="btn sm" id="ldel">Remove symbol ${li + 1}</button>${li ? `<button class="btn sm" id="lup">Move earlier</button>` : ""}</div>`;
     return h + `</div>`;
   };
@@ -2191,6 +2238,7 @@ function openEditor(id){
   const bind = () => {
     prev(); paintStys();
     const nm = p.querySelector("#kname"); if (nm) nm.oninput = e => { k.name = e.target.value; };
+    const yt = p.querySelector("#yt"); if (yt) yt.oninput = e => { if (k.syms[li]) { k.syms[li].t = e.target.value.trim(); prev(); } };
     p.oninput = e => { if (e.target.type === "color") pickCustom(e.target); };
     const pickCustom = c => { const r = c.closest("label").querySelector("input[type=radio]"); r.value = c.value; r.checked = true; r.nextElementSibling.querySelector(".sw").style.background = c.value; r.dispatchEvent(new Event("change", {bubbles: true})); };
     p.onchange = e => {
@@ -2205,7 +2253,9 @@ function openEditor(id){
       if (t.name === "etab") { etab = t.value; redraw(true); return; }
       const ly = k.syms[li];
       ({kcolor: () => { k.color = t.value; paintStys(); }, kfill: () => k.fill = t.value,
-        ys: () => { ly.sym = t.value; p.querySelector("#ysname").textContent = SYMS[t.value][0]; const b = p.querySelector(`[data-layer="${li}"] svg`); if (b) b.innerHTML = SYMS[ly.sym][1]; },
+        ys: () => { if (!ly) { const n = k.syms.length; k.syms.push({sym: t.value, ss: "outline", sf: "", color: "", pos: n ? "in" : "after", size: "m", t: ""}); li = n; redraw(); return; }
+          ly.sym = t.value; p.querySelector("#ysname").textContent = SYMS[t.value][0]; p.querySelector("#ytrow").hidden = t.value !== "letter"; const b = p.querySelector(`[data-layer="${li}"] svg`); if (b) b.innerHTML = SYMS[ly.sym][1]; },
+        ysz: () => ly.size = t.value,
         yc: () => ly.color = t.value, yp: () => ly.pos = t.value,
         yss: () => { ly.ss = t.value; if (t.value === "two" && !ly.sf) { ly.sf = "#e8c21a"; p.querySelector('input[name=ysf][value="#e8c21a"]').checked = true; } p.querySelector("#ysfrow").hidden = t.value !== "two"; },
         ysf: () => ly.sf = t.value})[t.name]?.();
@@ -2216,7 +2266,7 @@ function openEditor(id){
       if (t.dataset.delrule !== undefined) { k.rules.splice(+t.dataset.delrule, 1); redraw(); return; }
       if (t.id === "clrex") { k.ex = []; redraw(); return; }
       if (t.dataset.layer !== undefined) { li = +t.dataset.layer; redraw(); return; }
-      if (t.id === "ladd") { const n = k.syms.length; k.syms.push(n ? {sym: "ring", ss: "outline", sf: "", color: "", pos: "in"} : {sym: "star", ss: "outline", sf: "", color: "", pos: "after"}); li = n; redraw(); return; }
+      if (t.id === "ladd") { li = k.syms.length; redraw(); return; }
       if (t.id === "ldel") { k.syms.splice(li, 1); if (k.syms[0] && stacked(k.syms[0].pos)) k.syms[0].pos = "after"; li = Math.max(0, li - 1); redraw(); return; }
       if (t.id === "lup") { [k.syms[li - 1], k.syms[li]] = [k.syms[li], k.syms[li - 1]]; if (stacked(k.syms[0].pos)) k.syms[0].pos = "after"; li--; redraw(); return; }
       if (t.id === "radd") {
@@ -2228,6 +2278,7 @@ function openEditor(id){
       }
       if (t.id === "ksave") {
         if (!needReady()) return;
+        if (!stylesOf(k).length && !isHex(k.fill) && !symsOf(k).length) { toast("Choose a style, a fill or a symbol first, so the mark shows."); return; }
         k.name = k.name.trim() || "Untitled mark";
         if (orig) { Object.assign(orig, k); for (const f of ["sym", "symStyle", "symFill", "pos"]) delete orig[f]; } else keys.push(k);
         saveItem("keys", orig || k); sortKeys(); renderAll(); openKeys(); toast("Mark saved"); return;
@@ -2356,8 +2407,10 @@ function openMenu(){
 // ================================================================ sermons
 // Follow a sermon as it's preached: passages, points, key thoughts, quotes, applications, questions.
 // sermon: {id, title, by, place, date "YYYY-MM-DD", text:[{v, ve?}], items:[{id, k, x, v?, ve?, at, nid?}], t, u}
-const SERM_TYPES = [["point", "Point"], ["passage", "Passage"], ["thought", "Key thought"], ["quote", "Quote"], ["apply", "Application"], ["question", "Question"], ["note", "Note"]];
-const SERM_TYPE = Object.fromEntries(SERM_TYPES);
+// New entries are a point, a passage or a note; older sermons can still hold the earlier kinds.
+const SERM_TYPES = [["point", "Point"], ["passage", "Passage"], ["note", "Note"]];
+const SERM_TYPE = Object.fromEntries([...SERM_TYPES, ["thought", "Key thought"], ["quote", "Quote"], ["apply", "Application"], ["question", "Question"]]);
+const SFLAG = {star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>', key: '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/>'};
 var sermToEnd = false;   // reopen the sermon at its newest entry (after choosing a passage)
 const liveSermon = () => { const id = LS.get("kjvmark.live", ""); return id && sermons.find(s => s.id === id) || null; };
 const setLive = id => { LS.set("kjvmark.live", id || ""); renderHistBar(); };
@@ -2382,9 +2435,10 @@ function sermonText(s){
   const lines = [sermonName(s), sermonLine(s), s.text?.length ? "Text: " + s.text.map(r => refOf(r.v, r.ve)).join("; ") : ""].filter(Boolean);
   let pn = 0;
   for (const it of s.items || []) {
-    if (it.k === "point") lines.push("", `${++pn}. ${it.x}`);
-    else if (it.k === "passage") lines.push(`   📖 ${refOf(it.v, it.ve)}${it.x ? " — " + it.x : ""}`);
-    else lines.push(`   ${it.k === "quote" ? `“${it.x}”` : (it.k === "note" ? "" : SERM_TYPE[it.k] + ": ") + it.x}`);
+    const f = (it.key ? "KEY · " : "") + (it.star ? "★ " : "");
+    if (it.k === "point") lines.push("", `${++pn}. ${f}${it.x}`);
+    else if (it.k === "passage") lines.push(`   ${f}📖 ${refOf(it.v, it.ve)}${it.x ? " — " + it.x : ""}`);
+    else lines.push(`   ${f}${it.k === "quote" ? `“${it.x}”` : (it.k === "note" ? "" : SERM_TYPE[it.k] + ": ") + it.x}`);
   }
   return lines.join("\n");
 }
@@ -2435,7 +2489,8 @@ function openSermons(){
 
 function openSermon(id, fresh){
   const s = sermons.find(x => x.id === id); if (!s) return openSermons();
-  let type = LS.get("kjvmark.stype", "point"), editing = null, delArmed = false;
+  let type = LS.get("kjvmark.stype", "point"), editing = null, delArmed = false, filt = "all";
+  if (!SERM_TYPES.some(([v]) => v === type)) type = "note";
   const isLive = () => LS.get("kjvmark.live", "") === s.id;
   const p = openPanel(`<div class="ph"><h2>Sermon</h2><button class="x" data-close aria-label="Close">×</button></div>
     <input type="text" id="stitle" class="stitle" value="${esc(s.title)}" maxlength="120" placeholder="Sermon title">
@@ -2443,26 +2498,30 @@ function openSermon(id, fresh){
       <input type="text" id="splace" value="${esc(s.place || "")}" maxlength="60" placeholder="Church or place"><input type="text" id="stext" value="${esc((s.text || []).map(r => refOf(r.v, r.ve)).join("; "))}" placeholder="Main text, e.g. John 3:1-21" aria-label="Main passage"></div>
     <div id="slive"></div>
     <div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" id="sallnotes">Add all to my notes</button><button class="btn sm" id="scopy">Copy outline</button><span style="flex:1"></span><button class="btn sm" id="sdel">Delete</button></div>
-    <div id="sitems" class="sitems"></div>
-    <div class="scomp"><div class="seg stype" role="radiogroup">${SERM_TYPES.map(([v, l]) => [v, {thought: "Thought", apply: "Apply"}[v] || l]).map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <div id="sfilt"></div><div id="sitems" class="sitems"></div>
+    <div class="scomp"><div class="seg stype" role="radiogroup">${SERM_TYPES.map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
       <button class="btn spick" id="spick" hidden><svg viewBox="0 0 24 24">${MICON.book}</svg>Choose a passage</button>
       <form id="sadd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><textarea id="sx" rows="1" placeholder=""></textarea><button class="btn pri" id="saddb">Add</button></form><p class="hint" id="shint" style="margin:6px 0 0"></p></div>
 `, true);
   p.classList.add("sermon");
   const box = p.querySelector("#sitems"), ta = p.querySelector("#sx");
   const hintFor = () => {
-    ta.placeholder = {point: "Main point, e.g. God's love is personal", passage: "Reference, e.g. Romans 5:8", thought: "A key thought or idea", quote: "Something worth quoting", apply: "How to live this out", question: "Something to study later", note: "Anything else"}[type];
+    ta.placeholder = {point: "Main point, e.g. God's love is personal", passage: "Reference, e.g. Romans 5:8", note: "A thought, quote, question, anything"}[type];
     p.querySelector("#spick").hidden = type !== "passage";
     if (type === "passage") ta.placeholder = "Or type it, e.g. Isaiah 53:5";
-    const hn = p.querySelector("#shint"); hn.textContent = type === "passage" ? "You can also select verses in the Bible and tap Sermon." : s.items.length ? "" : "Enter adds it. Thoughts fall under the point before them."; hn.hidden = !hn.textContent;
+    const hn = p.querySelector("#shint"); hn.textContent = type === "passage" ? "You can also select verses in the Bible and tap Sermon." : s.items.length ? "" : "Enter adds it. Notes and passages fall under the point before them. Tap ☆ to star one, or the key to mark it as key."; hn.hidden = !hn.textContent;
   };
   const drawLive = () => p.querySelector("#slive").innerHTML = isLive()
     ? `<div class="slive"><span class="dot"></span><b>Following live</b><span style="flex:1"></span><button class="btn sm" id="sread">Open the Bible</button><button class="btn sm" id="sdone">Finish</button></div>`
     : `<div class="slive off"><span>Not following live</span><span style="flex:1"></span><button class="btn sm" id="sread">Open the Bible</button><button class="btn sm" id="sgo">Follow live</button></div>`;
   const draw = () => {
     let pn = 0, under = false;
+    const nStar = s.items.filter(x => x.star).length, nKey = s.items.filter(x => x.key).length;
+    if (!nStar && filt === "star" || !nKey && filt === "key") filt = "all";
+    p.querySelector("#sfilt").innerHTML = nStar || nKey ? `<div class="seg sfilt" role="radiogroup" aria-label="Show">${[["all", "All"], ["star", `★ Starred (${nStar})`], ["key", `Key (${nKey})`]].filter(([v]) => v === "all" || (v === "star" ? nStar : nKey)).map(([v, l]) => `<label><input type="radio" name="sfilt" value="${v}"${v === filt ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>` : "";
     box.innerHTML = s.items.length ? s.items.map((it, i) => {
       if (it.k === "point") { pn++; under = true; }
+      if (filt !== "all" && !it[filt]) return "";
       const tm = it.at ? new Date(it.at).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) : "";
       const saved = inNotes(it);
       if (editing === i) return `<div class="sit edit"><textarea id="sedit" rows="2">${esc(it.k === "passage" ? refOf(it.v, it.ve) + (it.x ? " — " + it.x : "") : it.x)}</textarea>
@@ -2472,9 +2531,11 @@ function openSermon(id, fresh){
       const body = it.k === "point" ? `<div class="spt"><span class="spn">${pn}</span><b>${esc(it.x)}</b></div>`
         : it.k === "passage" ? `<button class="sref" data-read="${i}">${esc(refOf(it.v, it.ve))}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><p class="squote" data-q="${i}"></p>${it.x ? `<p class="sx">${esc(it.x)}</p>` : ""}`
         : `<p class="sx ${it.k}">${it.k === "quote" ? `“${esc(it.x)}”` : it.k === "note" ? esc(it.x) : `<em>${SERM_TYPE[it.k]}</em>${esc(it.x)}`}</p>`;
-      return `<div class="sit k-${it.k}${under && it.k !== "point" ? " under" : ""}" data-i="${i}"><div class="sbody" data-edit="${i}">${body}</div>
-        <div class="smeta"><small>${tm}</small><button class="snote${saved ? " on" : ""}" data-tonote="${i}" aria-label="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}" title="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}"><svg viewBox="0 0 24 24">${PICON.note}</svg>${saved ? "✓" : "+"}</button></div></div>`;
+      const fl = f => `<button class="sflag f-${f}${it[f] ? " on" : ""}" data-flag="${f}" data-fi="${i}" aria-pressed="${!!it[f]}" aria-label="${f === "star" ? "Star" : "Key"}" title="${f === "star" ? (it.star ? "Starred. Tap to unstar" : "Star it") : (it.key ? "Marked key. Tap to unmark" : "Mark as key")}"><svg viewBox="0 0 24 24">${SFLAG[f]}</svg></button>`;
+      return `<div class="sit k-${it.k}${under && it.k !== "point" ? " under" : ""}${it.key ? " iskey" : ""}${it.star ? " isstar" : ""}" data-i="${i}"><div class="sbody" data-edit="${i}">${it.key ? '<span class="keytag">Key</span>' : ""}${body}</div>
+        <div class="smeta"><small>${tm}</small><div class="sflags">${fl("star")}${fl("key")}</div><button class="snote${saved ? " on" : ""}" data-tonote="${i}" aria-label="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}" title="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}"><svg viewBox="0 0 24 24">${PICON.note}</svg>${saved ? "✓" : "+"}</button></div></div>`;
     }).join("") : `<p class="hint" style="padding:10px 0">Nothing yet. Pick a kind below and start writing as the sermon goes.</p>`;
+    p.querySelectorAll("input[name=sfilt]").forEach(r => r.onchange = () => { filt = r.value; draw(); });
     box.querySelectorAll("[data-q]").forEach(el => { const it = s.items[+el.dataset.q]; passageText(it.v, it.ve).then(h => el.innerHTML = h).catch(() => {}); });
     const ed = box.querySelector("#sedit"); if (ed) { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }
   };
@@ -2519,6 +2580,7 @@ function openSermon(id, fresh){
     if (t.id === "sdone") { setLive(""); drawLive(); toast("Finished. It's saved under Menu → Sermons."); return; }
     if (t.id === "sread") { meta(); const r = s.items.findLast(x => x.v) || s.text?.[0]; closePanel(); if (r) goVk(r.v); return; }
     if (d.read !== undefined) { const it = s.items[+d.read]; meta(); closePanel(); goVk(it.v); return; }
+    if (d.flag) { const it = s.items[+d.fi]; it[d.flag] = !it[d.flag]; if (!it[d.flag]) delete it[d.flag]; saveSermon(s); draw(); return; }
     if (d.tonote !== undefined) { const it = s.items[+d.tonote];
       if (inNotes(it)) { const n = notes.find(x => x.id === it.nid); unNote([n]); toast("Taken out of your notes", () => reNote([[it, n]])); return; }
       const n = itemToNote(s, it); saveSermon(s); draw(); renderText(); toast("Added to your notes", () => unNote([n])); return; }
