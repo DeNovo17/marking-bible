@@ -800,7 +800,9 @@ function styleFor(ks){
   let round = false;
   for (const {k} of ks) {
     const c = safeColor(k.color), pale = lum(c) > .62;
+    const mainC = c;
     for (const s of stylesOf(k)) {
+      const c = STYLE_GROUP[s] === "frame" && isHex(k.oc) ? k.oc.toLowerCase() : mainC;
       const a = pale ? .72 : .34;   // pale shades need more strength to show
       if (s === "hl") under.push(band(alpha(c, a), 0, 1));
       else if (s === "hlsoft") under.push(band(alpha(c, pale ? .45 : .18), 0, 1));
@@ -2221,6 +2223,7 @@ function openEditor(id){
       h += `<div class="sec"><p class="lab">Color</p>${colorPick("kcolor", k.color)}</div>`;
       const on = new Set(stylesOf(k));
       h += `<div class="sec"><p class="lab">Style</p><p class="hint" style="margin:0 0 8px">Combine them: one from each group. Tap again to turn one off.</p>${STYLE_GROUPS.map(([g, gl, l]) => `<p class="sublab">${gl}</p><div class="seg stys">${l.map(([v, n]) => `<label><input type="checkbox" name="kst" value="${v}" data-g="${g}"${on.has(v) ? " checked" : ""} aria-label="${esc(STYLE_NAME[v])}"><span><b class="stp" data-s="${v}"></b>${n}</span></label>`).join("")}</div>`).join("")}</div>`;
+      h += `<div class="sec" id="ocsec"${stylesOf(k).some(x => STYLE_GROUP[x] === "frame") ? "" : " hidden"}><p class="lab">Outline color</p><p class="hint" style="margin:0 0 8px">For the shape around the word (box, circle, cloud, banner…), so it can differ from the mark's color.</p>${colorPick("koc", k.oc || "", "Same as the mark")}</div>`;
       h += `<div class="sec"><p class="lab">Fill behind the word</p>${colorPick("kfill", k.fill, "None")}</div>`;
     }
     if (etab === "sym") h += symSec();
@@ -2247,12 +2250,13 @@ function openEditor(id){
       if (t.name === "kst") {
         if (t.checked) p.querySelectorAll(`input[name=kst][data-g="${t.dataset.g}"]`).forEach(x => { if (x !== t) x.checked = false; });
         k.styles = [...p.querySelectorAll("input[name=kst]:checked")].map(x => x.value); k.style = k.styles[0] || "none";
+        const oc = p.querySelector("#ocsec"); if (oc) oc.hidden = !k.styles.some(x => STYLE_GROUP[x] === "frame");
         return prev();
       }
       if (t.type !== "radio") return;
       if (t.name === "etab") { etab = t.value; redraw(true); return; }
       const ly = k.syms[li];
-      ({kcolor: () => { k.color = t.value; paintStys(); }, kfill: () => k.fill = t.value,
+      ({kcolor: () => { k.color = t.value; paintStys(); }, kfill: () => k.fill = t.value, koc: () => { k.oc = t.value; if (!k.oc) delete k.oc; },
         ys: () => { if (!ly) { const n = k.syms.length; k.syms.push({sym: t.value, ss: "outline", sf: "", color: "", pos: n ? "in" : "after", size: "m", t: ""}); li = n; redraw(); return; }
           ly.sym = t.value; p.querySelector("#ysname").textContent = SYMS[t.value][0]; p.querySelector("#ytrow").hidden = t.value !== "letter"; const b = p.querySelector(`[data-layer="${li}"] svg`); if (b) b.innerHTML = SYMS[ly.sym][1]; },
         ysz: () => ly.size = t.value,
