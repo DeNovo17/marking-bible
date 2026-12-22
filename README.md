@@ -4,7 +4,7 @@ A Bible reading and study app for inductive marking: tap any word to mark it wit
 (a color, a style and a symbol), see its Strong's Hebrew or Greek entry, connect words, add notes,
 keep topics and memory verses, follow sermons and reading plans.
 
-- Versions: KJV (with Strong's numbers), WEB, BSB, ASV, YLT. All are public domain.
+- Versions: KJV, WEB, BSB, ASV and YLT, all public domain. KJV, WEB, BSB and ASV have Strong's numbers (WEB, BSB and ASV from the eBible.org editions, checked against the KJV's tagging).
 - Read two versions side by side, or compare a verse across all of them.
 - Works offline once installed: open the site on your phone and choose **Add to Home Screen**.
   The version you read downloads by itself; others can be downloaded from the Bibles panel.

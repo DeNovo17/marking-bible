@@ -1,7 +1,10 @@
 // Keeps the app working with no connection.
 // The app itself and its dictionary are kept up front; each Bible version is kept in its own cache ("bible-kjv", ...),
 // filled as chapters are read or when the version is downloaded from the Bibles panel.
-const SHELL = "shell-v2";
+const SHELL = "shell-v3";
+// When a version's books change (Strong's numbers added to WEB, BSB and ASV in data version 2), the copies
+// already kept on a device are fetched again once, so downloaded versions get the change too.
+const DATA = {web: 2, bsb: 2, asv: 2};
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "data/books.json", "data/versions.json", "data/strongs.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/tex-gyre-schola-400.woff2", "fonts/tex-gyre-schola-400italic.woff2", "fonts/tex-gyre-schola-700.woff2", "fonts/tex-gyre-schola-700italic.woff2"];
@@ -9,7 +12,23 @@ const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "data/books.jso
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(refreshData());
 });
+
+async function refreshData(){
+  for (const [id, ver] of Object.entries(DATA)) {
+    if (!(await caches.has("bible-" + id))) continue;
+    const c = await caches.open("bible-" + id), mark = new Request("data-version");
+    const have = await c.match(mark).then(r => r ? r.text() : "1").catch(() => "1");
+    if (+have >= ver) continue;
+    let ok = true;
+    for (const req of await c.keys()) {
+      if (req.url.endsWith("/data-version")) continue;
+      try { const res = await fetch(req.url, {cache: "reload"}); if (res.ok) await c.put(req, res); else ok = false; } catch { ok = false; }
+    }
+    if (ok) await c.put(mark, new Response(String(ver)));   // offline part-way: try again next time
+  }
+}
 
 const put = (cache, req, res) => { if (res.ok || res.type === "opaque") caches.open(cache).then(c => c.put(req, res)); };
 

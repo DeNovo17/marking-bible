@@ -1482,7 +1482,7 @@ function openPop(){
     h += `<div class="pl" role="region" aria-label="Strong's">${nums.length ? nums.slice(0, 3).map(n => `<div class="pls" data-num="${esc(n)}"><span class="num">${esc(n)}</span> <span class="hint">Loading…</span></div>`).join("")
         + (nums.length > 3 ? `<p class="hint">and ${nums.length - 3} more</p>` : "")
         + `<button class="link" data-lexmore style="min-height:32px;padding:2px 0">Show full entry</button>`
-        : `<p class="hint" style="margin:0 0 4px">${verInfo(VER).strongs ? "No Strong's number on this word." : `Strong's numbers come with the KJV. Tap Compare to see this verse there.`}</p>`}</div>`;
+        : `<p class="hint" style="margin:0 0 4px">${verInfo(VER).strongs ? "No Strong's number on this word." : `The ${esc(verAbbr())} has no Strong's numbers. Tap Compare to see this verse in a version that does.`}</p>`}</div>`;
   }
   const pop = $("#pop"); pop.innerHTML = h;
   placePop();
@@ -2333,7 +2333,7 @@ function openSearch(){
     const ref = /\d/.test(raw) && !/^[HG]\d/i.test(raw) ? parseRef(raw) : null;
     if (ref) { closePanel(); go(ref.b, ref.c, ref.v, () => { if (!ref.v || !verseObj(ref.v)) return; const z = verseObj(ref.ve) ? Math.max(ref.v, ref.ve) : ref.v; selectRange(ref.v, 0, z, lastWord(z), {whole: true}); }); return; }
     const box = p.querySelector("#sr"); box.innerHTML = `<p class="hint">Searching…</p><div class="bar"><i id="sbar"></i></div>`;
-    const num = raw.toUpperCase().replace(/^([HG])0+/, "$1"); const isNum = /^[HG]\d+[A-Z]?$/.test(num), sv = isNum ? "kjv" : VER;   // Strong's numbers come with the KJV
+    const num = raw.toUpperCase().replace(/^([HG])0+/, "$1"); const isNum = /^[HG]\d+[A-Z]?$/.test(num), sv = isNum && !verInfo(VER).strongs ? "kjv" : VER;   // a version without Strong's numbers searches them in the KJV
     try { await loadAll(n => { const b = box.querySelector("#sbar"); if (b) b.style.width = (n / 66 * 100) + "%"; }, sv); }
     catch { box.innerHTML = '<p class="hint">Some books couldn\'t load. Check your connection and try again.</p>'; return; }
     const terms = raw.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
@@ -3069,7 +3069,7 @@ function openBibles(){
         <select id="bpar" aria-label="Second version under each verse"><option value="">None</option>${VERS.filter(v => v.id !== VER).map(v => `<option value="${v.id}"${v.id === PAR ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>
         <p class="hint">Shows a second version under each verse of the one you read. Tap Compare on any verse to see it in every version.</p>
         <p class="lab">Your marks</p>
-        <p class="hint">Each version keeps its own marks and connections, because the words differ. Your marking key, notes, lists, topics and memory verses go with you in every version. Marks set for every use of a Strong's number show in the KJV, the version that has them.</p>
+        <p class="hint">Each version keeps its own marks and connections, because the words differ. Your marking key, notes, lists, topics and memory verses go with you in every version. Marks set for every use of a Strong's number show in every version that has the numbers (${esc(VERS.filter(v => v.strongs).map(v => v.abbr).join(", "))}).</p>
         <p class="lab">Offline</p>
         <p class="hint">${OFFLINE ? "A downloaded version works with no connection. The version you read downloads by itself, and chapters you open are kept as you go." : "Downloading versions for offline use works in the website version of the app, added to your Home Screen."}</p>
         <p class="lab">About these versions</p>
