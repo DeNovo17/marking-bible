@@ -5,6 +5,7 @@ A Bible reading and study app for inductive marking: tap any word to mark it wit
 keep topics and memory verses, follow sermons and reading plans.
 
 - Versions: KJV, WEB, BSB, ASV and YLT, all public domain. KJV, WEB, BSB and ASV have Strong's numbers (WEB, BSB and ASV from the eBible.org editions, checked against the KJV's tagging).
+- Section headings, parallel passages and the links between quotations in the two Testaments come from the BSB's headings and footnotes (eBible.org, public domain). Cross references also draw on the Treasury of Scripture Knowledge.
 - Commentaries built in (public domain, from the CrossWire Bible Society's modules): Matthew Henry's Concise and Complete, Jamieson-Fausset-Brown, and the Treasury of Scripture Knowledge. You can also import your own (MySword, MyBible, unlocked e-Sword, CSV, text, JSON).
 - Import a Bible you have the right to use (Menu → Bibles → Import a Bible): MySword, MyBible, unlocked e-Sword, USFM, OSIS or Zefania XML, JSON, or CSV. It stays on your device. Strong's numbers in the file come with it; if it has none, they're worked out from the KJV, ASV, WEB and BSB, the Hebrew and Greek word lists of [STEPBible](https://github.com/STEPBible/STEPBible-Data) (Tyndale House, Cambridge, CC BY 4.0), and word alignment over the whole imported Bible.
 

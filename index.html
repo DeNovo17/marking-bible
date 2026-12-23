@@ -41,7 +41,10 @@ header{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barink
  display:flex;align-items:center;gap:2px}
 header button{background:none;border:0;min-height:44px;min-width:44px;border-radius:10px;color:inherit}
 header button:hover{background:#ffffff1a}
-#where{margin:0 auto;flex:0 1 auto;min-width:0;padding:0 6px;overflow:hidden;font:600 18px/1.2 "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#hmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0}
+#hmid .hrow{display:flex;align-items:center;justify-content:center;max-width:100%;min-width:0}
+header .hnav{min-width:40px;min-height:40px;opacity:.85}
+#where{min-height:40px;flex:0 1 auto;min-width:0;padding:0 6px;overflow:hidden;font:600 18px/1.2 "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 #where::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:6px}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #status{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;font-size:14px;text-align:center}
@@ -78,6 +81,14 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .sc{font-variant:small-caps;letter-spacing:.03em}
 .sel{outline:2px dashed var(--gold);outline-offset:1px;background:light-dark(#c79a3b22,#c79a3b33)}
 #text.multi .sel{outline:0;background:light-dark(#c79a3b38,#c79a3b4d);box-shadow:0 2px 0 var(--gold)}
+.qx{font:700 .5em Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--bg);background:var(--accent);border-radius:4px;padding:.1em .35em;margin-left:.25em;vertical-align:.7em;cursor:pointer;white-space:nowrap}
+.qx.echo{background:none;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:root[data-quotes=off] .qx{display:none}
+.xrl{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;color:var(--ink)}
+.xrl b{display:block;font:600 14px Inter,system-ui,sans-serif;color:var(--accent);margin-bottom:2px}
+.xrl span{font:16px/1.45 var(--tf)}
+.tskb p{margin:0 0 .5em;font-size:15px;line-height:1.6}
+.tskb .xr{color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 .nt{font:600 .55em Inter,sans-serif;color:var(--accent);vertical-align:.6em;cursor:pointer;padding:0 .15em}
 .lnum{font:700 .5em Inter,sans-serif;vertical-align:.7em;border:1.5px solid currentColor;border-radius:1em;padding:0 .32em;margin-right:.12em;cursor:pointer;user-select:none;-webkit-user-select:none}
 .litem{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -157,7 +168,8 @@ textarea.code{font:13px/1.4 ui-monospace,monospace;min-height:120px}
 .keyrow .nm,.item .grow{flex:1}
 .keyrow .nm small,.item small{display:block;color:var(--soft);font-size:13px}
 .prev{font:var(--fs)/2.1 var(--tf);background:var(--panel);border-radius:14px;padding:16px;margin:6px 0}
-#verb{font:600 13px system-ui,sans-serif;letter-spacing:.04em;border:1.5px solid #ffffff55!important;min-height:32px!important;padding:0 8px;margin:0 2px}
+#verb{font:500 12.5px Inter,system-ui,sans-serif;letter-spacing:.02em;min-height:22px!important;padding:0 10px 2px;margin-top:-4px;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#verb::after{content:"";display:inline-block;border:4px solid transparent;border-top-color:currentColor;margin-left:5px;vertical-align:-1px}
 .txt p.vrow{margin:0 0 .1em}
 .txt p.pv{margin:0 0 .9em;padding-left:.7em;border-left:3px solid var(--line);color:var(--soft);font-size:.88em;line-height:1.75}
 .txt p.pv .j{color:var(--red)}
@@ -292,7 +304,8 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 #histbar button{pointer-events:auto;display:flex;align-items:center;gap:4px;max-width:46vw;min-height:40px;padding:6px 14px 6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;box-shadow:0 3px 14px #0002;opacity:.94}
 #histbar #hfwd{padding:6px 10px 6px 14px}
 #histbar #hserm{margin:0 auto;padding:6px 14px;max-width:44vw}
-#histbar:has(#hserm) > i{flex:1}
+#histbar:has(#hserm) > i,#histbar:has(#hsearch) > i{flex:1}
+#histbar #hsearch{margin:0 auto;padding:6px 14px;max-width:52vw}
 .dot{width:9px;height:9px;border-radius:50%;background:#d33;flex:none;box-shadow:0 0 0 3px #d332;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #d3300}}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
@@ -429,6 +442,13 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 @media (prefers-reduced-motion:reduce){.chip.nope{animation:none}}
 .mini{background:none;border:1px solid var(--line);border-radius:8px;min-width:36px;min-height:36px;color:var(--soft)}
 
+/* ---- reading with nothing else on screen: a tap on empty space hides the bars (and brings them back) */
+header,#bnav,#histbar{transition:transform .22s ease,opacity .22s ease}
+:root.bare header{transform:translateY(-105%);opacity:0;pointer-events:none}
+:root.bare #bnav{transform:translateY(105%);opacity:0;pointer-events:none}
+:root.bare #histbar,:root.bare #status{opacity:0;pointer-events:none!important}
+:root.bare #histbar *{pointer-events:none!important}
+
 /* ---- the bar at the bottom: previous chapter, the parallel pane, next chapter */
 body{--bnavh:calc(58px + env(safe-area-inset-bottom,0px))}
 #bnav{position:fixed;left:0;right:0;bottom:0;z-index:21;height:var(--bnavh);box-sizing:border-box;padding:6px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
@@ -513,8 +533,10 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 <body>
 <header>
  <button id="menub" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
- <button id="where" aria-label="Choose book and chapter">Genesis 1</button>
- <button id="verb" aria-label="Bible versions">KJV</button>
+ <div id="hmid">
+  <div class="hrow"><button id="hprev" class="hnav" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="where" aria-label="Choose book and chapter">Genesis 1</button><button id="hnext" class="hnav" aria-label="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button id="verb" aria-label="Bible versions">KJV</button>
+ </div>
  <button id="dispb" aria-label="Display settings" style="font:600 18px var(--tf)">Aa</button>
 </header>
 <div id="status"></div>
@@ -981,6 +1003,7 @@ function verseHTML(b, c, vo){
   if (store.ready) for (const n of notes) if (!n.list && (n.ve || n.v) === vk) (after[trOf(n) === VER ? Math.min(n.ve ? n.ee : n.e, words.length - 1) : words.length - 1] ||= []).push(pinHTML("note", `data-note="${esc(n.id)}"`, "Your note"));
   const per = store.ready ? keysOnVerse(b, vo, vk) : words.map(() => []);
   const sig = per.map(p => p.map(x => x.k.id).join("|"));
+  const qt = quoteTag(vk); if (qt) (after[words.length - 1] ||= []).push(qt);
   const tail = i => (after[i] || []).join("");
   // list items: a circled number before the item, a dotted underline under it
   const pre = {}, sty = {};
@@ -1039,6 +1062,14 @@ function headsHTML(b, c, vo){
   const hs = wantHeads() && HEADS?.[vkeyOf(b, c, vo.v)]; if (!hs) return "";
   return hs.map(([k, t]) => k === "r" ? `<p class="shr">${refsHTML(t)}</p>` : `<h3 class="sh sh-${k}">${esc(t)}</h3>`).join("");
 }
+let QUOTES = null, quotesP = null;
+const loadQuotes = () => quotesP ||= fetch("data/quotes.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => QUOTES = d).catch(() => { quotesP = null; return null; });
+// the small "OT" / "NT" tag at the end of a verse that quotes, or is quoted in, the other Testament
+function quoteTag(vk){
+  const q = D.quotes !== "off" && QUOTES?.[vk]; if (!q) return "";
+  const nt = vk >= 40000000, strong = q.some(e => e[0] === "q" || e[0] === "Q");
+  return `<sup class="qx${strong ? "" : " echo"}" data-qx="${vk}" role="button" tabindex="0" aria-label="${nt ? "Quotes the Old Testament" : "Quoted in the New Testament"}: show where">${nt ? "OT" : "NT"}</sup>`;
+}
 function chapterHTML(b, c, vs){
   const pd = PAR && PAR !== VER ? bookNow(b, PAR) : null;
   if (pd) {   // side by side: one verse per line, the second version right under it
@@ -1064,6 +1095,7 @@ function chapterHTML(b, c, vs){
 function renderText(){
   if (!chapterData) return;
   if (wantHeads() && !HEADS) loadHeads().then(d => { if (d && wantHeads()) renderText(); });
+  if (!QUOTES && D.quotes !== "off") loadQuotes().then(d => { if (d) renderText(); });
   buildListMarks();
   $("#text").innerHTML = chapterHTML(cur.b, cur.c, chapterData.c[cur.c - 1] || []);
   markSel(); drawLinks(); placePop(true);
@@ -1242,7 +1274,7 @@ function renderIntro(){
   $("#starter").onclick = addStarter; $("#ownkey").onclick = () => openEditor();
 }
 function renderVerLabel(){
-  $("#verb").textContent = verAbbr() + (PAR && PAR !== VER ? "+" : "");
+  { const vi = verInfo(VER), nm = vi.name && vi.name.length <= 30 ? vi.name : verAbbr(); $("#verb").textContent = nm + (PAR && PAR !== VER ? " + " + verAbbr(PAR) : ""); }
   $("#subtitle").textContent = verInfo(VER).name + (PAR && PAR !== VER ? " with " + verInfo(PAR).name : "") + " · tap any word to study or mark it";
 }
 function renderAll(){ renderIntro(); renderText(); renderPlanHint(); renderHistBar(); }
@@ -1305,10 +1337,12 @@ function renderHistBar(){
   const back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
   const live = store.ready ? liveSermon() : null;
   bar.innerHTML = (back ? `<button id="hback" aria-label="Back to ${esc(refOf(back))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(shortRef(back))}</span></button>` : "<i></i>")
-    + (live ? `<button id="hserm" aria-label="Back to your sermon notes"><span class="dot"></span><span>${esc(sermonName(live))}</span></button>` : "")
+    + (live ? `<button id="hserm" aria-label="Back to your sermon notes"><span class="dot"></span><span>${esc(sermonName(live))}</span></button>`
+       : searchBack && lastSearch ? `<button id="hsearch" aria-label="Back to the search results"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span>“${esc(lastSearch.raw)}” results</span></button>` : "")
     + (fwd ? `<button id="hfwd" aria-label="Forward to ${esc(refOf(fwd))}"><span>${esc(shortRef(fwd))}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : "<i></i>");
-  bar.hidden = !back && !fwd && !live;
+  bar.hidden = !back && !fwd && !live && !(searchBack && lastSearch);
   if (live) $("#hserm").onclick = () => openSermon(live.id);
+  else if (searchBack && lastSearch) $("#hsearch").onclick = () => openSearch({restore: true});
   if (back) $("#hback").onclick = () => histGo(-1);
   if (fwd) $("#hfwd").onclick = () => histGo(1);
 }
@@ -1388,6 +1422,7 @@ function setPick(p, text){
 }
 $("#text").addEventListener("click", e => {
   const xr = e.target.closest(".shr [data-ref]"); if (xr) { const k = +xr.dataset.ref; if (k) goVk(k); return; }   // a parallel passage under a heading
+  const qx = e.target.closest(".qx"); if (qx) { openRefs(+qx.dataset.qx); return; }
   const nt = e.target.closest(".nt");
   if (nt) { const vsEl = nt.closest(".vs"); const n = verseObj(+vsEl.dataset.v)?.n?.[+nt.dataset.n];
     if (n) openPanel(head("Translators' note") + `<p class="ref">${esc(refOf(+vsEl.dataset.vk))} · ${VER === "kjv" ? "King James margin note (1611)" : esc(verInfo(VER).name || verAbbr()) + " footnote"}</p><p style="font:19px/1.5 'Crimson Pro',Georgia,serif">${esc(n[1])}</p>`);
@@ -1421,7 +1456,7 @@ $("#text").addEventListener("click", e => {
   sel = {v, vk, s: i, e: i, seg};
   markSel(); openPop();
 });
-$("#text").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".nt,.pin,.vn,.lnum")) e.target.click(); });
+$("#text").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".nt,.qx,.pin,.vn,.lnum")) e.target.click(); });
 const lastWord = v => (verseObj(v)?.t.split(" ").length || 1) - 1;
 // Select words from (v1, s1) to (v2, e2) in this chapter and show the popover.
 function selectRange(v1, s1, v2, e2, opt = {}){
@@ -1483,6 +1518,7 @@ function doAct(a){
   if (a === "list") return openListStart();
   if (a === "sermon") return addSelToSermon();
   if (a === "compare") return openCompare(sel.vk, sel.v2 ? selEnd() : 0);
+  if (a === "refs") return openRefs(sel.vk);
   if (a === "copy") { const t = `${selText()} (${refOf(sel.vk, sel.v2 ? selEnd() : 0)} ${verAbbr()})`;
     navigator.clipboard?.writeText(t).then(() => toast("Copied"), () => toast("Copying isn't allowed here. Select the text and copy it instead.")); return; }
   if (a === "mkkey") return openEditor();
@@ -1501,6 +1537,7 @@ const PICON = {
   memorize: '<path d="M12 21C7 18 3 14.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5c0 5-4 8.5-9 11.5z"/><path d="M8.5 12h7M12 8.5v7"/>',
   compare: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h2.5M5.5 12.5h2.5M16 9h2.5M16 12.5h2.5"/>',
   copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/>',
+  refs: '<path d="M7 7h10l-3-3M17 17H7l3 3"/><path d="M17 7v4M7 17v-4"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 };
 function closePop(keepSel, keepLit){
@@ -1618,7 +1655,7 @@ function openPop(){
       : multi ? [btn("note", "Note"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")]
       : [btn("note", "Note"), btn("connect", "Connect"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")];
     if (on.size) acts.splice(single ? 4 : acts.length - 1, single ? 1 : 0, btn("erase", "Erase"));
-    acts.push(btn("list", "List"), btn("compare", "Compare"));
+    acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
     if (liveSermon()) acts.unshift(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
@@ -1640,7 +1677,8 @@ function openPop(){
   } else {
     h += `<div class="pl" role="region" aria-label="Strong's">${nums.length ? nums.slice(0, 3).map(n => `<div class="pls" data-num="${esc(n)}"><span class="num">${esc(n)}</span> <span class="hint">Loading…</span></div>`).join("")
         + (nums.length > 3 ? `<p class="hint">and ${nums.length - 3} more</p>` : "")
-        + `<button class="link" data-lexmore style="min-height:32px;padding:2px 0">Show full entry</button>`
+        + `<div class="row" style="gap:14px;flex-wrap:wrap"><button class="link" data-lexmore style="min-height:32px;padding:2px 0">Show full entry</button>`
+        + nums.slice(0, 3).map(n => `<button class="link" data-every="${esc(n)}" style="min-height:32px;padding:2px 0">Every ${esc(n)} in the ${esc(verInfo(VER).strongs ? verAbbr() : "KJV")}</button>`).join("") + `</div>`
         : `<p class="hint" style="margin:0 0 4px">${verInfo(VER).strongs ? "No Strong's number on this word." : `The ${esc(verAbbr())} has no Strong's numbers. Tap Compare to see this verse in a version that does.`}</p>`}</div>`;
   }
   const pop = $("#pop"); pop.innerHTML = h;
@@ -1667,6 +1705,7 @@ function openPop(){
   pop.onclick = e => {
     const xr = e.target.closest("[data-ref]"); if (xr) { const k = +xr.dataset.ref; closePop(); if (k) goVk(k); return; }
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.every) { closePop(); openSearch({q: t.dataset.every, run: true}); return; }
     if (t.dataset.lexmore !== undefined) { full = !full; t.textContent = full ? "Show less" : "Show full entry"; pop.querySelector(".pl").classList.toggle("full", full); if (STRONGS) fillLex(); placePop(!full); return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; t.textContent = m.hidden ? "Word origin and senses" : "Hide origin and senses"; placePop(true); return; }
     if (t.dataset.off) return eraseSel(t.dataset.off);
@@ -1689,6 +1728,16 @@ function applyRange(id){
   toast(`Marked ${refOf(sel.vk, selEnd())} with ${k.name || "mark"}`, () => { marks[bid] = (marks[bid] || []).filter(x => !added.includes(x)); saveBook("marks", b); renderText(); });
   getSelection().removeAllRanges(); closePanel(); renderText();
 }
+// A tap on empty space (no word, button, link or panel) hides or shows the bars, leaving only the text.
+let popAtDown = false, downAt = null;
+document.addEventListener("pointerdown", e => { popAtDown = !!$("#pop").innerHTML || !!document.querySelector(".panel"); downAt = {x: e.clientX, y: e.clientY, t: Date.now()}; }, true);
+document.addEventListener("click", e => {
+  if (popAtDown || !downAt || Date.now() - downAt.t > 500 || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 10) return;
+  if (!getSelection().isCollapsed || pick) return;
+  if (e.target.closest("button, a, input, select, textarea, label, .w, .vn, .nt, .qx, .pin, .lnum, .xr, [data-ref], [role=button], header, #bnav, #histbar, #dock, #pop, .panel, .toast, #pickbar, #layer, svg.links g")) return;
+  if (!e.target.closest("main") && e.target !== document.body && e.target !== document.documentElement) return;
+  document.documentElement.classList.toggle("bare");
+});
 document.addEventListener("pointerdown", e => {
   if (e.target.closest("#pop")) nativeSel = false;
   if (!$("#pop").innerHTML && litLinks.size && !e.target.closest("#text .w")) { litLinks = new Set(); lightLinks(); }
@@ -2495,14 +2544,21 @@ function showResults(box, hits, title){
   };
   box.innerHTML = `<p class="lab">${title}</p><div id="rl"></div><button class="btn sm" id="rm" hidden>Show more</button>`;
   box.querySelector("#rm").onclick = more;
-  box.onclick = e => { const t = e.target.closest("[data-go]"); if (!t) return; closePanel(); goVk(+t.dataset.go); };
+  box.onclick = e => { const t = e.target.closest("[data-go]"); if (!t) return;
+    if (box.id === "sr" && lastSearch) { lastSearch.scroll = box.closest(".panel")?.scrollTop || 0; lastSearch.shown = shown; searchBack = true; }
+    closePanel(); goVk(+t.dataset.go); renderHistBar(); };
   more();
+  return {more, get shown(){ return shown; }};
 }
+// the last search, so its results can be opened again after going to one of them
+let lastSearch = null, searchBack = false;
 
 // ================================================================ search
-function openSearch(){
+function openSearch(opt = {}){
+  if (typeof opt === "string") opt = {q: opt, run: true};
+  searchBack = false; renderHistBar();
   const p = openPanel(head("Search") + `<form id="sf" class="row"><input type="search" id="sq" placeholder="Words, John 3:16, or H1285" autocomplete="off" style="flex:1"><button class="btn pri">Search</button></form><div id="sr"><p class="hint">Searches the whole ${esc(verAbbr())}. Type a reference (Romans 8:28) to go straight to it, or a Strong's number (H1285, G26) to find every place that Hebrew or Greek word stands behind the English.</p></div>`, true);
-  const q = p.querySelector("#sq"); q.value = LS.get("kjvmark.q", ""); q.focus();
+  const q = p.querySelector("#sq"); q.value = opt.q || LS.get("kjvmark.q", ""); if (!opt.q && !opt.restore) q.focus();
   p.querySelector("#sf").onsubmit = async e => {
     e.preventDefault(); const raw = q.value.trim(); if (!raw) return; LS.set("kjvmark.q", raw);
     const ref = /\d/.test(raw) && !/^[HG]\d/i.test(raw) ? parseRef(raw) : null;
@@ -2524,9 +2580,44 @@ function openSearch(){
     if (!panelAlive(box)) return;
     let title = `${hits.length.toLocaleString()} verse${hits.length === 1 ? "" : "s"}`;
     if (isNum && STRONGS?.[num]) title += ` · ${esc(num)} ${esc(STRONGS[num][2] || "")}`;
+    if (isNum && sv !== VER) title += ` <span class="hint">· in the ${esc(verAbbr(sv))}</span>`;
+    lastSearch = {raw, ver: VER, hits, title, scroll: 0, shown: 0};
     showResults(box, hits, title);
   };
   if (q.value) loadStrongs().catch(() => {});
+  if (opt.restore && lastSearch && lastSearch.ver === VER) {   // back to the results, where you left them
+    q.value = lastSearch.raw; const box = p.querySelector("#sr"), r = showResults(box, lastSearch.hits, lastSearch.title);
+    while (r.shown < lastSearch.shown) { const n = r.shown; r.more(); if (r.shown === n) break; }
+    requestAnimationFrame(() => { p.scrollTop = lastSearch.scroll; });
+  } else if (opt.run && q.value) p.querySelector("#sf").requestSubmit();
+}
+
+// ================================================================ cross references for a verse
+// Where it quotes or is quoted in the other Testament (from the BSB's notes), the parallel passages of its section,
+// and the Treasury of Scripture Knowledge. Each passage shows its text in the version you read; tap it to go there.
+async function openRefs(vk){
+  const b = bOf(vk), c = cOf(vk), v = vOf(vk);
+  const p = openPanel(head("Cross references") + `<p class="ref">${esc(refOf(vk))}</p><div id="xrb"><p class="hint">Loading…</p></div>`, true);
+  const [q, hd] = await Promise.all([loadQuotes(), loadHeads()]);
+  const verseText = async (a, z) => { const out = [];
+    for (let k = a; k <= z && out.length < 4; k++) { const d = await loadBook(bOf(k), VER).catch(() => null); const o = d?.c[cOf(k) - 1]?.find(x => x.v === vOf(k)); if (o) out.push(o.t); else if (k % 1000 > 180) break; }
+    return out.join(" ") + (z - a >= 4 ? " …" : ""); };
+  const rng = (a, z) => refOf(a, z !== a ? z : 0);
+  const item = async ([a, z]) => `<button class="xrl" data-go="${a}"><b>${esc(rng(a, z))}</b><span>${esc(await verseText(a, z))}</span></button>`;
+  let h = "";
+  const groups = [["q", vk >= 40000000 ? "Quotes from the Old Testament" : "Quotes"], ["Q", "Quoted in the New Testament"], ["e", "Echoes"], ["E", "Echoed in the New Testament"]];
+  for (const [k, label] of groups) { const es = (q?.[vk] || []).filter(e => e[0] === k); if (es.length) h += `<p class="lab" style="margin-top:14px">${label}</p>` + (await Promise.all(es.map(e => item([e[1], e[2]])))).join(""); }
+  // parallels: the nearest heading at or before this verse that lists parallel passages
+  if (hd) { let par = null;
+    for (let k = vk; k >= b * 1000000 + 1000; k--) { const hs = hd[k]; if (!hs) { if (k % 1000 === 0) k -= 0; continue; } const r = hs.find(x => x[0] === "r"); if (r) par = {r: r[1], at: k}; if (hs.some(x => x[0] === "s")) break; }
+    if (par) h += `<p class="lab" style="margin-top:14px">Parallel passages</p><p class="hint" style="margin:0 0 4px">For the section beginning at ${esc(refOf(par.at))}</p><p class="tskb">${refsHTML(par.r.replace(/^\(|\)$/g, ""))}</p>`; }
+  if (!panelAlive(p)) return;
+  p.querySelector("#xrb").innerHTML = h + `<p class="lab" style="margin-top:14px">Treasury of Scripture Knowledge</p><div class="tskb" id="tsk"><p class="hint">Loading…</p></div>`;
+  try { if (!myCmts.some(m => m.id === "tsk")) await loadMyCmts();
+    const es = await cmtBook("tsk", b), e = es.find(x => (x[0] < c || (x[0] === c && (x[1] || 0) <= v)) && ((x[2] || x[0]) > c || ((x[2] || x[0]) === c && (x[3] || x[1] || 999) >= v)));
+    if (panelAlive(p)) p.querySelector("#tsk").innerHTML = e ? e[4] : '<p class="hint">Nothing listed for this verse.</p>'; }
+  catch { if (panelAlive(p)) p.querySelector("#tsk").innerHTML = '<p class="hint">The Treasury couldn\'t load. Check your connection.</p>'; }
+  p.onclick = e => { const t = e.target.closest("[data-go], [data-ref]"); if (!t) return; const k = +(t.dataset.go || t.dataset.ref); if (!k) return; closePanel(); goVk(k); };
 }
 
 // ================================================================ book & chapter picker
@@ -3319,6 +3410,7 @@ $("#menub").onclick = () => openMenu();
 $("#dispb").onclick = () => openDisplay();
 $("#dockb").onclick = () => toggleDock();
 $("#verb").onclick = () => openBibles();
+$("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
 // Swipe sideways across the text to turn the chapter.
 { let sx = 0, sy = 0, st = 0;
   $("main").addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = e.touches.length === 1 ? Date.now() : 0; }, {passive: true});
@@ -3374,6 +3466,7 @@ function applyDisplay(){
   r.dataset.vn = ["sup", "bold", "margin", "none"].includes(D.vn) ? D.vn : "sup";
   r.dataset.red = D.red === "off" ? "off" : "on";
   r.dataset.heads = D.heads === "off" ? "off" : "on";
+  r.dataset.quotes = D.quotes === "off" ? "off" : "on";
   if (r.dataset.mode !== readMode()) modeChanged();
   const setv = (n, v) => v ? st.setProperty(n, v) : st.removeProperty(n);
   for (const [k, , v] of COLOR_ROWS) setv(v, hexOk(D[k]) ? D[k] : "");
@@ -3447,6 +3540,8 @@ function openDisplay(openRow){
       <p class="hint" id="dvnhint">${D.vn === "margin" ? "Margin numbers use one verse per line." : D.vn === "none" ? "With numbers hidden, select a verse by dragging across it." : ""}</p>
       <p class="hint">Their color is under Colors.</p></div>
     <div class="sec"><p class="lab">Words of Christ</p>${radios("dred", [["on", "In color"], ["off", "Same as the text"]], D.red)}</div>
+    <div class="sec"><p class="lab">Quotations between the Testaments</p>${radios("dquotes", [["on", "Show OT / NT tags"], ["off", "Hide"]], D.quotes === "off" ? "off" : "on")}
+      <p class="hint">An OT tag ends a verse that quotes the Old Testament; NT, a verse the New Testament quotes. Tap one to see where. An outlined tag is an echo rather than a quotation. Refs, in a word's menu, lists these, parallel passages and the Treasury of Scripture Knowledge.</p></div>
     <div class="sec"><p class="lab">Section headings</p>${radios("dheads", [["on", "Show"], ["off", "Hide"]], D.heads === "off" ? "off" : "on")}
       <p class="hint">Headings and parallel passages from the Berean Standard Bible, shown in the KJV, the BSB and Bibles you import.</p></div>`;
   const p = openPanel(h, true);
@@ -3464,7 +3559,7 @@ function openDisplay(openRow){
     const t = e.target;
     if (t.name === "dmode") { D.mode = t.value; applyDisplay(); const y = p.scrollTop; openDisplay(); const np = $(".panel"); if (np) np.scrollTop = y; return; }
     if (t.id === "fontfile") { importFont(t.files[0]).then(ok => { if (ok && $(".dprev")) redraw(); }); return; }
-    const map = {dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads"};
+    const map = {dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
     if (t.name === "dtheme") {
       const old = Object.fromEntries(COLOR_ROWS.map(r => [r[0], D[r[0]]])), had = COLOR_ROWS.some(r => hexOk(D[r[0]]));
@@ -3476,6 +3571,7 @@ function openDisplay(openRow){
       set(map[t.name], t.value);
       if (t.name === "dvn") { if (t.value === "margin" && D.layout !== "lines") set("layout", "lines");
         p.querySelector("#dvnhint").textContent = t.value === "margin" ? "Margin numbers use one verse per line." : t.value === "none" ? "With numbers hidden, select a verse by dragging across it." : ""; }
+      if (t.name === "dquotes" && t.value === "on") loadQuotes().then(() => renderText());
       if (t.name === "dlayout" && t.value === "para" && D.vn === "margin") { set("vn", "bold"); toast("Verse numbers moved in line; margin numbers need one verse per line."); }
     }
   });
