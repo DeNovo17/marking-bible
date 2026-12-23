@@ -1,11 +1,11 @@
 // Keeps the app working with no connection.
 // The app itself and its dictionary are kept up front; each Bible version is kept in its own cache ("bible-kjv", ...),
 // filled as chapters are read or when the version is downloaded from the Bibles panel.
-const SHELL = "shell-v9";
+const SHELL = "shell-v10";
 // When a version's books change (Strong's numbers added to WEB, BSB and ASV in data version 2), the copies
 // already kept on a device are fetched again once, so downloaded versions get the change too.
 const DATA = {web: 2, bsb: 3, asv: 3};   // bump a version when its book files change; kept copies are fetched again
-const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "data/books.json", "data/versions.json", "data/strongs.json", "data/commentaries.json",
+const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "data/books.json", "data/apocbooks.json", "data/versions.json", "data/strongs.json", "data/commentaries.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/tex-gyre-schola-400.woff2", "fonts/tex-gyre-schola-400italic.woff2", "fonts/tex-gyre-schola-700.woff2", "fonts/tex-gyre-schola-700italic.woff2"];
 

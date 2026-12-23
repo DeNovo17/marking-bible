@@ -72,6 +72,7 @@ h1{font:700 44px/1.05 var(--tf);margin:0 0 4px;color:var(--title,var(--accent))}
 .sh-ms{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);text-align:center;margin:1.4em 0 0}
 .sh-mr{font:italic 400 .85em var(--tf);color:var(--soft);text-align:center;margin:.1em 0 .6em}
 #text>.sh:first-child{margin-top:0}
+p.shp{font:calc(var(--fs) * .92)/1.7 var(--tf);font-style:italic;color:var(--soft);margin:0 0 1em;text-indent:1.2em}
 p.shr{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--soft);margin:-.15em 0 .7em !important}
 p.shr .xr{color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 :root[data-heads=off] .sh,:root[data-heads=off] .shr{display:none}
@@ -203,6 +204,29 @@ mark{background:light-dark(#c79a3b55,#c79a3b66);color:inherit;border-radius:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .grid button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-size:14px;padding:4px}
 .grid button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.plists{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.plists button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;font:500 14px Inter,system-ui,sans-serif}
+.plists button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.plists [data-pladd]{border-style:dashed;color:var(--soft)}
+.pitem{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.pitem.done{background:var(--panel)}
+.pitem .ptop{display:flex;gap:8px;align-items:baseline}
+.pitem .ptop b{font:600 16px Inter,system-ui,sans-serif}
+.pitem .pdate{margin-left:auto;color:var(--soft);font-size:12.5px;white-space:nowrap}
+.pitem .preq{margin:6px 0;font:16px/1.5 var(--tf);white-space:pre-wrap}
+.pitem .pup,.pitem .pans{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);font-size:14px;white-space:pre-wrap}
+.pitem .pans{border-color:var(--accent)}
+.pitem .pup small,.pitem .pans small{display:block;color:var(--soft);font-size:12px}
+.pitem .pact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pitem .pact .btn.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pitem .pcount{color:var(--soft);font-size:12.5px;margin-left:auto}
+.pitem .pin2 textarea{width:100%;min-height:70px;margin-top:8px}
+.pform{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 14px;background:var(--panel)}
+.pform label{display:block;font:500 13px Inter,system-ui,sans-serif;color:var(--soft);margin-bottom:10px}
+.pform input,.pform textarea,.pform select{display:block;width:100%;margin-top:4px}
+.pform textarea{min-height:80px}
+.grid.apg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.grid.apg button{text-align:left;padding:10px 12px;font-size:15px}
 .grid.ch{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0004}
 .toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:36px}
@@ -742,6 +766,12 @@ const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slic
 
 // ================================================================ Bible data
 let BOOKS = [];                       // [id, name, short, chapters, testament]
+// The Apocrypha is a version of its own ("apoc"), books 67-80: [id, name, short, last chapter, "AP", first chapter]
+let APOC = [];
+const isApoc = (v = VER) => v === "apoc";
+const bk = b => b > 66 ? APOC[b - 67] : BOOKS[b - 1];
+const booksOf = (v = VER) => isApoc(v) ? APOC : BOOKS;
+const firstCh = b => bk(b)?.[5] || 1;
 // Versions: the main one (VER) is what you read and mark; PAR, if set, shows under each verse.
 let VERS = [{id: "kjv", abbr: "KJV", name: "King James Version", year: "1769", license: "Public domain", strongs: true, size: 10834364}];
 let VER = LS.get("kjvmark.ver", "kjv"), PAR = LS.get("kjvmark.par", "");
@@ -764,8 +794,8 @@ const trOf = x => x?.tr || "kjv";
 const exKey = (vk, i) => (VER === "kjv" ? "" : VER + ":") + vk + "." + i;   // a word skipped with "Not here"
 let STRONGS = null, strongsP = null;
 const loadStrongs = () => strongsP ||= fetch("data/strongs.json").then(r => r.json()).then(d => STRONGS = d).catch(e => { strongsP = null; throw e; });
-async function loadAll(onProgress, ver = VER){ let done = 0; await Promise.all(BOOKS.map(b => loadBook(b[0], ver).then(() => onProgress && onProgress(++done)))); }
-const bookName = b => BOOKS[b - 1]?.[1] || "";
+async function loadAll(onProgress, ver = VER){ let done = 0; await Promise.all(booksOf(ver).map(b => loadBook(b[0], ver).then(() => onProgress && onProgress(++done)))); }
+const bookName = b => bk(b)?.[1] || "";
 const slug = b => bookName(b).toLowerCase().replace(/[^a-z0-9]/g, "");
 const vkeyOf = (b, c, v) => b * 1e6 + c * 1000 + v;
 const bOf = vk => Math.floor(vk / 1e6), cOf = vk => Math.floor(vk / 1000) % 1000, vOf = vk => vk % 1000;
@@ -783,7 +813,8 @@ function parseRef(q){
     rev: "revelation", revelations: "revelation", phil: "philippians", php: "philippians", jud: "judges", jdg: "judges", is: "isaiah", isa: "isaiah", ez: "ezekiel", eze: "ezekiel", ezk: "ezekiel", jer: "jeremiah", dt: "deuteronomy", deut: "deuteronomy", prov: "proverbs", pr: "proverbs", prv: "proverbs", eccl: "ecclesiastes", ecc: "ecclesiastes", qoh: "ecclesiastes", lam: "lamentations", hab: "habakkuk", zech: "zechariah", zeph: "zephaniah", mal: "malachi", jas: "james", jm: "james", heb: "hebrews", gal: "galatians", eph: "ephesians", col: "colossians", tit: "titus", phm: "philemon", philem: "philemon", rom: "romans", rm: "romans", gen: "genesis", gn: "genesis", ex: "exodus", exo: "exodus", lev: "leviticus", num: "numbers", nm: "numbers", josh: "joshua", jos: "joshua", judg: "judges", neh: "nehemiah", est: "esther", esth: "esther", dan: "daniel", dn: "daniel", hos: "hosea", ob: "obadiah", obad: "obadiah", jon: "jonah", mic: "micah", nah: "nahum", hag: "haggai", jb: "job"};
   const find = (num, name) => {
     const want = (num + name).replace(/[^a-z0-9]/g, ""), w = alias[want] || (num && alias[name.replace(/[^a-z]/g, "")] ? num + alias[name.replace(/[^a-z]/g, "")] : want);
-    return BOOKS.find(x => flat(x[1]) === w) || BOOKS.find(x => flat(x[2]) === w) || (w.length >= 2 && BOOKS.find(x => flat(x[1]).startsWith(w)));
+    const all = BOOKS.concat(APOC), w2 = APOC_ALIAS[w] || w;
+    return all.find(x => flat(x[1]) === w2) || all.find(x => flat(x[2]) === w2) || (w2.length >= 2 && all.find(x => flat(x[1]).startsWith(w2)));
   };
   const num = m[1] ? String({i: 1, ii: 2, iii: 3}[m[1].trim()] || m[1].trim()) : "";
   const bk = find(num, m[2]) || (m[1] && /^i/.test(m[1]) ? find("", m[1].trim() + m[2]) : null);
@@ -791,13 +822,18 @@ function parseRef(q){
   let c = +m[3], v = m[4] ? +m[4] : 0, ve = m[5] ? +m[5] : 0;
   if (bk[3] === 1 && !m[4] && (c > 1 || m[6])) { v = c; ve = m[6] ? +m[6] : 0; c = 1; }   // "Jude 3", "Jude 3-5"
   else if (bk[3] === 1 && m[4] && !m[5] && c > 1) { ve = v; v = c; c = 1; }   // "Jude 3-5" typed as "Jude 3 5"
-  if (c < 1 || c > bk[3]) return null;
+  if (c < (bk[5] || 1) || c > bk[3]) return null;
   return {b: bk[0], c, v, ve: ve > v ? ve : 0};
 }
+const APOC_ALIAS = {sirach: "ecclesiasticus", sir: "ecclesiasticus", ecclus: "ecclesiasticus", wisdom: "wisdomofsolomon", wis: "wisdomofsolomon", wisd: "wisdomofsolomon",
+  jdt: "judith", jdth: "judith", tob: "tobit", tb: "tobit", prayerofazariah: "songofthethreechildren", azariah: "songofthethreechildren", songofthree: "songofthethreechildren", songofthethree: "songofthethreechildren", s3y: "songofthethreechildren",
+  prayerofmanasseh: "prayerofmanasses", manasseh: "prayerofmanasses", manasses: "prayerofmanasses", prman: "prayerofmanasses", sus: "susanna", hist: "susanna", belandthedragon: "belandthedragon",
+  addesth: "restofesther", additionstoesther: "restofesther", esthergreek: "restofesther", restesth: "restofesther", "1mac": "1maccabees", "2mac": "2maccabees", "1ma": "1maccabees", "2ma": "2maccabees",
+  "3esdras": "1esdras", "4esdras": "2esdras", "4ezra": "2esdras", "1esd": "1esdras", "2esd": "2esdras"};
 const bibleOrder = (a, b) => (a.v || 1e9) - (b.v || 1e9) || (a.s || 0) - (b.s || 0);
 
 // ================================================================ saved study data (account db, or this browser)
-let keys = [], marks = {}, links = {}, notes = [], topics = [], mem = [], plans = [], sermons = [];   // mem: memory verses {id, v, ve?, box, due, t, n}
+let keys = [], marks = {}, links = {}, notes = [], topics = [], mem = [], plans = [], sermons = [], prayers = [];   // mem: memory verses {id, v, ve?, box, due, t, n}
 const store = {mode: "starting", ready: false, base: null};
 // Say so when something breaks, instead of silently doing nothing.
 addEventListener("error", e => { try { toast("Something went wrong: " + (e.message || "unknown error") + ". Reload and try again."); } catch {} });
@@ -823,7 +859,7 @@ function saveBook(coll, b){
   else saveLocal();
 }
 function saveLocal(){
-  if (store.mode === "local" && !LS.set("kjvmark.data", {keys, marks, links, notes, topics, mem, plans, sermons}))
+  if (store.mode === "local" && !LS.set("kjvmark.data", {keys, marks, links, notes, topics, mem, plans, sermons, prayers}))
     setStatus("This browser isn't keeping your work. Export a backup (Menu → Marking key) before you close it.");
 }
 function setStatus(t){ $("#status").textContent = t; }
@@ -835,6 +871,7 @@ function useLocal(){
   keys = Array.isArray(d.keys) ? d.keys : []; marks = obj(d.marks); links = obj(d.links);
   notes = Array.isArray(d.notes) ? d.notes : []; topics = Array.isArray(d.topics) ? d.topics : []; mem = Array.isArray(d.mem) ? d.mem : []; plans = Array.isArray(d.plans) ? d.plans : [];
   sermons = (Array.isArray(d.sermons) ? d.sermons : []).filter(x => Array.isArray(x?.items)); sortSermons();
+  prayers = (Array.isArray(d.prayers) ? d.prayers : []).filter(okPrayer);
   setStatus("Your work is saved in this browser only. Export a backup from Menu → Marking key.");
   sortKeys(); sortTopics(); renderAll();
 }
@@ -866,6 +903,8 @@ async function initStore(){
   store.base.collection("topics").onSnapshot(s => { topics = items(s).map(t => ({...t, refs: Array.isArray(t.refs) ? t.refs.slice() : []})); sortTopics(); after("topics", s); }, fail);
   store.base.collection("mem").onSnapshot(s => { mem = items(s).filter(m => typeof m.v === "number"); after("mem", s); }, fail);
   store.base.collection("plans").onSnapshot(s => { plans = items(s).filter(x => Array.isArray(x.tracks)); after("plans", s); }, fail);
+  // prayer requests came later; if they can't be read, the rest still loads
+  store.base.collection("prayers").onSnapshot(s => { prayers = items(s).filter(okPrayer); if (store.ready) renderAll(); if (openPrayersRedraw) openPrayersRedraw(); }, () => {});
   store.base.collection("sermons").onSnapshot(s => {
     // keep the same objects where we can, so an open sermon page stays tied to what's saved
     const old = new Map(sermons.map(x => [x.id, x]));
@@ -1062,8 +1101,8 @@ function refsHTML(t){   // "(John 1:1–5; Hebrews 11:1–3)" with each passage 
     return r ? `<span class="xr" data-ref="${vkeyOf(r.b, r.c, r.v || 1)}">${m}</span>` : m; });
 }
 function headsHTML(b, c, vo){
-  const hs = wantHeads() && HEADS?.[vkeyOf(b, c, vo.v)]; if (!hs) return "";
-  return hs.map(([k, t]) => k === "r" ? `<p class="shr">${refsHTML(t)}</p>` : `<h3 class="sh sh-${k}">${esc(t)}</h3>`).join("");
+  const hs = vo.h || (wantHeads() && HEADS?.[vkeyOf(b, c, vo.v)]); if (!hs) return "";
+  return hs.map(([k, t]) => k === "r" ? `<p class="shr">${refsHTML(t)}</p>` : k === "pr" ? `<p class="shp">${esc(t)}</p>` : `<h3 class="sh sh-${k}">${esc(t)}</h3>`).join("");
 }
 let QUOTES = null, quotesP = null;
 const loadQuotes = () => quotesP ||= fetch("data/quotes2.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => QUOTES = d).catch(() => { quotesP = null; return null; });
@@ -1107,9 +1146,10 @@ function renderText(){
 // ---------------------------------------------------------------- reading modes
 const readMode = () => ["scroll", "pages"].includes(D.mode) ? D.mode : "chapter";
 function chapterStep(b, c, d){
+  const L = booksOf(), lo = L[0]?.[0] || 1, hi = L[L.length - 1]?.[0] || 66;
   c += d;
-  if (c < 1) { if (b === 1) return null; b--; c = BOOKS[b - 1][3]; }
-  else if (c > BOOKS[b - 1][3]) { if (b === 66) return null; b++; c = 1; }
+  if (c < firstCh(b)) { if (b <= lo) return null; b--; c = bk(b)[3]; }
+  else if (c > bk(b)[3]) { if (b >= hi) return null; b++; c = firstCh(b); }
   return {b, c};
 }
 // Continuous scroll: the chapters before and after are drawn around the current one. When the next
@@ -1282,7 +1322,10 @@ function renderVerLabel(){
 }
 function renderAll(){ renderIntro(); renderText(); renderPlanHint(); renderHistBar(); }
 async function go(b, c, v, then, opt = {}){
-  b = Math.min(Math.max(1, b), 66); c = Math.min(Math.max(1, c), BOOKS[b - 1][3]);
+  if (!bk(b)) b = 1;
+  // a passage in the Apocrypha opens the Apocrypha; a passage of the Bible from there opens the version you read before
+  if ((b > 66) !== isApoc()) crossVer(b > 66);
+  c = Math.min(Math.max(firstCh(b), c), bk(b)[3]);
   const same = chapterData && cur.b === b && cur.c === c;
   if (!opt.seq && !opt.hist) histJump(b, c, v);
   if (!same) { sel = null; if (pick && pick.kind !== "link" && pick.kind !== "list") setPick(null); }
@@ -1294,13 +1337,13 @@ async function go(b, c, v, then, opt = {}){
   try { const [d] = await Promise.all([loadBook(b), PAR && PAR !== VER ? loadBook(b, PAR).catch(() => null) : null]); if (cur.b !== b || cur.c !== c) return; chapterData = d; }
   catch { $("#text").innerHTML = '<p class="hint">This chapter couldn\'t load. Check your connection and try again.</p>'; return; }
   renderAll();
-  LS.set("kjvmark.pos", {b, c});
+  LS.set(isApoc() ? "kjvmark.apos" : "kjvmark.pos", {b, c});
   dockSync();
   const h = "#" + slug(b) + "-" + c; if (location.hash !== h) history.replaceState(null, "", h);
   if (v && opt.quiet) showVerse(v); else if (v) flashVerse(v);
   else if (!same && !opt.keep) { if (readMode() === "scroll") { holdSwap = true; scrollToChapterTop(); } else window.scrollTo(0, 0); }
   if (then) then();
-  const n = c < BOOKS[b - 1][3] ? b : b + 1; if (n <= 66) { loadBook(n).catch(() => {}); if (PAR && PAR !== VER) loadBook(n, PAR).catch(() => {}); }
+  const n = c < bk(b)[3] ? b : b + 1; if (bk(n) && (n > 66) === isApoc()) { loadBook(n).catch(() => {}); if (PAR && PAR !== VER) loadBook(n, PAR).catch(() => {}); }
 }
 const goVk = (vk, then) => go(bOf(vk), cOf(vk), vOf(vk), then);
 // ---------------------------------------------------------------- back & forward between passages you jumped to
@@ -1334,7 +1377,7 @@ function histGo(d){
   if (readMode() === "pages") pageAfterLoad = 0;
   go(bOf(vk), cOf(vk), vOf(vk), null, {hist: true, quiet: true});
 }
-const shortRef = vk => { const b = bOf(vk), nm = innerWidth < 430 && bookName(b).length > 9 ? BOOKS[b - 1][2] : (b === 19 ? "Psalm" : bookName(b)); return `${nm} ${cOf(vk)}${vOf(vk) ? ":" + vOf(vk) : ""}`; };
+const shortRef = vk => { const b = bOf(vk), nm = innerWidth < 430 && bookName(b).length > 9 ? bk(b)[2] : (b === 19 ? "Psalm" : bookName(b)); return `${nm} ${cOf(vk)}${vOf(vk) ? ":" + vOf(vk) : ""}`; };
 function renderHistBar(){
   const bar = $("#histbar"); if (!bar) return;
   const back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
@@ -1361,15 +1404,12 @@ function flashVerse(v){
   if (readMode() === "pages") showPage(pageOf(el)); else { if (readMode() === "scroll") holdSwap = true; el.scrollIntoView({block: "center"}); } el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 function step(d){
-  let {b, c} = cur; c += d;
-  if (c < 1) { if (b === 1) return; b--; c = BOOKS[b - 1][3]; }
-  else if (c > BOOKS[b - 1][3]) { if (b === 66) return; b++; c = 1; }
-  go(b, c, 0, null, {seq: true});
+  const n = chapterStep(cur.b, cur.c, d); if (n) go(n.b, n.c, 0, null, {seq: true});
 }
 function fromHash(){
   const m = location.hash.slice(1).match(/^([a-z0-9]+)-(\d+)$/); if (!m) return false;
-  const b = BOOKS.findIndex(x => slug(x[0]) === m[1]); if (b < 0) return false;
-  go(b + 1, +m[2]); return true;
+  const x = BOOKS.concat(APOC).find(x => slug(x[0]) === m[1]); if (!x) return false;
+  go(x[0], +m[2]); return true;
 }
 
 // ================================================================ panels
@@ -2568,11 +2608,11 @@ function openSearch(opt = {}){
     if (ref) { closePanel(); go(ref.b, ref.c, ref.v, () => { if (!ref.v || !verseObj(ref.v)) return; const z = verseObj(ref.ve) ? Math.max(ref.v, ref.ve) : ref.v; selectRange(ref.v, 0, z, lastWord(z), {whole: true}); }); return; }
     const box = p.querySelector("#sr"); box.innerHTML = `<p class="hint">Searching…</p><div class="bar"><i id="sbar"></i></div>`;
     const num = raw.toUpperCase().replace(/^([HG])0+/, "$1"); const isNum = /^[HG]\d+[A-Z]?$/.test(num), sv = isNum && !verInfo(VER).strongs ? "kjv" : VER;   // a version without Strong's numbers searches them in the KJV
-    try { await loadAll(n => { const b = box.querySelector("#sbar"); if (b) b.style.width = (n / 66 * 100) + "%"; }, sv); }
+    try { await loadAll(n => { const b = box.querySelector("#sbar"); if (b) b.style.width = (n / booksOf(sv).length * 100) + "%"; }, sv); }
     catch { box.innerHTML = '<p class="hint">Some books couldn\'t load. Check your connection and try again.</p>'; return; }
     const terms = raw.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     const hits = [];
-    for (const [b] of BOOKS) { const d = await loadBook(b, sv);
+    for (const [b] of booksOf(sv)) { const d = await loadBook(b, sv);
       d.c.forEach((vs, ci) => vs.forEach(vo => {
         const words = vo.t.split(" "); let on = null;
         if (isNum) { const tg = (vo.g || []).filter(t => t[2] === num); if (tg.length) { on = words.map(() => false); tg.forEach(([s, e]) => { for (let i = s; i <= e; i++) on[i] = true; }); } }
@@ -2595,10 +2635,37 @@ function openSearch(opt = {}){
   } else if (opt.run && q.value) p.querySelector("#sf").requestSubmit();
 }
 
+// References to the Apocrypha in commentaries ("1 Mac. iv. 46", "Ecclus. 24:3", "Wisd. xvi. 20") become links that open it.
+const ROMAN = s => { const v = {i: 1, v: 5, x: 10, l: 50, c: 100}; let n = 0; s = s.toLowerCase(); for (let i = 0; i < s.length; i++) { const a = v[s[i]], b2 = v[s[i + 1]] || 0; n += a < b2 ? -a : a; } return n; };
+const APOC_RX = /\b((?:[1-4]|I{1,3}|IV)\s?)?(Maccabees|Macc?|Ecclesiasticus|Ecclus|Sirach|Sir|Wisdom of Solomon|Wisdom|Wisd|Wis|Tobit|Tob|Judith|Jdt|Baruch|Bar|Susanna|Sus|Bel and the Dragon|Bel|Esdras|Esd|Prayer of Manass[eh]s?|Manasses|Song of the Three Children|Rest of Esther)\.?,?\s+(\d{1,3}|[ivxlc]{1,7}|[IVXLC]{1,7})\s?[.:,]\s?(\d{1,3}|[ivxlc]{1,7}|[IVXLC]{1,7})\b/g;
+function apocRef(num, name, c, v){
+  const n = num ? ({I: 1, II: 2, III: 3, IV: 4}[num.trim()] || +num.trim()) : 0;
+  let key = name.toLowerCase().replace(/[^a-z]/g, "");
+  if (/^mac/.test(key)) { if (n !== 1 && n !== 2) return 0; key = n + "maccabees"; }
+  else if (/^esd/.test(key)) key = (n === 1 || n === 3 ? 1 : 2) + "esdras";   // an unnumbered Esdras is the second, the one the Apocrypha's readers quote
+  else if (n) return 0;
+  key = APOC_ALIAS[key] || key;
+  const x = APOC.find(a => a[1].toLowerCase().replace(/[^a-z0-9]/g, "") === key || a[1].toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(key)); if (!x) return 0;
+  const cn = /\d/.test(c) ? +c : ROMAN(c), vn = /\d/.test(v) ? +v : ROMAN(v);
+  return cn >= (x[5] || 1) && cn <= x[3] && vn >= 1 && vn < 400 ? vkeyOf(x[0], cn, vn) : 0;
+}
+function linkApoc(root){
+  if (!root || !APOC.length) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest(".xr, a, h4") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT}), list = [];
+  for (let n; (n = w.nextNode());) if (APOC_RX.test(n.data)) list.push(n), APOC_RX.lastIndex = 0;
+  for (const n of list) {
+    const frag = document.createDocumentFragment(); let at = 0;
+    n.data.replace(APOC_RX, (m, num, name, c, v, i) => {
+      const k = apocRef(num, name, c, v); if (!k) return m;
+      frag.append(n.data.slice(at, i)); const sp = document.createElement("span"); sp.className = "xr"; sp.dataset.ref = k; sp.textContent = m; frag.append(sp); at = i + m.length; return m;
+    });
+    if (at) { frag.append(n.data.slice(at)); n.replaceWith(frag); }
+  }
+}
 // The chapter in the header: the full book name, or its short form when that doesn't fit.
 function setWhere(b, c, label){
   const el = $("#where"); el.textContent = label; el.dataset.at = b + ":" + c;
-  if (el.scrollWidth > el.clientWidth + 1) el.textContent = `${BOOKS[b - 1][2]} ${c}`;
+  if (el.scrollWidth > el.clientWidth + 1) el.textContent = `${bk(b)[2]} ${c}`;
 }
 addEventListener("resize", () => { if (cur?.b) setWhere(cur.b, cur.c, `${bookName(cur.b)} ${cur.c}`); });
 
@@ -2626,25 +2693,29 @@ async function openRefs(vk){
     + `<p class="hint" style="margin-top:18px;font-size:12.5px">Quotations and echoes: the Berean Standard Bible's notes; “Old in New” from the Berean Translation Bible project (CC BY-SA 4.0); cross references from OpenBible.info (CC BY), kept where the passages share wording; and well-known allusions added by hand.</p>`;
   try { if (!myCmts.some(m => m.id === "tsk")) await loadMyCmts();
     const es = await cmtBook("tsk", b), e = es.find(x => (x[0] < c || (x[0] === c && (x[1] || 0) <= v)) && ((x[2] || x[0]) > c || ((x[2] || x[0]) === c && (x[3] || x[1] || 999) >= v)));
-    if (panelAlive(p)) p.querySelector("#tsk").innerHTML = e ? e[4] : '<p class="hint">Nothing listed for this verse.</p>'; }
+    if (panelAlive(p)) { p.querySelector("#tsk").innerHTML = e ? e[4] : '<p class="hint">Nothing listed for this verse.</p>'; linkApoc(p.querySelector("#tsk")); } }
   catch { if (panelAlive(p)) p.querySelector("#tsk").innerHTML = '<p class="hint">The Treasury couldn\'t load. Check your connection.</p>'; }
   p.onclick = e => { const t = e.target.closest("[data-go], [data-ref]"); if (!t) return; const k = +(t.dataset.go || t.dataset.ref); if (!k) return; closePanel(); goVk(k); };
 }
 
 // ================================================================ book & chapter picker
 function openPicker(book){
-  let h = head(book ? esc(bookName(book)) : "Books");
-  if (!book) {
+  let h = head(book ? esc(bookName(book)) : isApoc() ? "Apocrypha" : "Books");
+  if (!book && isApoc()) {
+    h += `<div class="grid apg">${APOC.map(x => `<button data-b="${x[0]}"${x[0] === cur.b ? ' class="on"' : ""}>${esc(x[1])}</button>`).join("")}</div>
+      <p class="hint" style="margin-top:14px">The books of the Apocrypha as printed between the Testaments in the King James Version of 1611. To read the Bible again, choose another version in Bibles, or tap any reference to a book of the Bible.</p>`;
+  } else if (!book) {
     const grid = t => `<div class="grid">${BOOKS.filter(x => x[4] === t).map(x => `<button data-b="${x[0]}"${x[0] === cur.b ? ' class="on"' : ""}>${esc(x[2])}</button>`).join("")}</div>`;
     h += `<p class="lab">Old Testament</p>${grid("OT")}<p class="lab" style="margin-top:16px">New Testament</p>${grid("NT")}`;
   } else {
-    h += `<div class="grid ch">${Array.from({length: BOOKS[book - 1][3]}, (_, i) => `<button data-c="${i + 1}"${book === cur.b && i + 1 === cur.c ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>
+    const f = firstCh(book);
+    h += `<div class="grid ch">${Array.from({length: bk(book)[3] - f + 1}, (_, i) => `<button data-c="${i + f}"${book === cur.b && i + f === cur.c ? ' class="on"' : ""}>${i + f}</button>`).join("")}</div>
       <p><button class="link" data-back>← All books</button></p>`;
   }
   const p = openPanel(h, true);
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.b) { const nb = +t.dataset.b; if (BOOKS[nb - 1][3] === 1) { closePanel(); go(nb, 1); } else openPicker(nb); }
+    if (t.dataset.b) { const nb = +t.dataset.b; if (bk(nb)[3] === firstCh(nb)) { closePanel(); go(nb, firstCh(nb)); } else openPicker(nb); }
     else if (t.dataset.c) { closePanel(); go(book, +t.dataset.c); }
     else if (t.dataset.back !== undefined) openPicker();
   };
@@ -2656,6 +2727,7 @@ const MICON = {
   notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
   topics: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   memory: '<path d="M12 21C7 18 3 14.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5c0 5-4 8.5-9 11.5z"/>',
+  pray: '<path d="M12 4c-1 2.5-3.5 5-3.5 9.5V19l-3 1.5"/><path d="M12 4c1 2.5 3.5 5 3.5 9.5V19l3 1.5"/><path d="M12 7v11"/>',
   plan: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14l2 2 4-4"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M19 19v2H6"/>',
@@ -2681,6 +2753,7 @@ function openMenu(){
       ${row("notes", "notes", "Notes & lists", store.ready ? `${notes.length - nl} note${notes.length - nl === 1 ? "" : "s"}${nl ? ` · ${nl} list${nl === 1 ? "" : "s"}` : ""}` : "")}
       ${row("topics", "topics", "Topics", store.ready ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "")}
       ${row("memory", "memory", "Memory verses", store.ready ? (due ? `${due} due today` : `${mem.length} verse${mem.length === 1 ? "" : "s"}`) : "")}
+      ${row("pray", "pray", "Prayer list", store.ready ? prayerSummary() : "")}
       ${row("sermon", "sermon", "Sermons", store.ready ? (liveSermon() ? "● Following " + esc(sermonName(liveSermon())) : sermons.length ? `${sermons.length} sermon${sermons.length === 1 ? "" : "s"}` : "Take notes as you listen") : "")}
       ${row("plan", "plan", "Reading plans", store.ready ? (plans.length ? `${plans.length} plan${plans.length === 1 ? "" : "s"}` : "Make your own") : "")}
     </nav>`, true);
@@ -2688,7 +2761,131 @@ function openMenu(){
   p.onclick = e => { const t = e.target.closest("[data-m]"); if (!t) return; const m = t.dataset.m;
     if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
     else if (m === "notes" || m === "topics" || m === "memory") openStudy(m);
-    else if (m === "plan") openPlans(); else if (m === "sermon") openSermons(); else if (m === "today") { closePanel(); goPiece(td.next || td.pieces[0]); } };
+    else if (m === "plan") openPlans(); else if (m === "sermon") openSermons(); else if (m === "pray") openPrayers(); else if (m === "today") { closePanel(); goPiece(td.next || td.pieces[0]); } };
+}
+
+// ================================================================ prayer list
+// prayer: {id, list, ln (the list's name, for other devices), who, req, at (added), ref?, ve?, ups: [{t, x}], ans? (answered at), ax? (how),
+//          last? (prayed for, last time), n (times prayed), u (changed)}
+// Lists: Church and Personal, and any you add (kept in this browser, and named on each request).
+const okPrayer = x => x && typeof x.id === "string" && typeof x.who === "string" && typeof x.list === "string";
+const PLIST0 = [{id: "church", name: "Church"}, {id: "personal", name: "Personal"}];
+function prayerLists(){
+  const own = LS.get("kjvmark.plists", []), out = [...PLIST0, ...(Array.isArray(own) ? own : []).filter(l => l && l.id && l.name)];
+  for (const p of prayers) if (!out.some(l => l.id === p.list)) out.push({id: p.list, name: p.ln || "Other"});
+  return out;
+}
+const plName = id => prayerLists().find(l => l.id === id)?.name || "Other";
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+const prayedToday = p => p.last && dayKey(p.last) === dayKey(Date.now());
+const fmtDay = t => new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
+function prayerSummary(){
+  const open = prayers.filter(p => !p.ans), today = open.filter(prayedToday).length;
+  return open.length ? `${open.length} request${open.length === 1 ? "" : "s"}${today ? ` · ${today} prayed for today` : ""}` : "Church and personal requests";
+}
+let openPrayersRedraw = null;
+function openPrayers(listId, view){
+  listId ||= LS.get("kjvmark.plist", "church"); view ||= "open";
+  if (listId !== "all" && !prayerLists().some(l => l.id === listId)) listId = "church";
+  LS.set("kjvmark.plist", listId);
+  const lists = prayerLists();
+  const inList = p => listId === "all" || p.list === listId;
+  const nOpen = prayers.filter(p => inList(p) && !p.ans).length, nAns = prayers.filter(p => inList(p) && p.ans).length;
+  const p = openPanel(head("Prayer list") + `<div class="plists">${[...lists, {id: "all", name: "All"}].map(l => `<button data-pl="${esc(l.id)}" aria-pressed="${l.id === listId}">${esc(l.name)}</button>`).join("")}<button data-pladd aria-label="New list">+ List</button></div>
+    ${radios("pview", [["open", `Praying (${nOpen})`], ["ans", `Answered (${nAns})`]], view)}
+    <div class="row" style="margin:12px 0 4px;flex-wrap:nowrap"><button class="btn pri" data-padd style="white-space:nowrap">Add request</button><select id="psort" aria-label="Order" style="flex:1;min-width:0">${[["new", "Newest first"], ["old", "Oldest first"], ["due", "Not prayed for lately"], ["who", "By name"]].map(([v, t]) => `<option value="${v}"${LS.get("kjvmark.psort", "new") === v ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn" data-pcopy aria-label="Copy list">Copy</button></div>
+    <div id="pform"></div><div id="plist"></div>`, true);
+  if (!store.ready) { p.querySelector("#plist").innerHTML = '<p class="hint">Your saved work is still loading.</p>'; return; }
+  const box = p.querySelector("#plist"), form = p.querySelector("#pform");
+  const draw = () => {
+    if (!panelAlive(box)) { openPrayersRedraw = null; return; }
+    const so = p.querySelector("#psort").value;
+    const nO = prayers.filter(x => inList(x) && !x.ans).length, nA = prayers.filter(x => inList(x) && x.ans).length;
+    p.querySelectorAll(".seg label").forEach(l => { const v = l.querySelector("input").value, t = v === "open" ? `Praying (${nO})` : `Answered (${nA})`; l.querySelector("span").textContent = t; l.querySelector("input").setAttribute("aria-label", t); });
+    const order = {new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, due: (a, b) => (a.last || 0) - (b.last || 0) || a.at - b.at, who: (a, b) => a.who.localeCompare(b.who)}[so];
+    const list = prayers.filter(x => inList(x) && !x.ans === (view === "open")).sort(view === "ans" ? (a, b) => b.ans - a.ans : order);
+    if (!list.length) { box.innerHTML = `<p class="hint">${view === "ans" ? "Answered prayers show here, with how they were answered. Keep them as a record of God's faithfulness." : listId === "church" ? "Add the requests announced at church: who, what for, and the date. Tap Prayed each time you pray, add updates as you hear them, and mark a request answered when it is."
+      : "Add a request: who, what for, and a passage if you like. Tap Prayed each time you pray, and mark it answered when it is."}</p>`; return; }
+    box.innerHTML = list.map(x => { const up = (x.ups || [])[x.ups.length - 1];
+      return `<div class="pitem${prayedToday(x) && !x.ans ? " done" : ""}" data-pid="${esc(x.id)}">
+        <div class="ptop"><b>${esc(x.who)}</b>${listId === "all" ? `<em class="srctag">${esc(plName(x.list))}</em>` : ""}<span class="pdate">${esc(fmtDay(x.at))}</span></div>
+        ${x.req ? `<p class="preq">${esc(x.req)}</p>` : ""}
+        ${x.ref ? `<button class="link" data-pgo="${x.ref}">${esc(refOf(x.ref, x.ve))}</button>` : ""}
+        ${up ? `<p class="pup"><small>${esc(fmtDay(up.t))} · Update</small>${esc(up.x)}${x.ups.length > 1 ? ` <button class="link" data-pmore>All ${x.ups.length} updates</button>` : ""}</p>` : ""}
+        ${x.ans ? `<p class="pans"><small>Answered ${esc(fmtDay(x.ans))}</small>${esc(x.ax || "")}</p>` : ""}
+        <div class="pact">${x.ans ? `<button class="btn sm" data-pundo>Back to praying</button>`
+          : `<button class="btn sm${prayedToday(x) ? " on" : ""}" data-pray aria-pressed="${prayedToday(x)}">${prayedToday(x) ? "✓ Prayed today" : "Prayed"}</button><button class="btn sm" data-pupd>Update</button><button class="btn sm" data-pans>Answered</button>`}
+          <button class="link" data-pedit>Edit</button>
+          <span class="pcount">${x.n ? `Prayed for ${x.n} time${x.n === 1 ? "" : "s"}${x.last && !prayedToday(x) ? ", last " + esc(fmtDay(x.last)) : ""}` : ""}</span></div>
+        <div class="pin2"></div></div>`; }).join("");
+  };
+  openPrayersRedraw = draw;
+  const today = () => new Date().toISOString().slice(0, 10);
+  const save = x => { x.u = Date.now(); if (!prayers.includes(x)) prayers.push(x); saveItem("prayers", x); draw(); };
+  const editForm = x => {
+    const isNew = !x;
+    x ||= {id: newId("p"), list: listId === "all" ? "church" : listId, who: "", req: "", at: Date.now(), ups: [], n: 0};
+    form.innerHTML = `<div class="pform">
+      <label>Who<input type="text" id="pwho" maxlength="120" placeholder="Name, family or group" value="${esc(x.who)}"></label>
+      <label>Request<textarea id="preq" maxlength="2000" placeholder="What to pray for" autocapitalize="sentences">${esc(x.req)}</textarea></label>
+      <div class="row"><label style="flex:1">List<select id="plst">${lists.map(l => `<option value="${esc(l.id)}"${l.id === x.list ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
+      <label style="flex:1">${isNew && x.list === "church" ? "Announced" : "Added"}<input type="date" id="pat" value="${new Date(x.at - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label></div>
+      <label>Passage to pray (optional)<input type="text" id="pref" placeholder="e.g. Philippians 4:6-7" value="${x.ref ? esc(refOf(x.ref, x.ve)) : ""}"></label>
+      <div class="row"><button class="btn pri" id="psave">${isNew ? "Add" : "Save"}</button><button class="btn" id="pcancel">Cancel</button>${isNew ? "" : `<button class="link" id="pdel" style="margin-left:auto;color:var(--danger,#b3261e)">Delete</button>`}</div></div>`;
+    form.querySelector("#pwho").focus();
+    form.querySelector("#pcancel").onclick = () => form.innerHTML = "";
+    form.querySelector("#psave").onclick = () => {
+      const who = form.querySelector("#pwho").value.trim(); if (!who) { toast("Say who the request is for."); return; }
+      const rt = form.querySelector("#pref").value.trim(), r = rt ? parseRef(rt) : null;
+      if (rt && !r) { toast("That passage wasn't recognized. Try a form like Philippians 4:6-7."); return; }
+      const d = form.querySelector("#pat").value;
+      Object.assign(x, {who, req: form.querySelector("#preq").value.trim(), list: form.querySelector("#plst").value});
+      x.ln = plName(x.list);
+      if (d) { const [y, m, dd] = d.split("-").map(Number); x.at = new Date(y, m - 1, dd, 12).getTime(); }
+      if (r) { x.ref = vkeyOf(r.b, r.c, r.v || 1); if (r.ve) x.ve = vkeyOf(r.b, r.c, r.ve); else delete x.ve; } else { delete x.ref; delete x.ve; }
+      form.innerHTML = ""; save(x); toast(isNew ? "Request added" : "Saved");
+    };
+    form.querySelector("#pdel")?.addEventListener("click", () => {
+      prayers = prayers.filter(y => y !== x); dropItem("prayers", x.id); form.innerHTML = ""; draw();
+      toast("Request deleted", () => { prayers.push(x); saveItem("prayers", x); draw(); });
+    });
+  };
+  const inline = (el, label, ph, done) => {
+    const slot = el.querySelector(".pin2");
+    slot.innerHTML = `<textarea placeholder="${esc(ph)}" maxlength="2000" autocapitalize="sentences"></textarea><div class="row"><button class="btn pri sm">${label}</button><button class="btn sm" data-x>Cancel</button></div>`;
+    const ta = slot.querySelector("textarea"); ta.focus();
+    slot.querySelector("[data-x]").onclick = () => slot.innerHTML = "";
+    slot.querySelector(".pri").onclick = () => done(ta.value.trim());
+  };
+  p.onclick = e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.pl) { openPrayers(t.dataset.pl, view); return; }
+    if (t.dataset.pladd !== undefined) {
+      const name = (prompt("Name the new list (for example Family, Missionaries, Small group)") || "").trim().slice(0, 40); if (!name) return;
+      if (lists.some(l => l.name.toLowerCase() === name.toLowerCase())) { toast("You already have that list."); return; }
+      const own = LS.get("kjvmark.plists", []), id = newId("l"); LS.set("kjvmark.plists", [...(Array.isArray(own) ? own : []), {id, name}]); openPrayers(id, "open"); return; }
+    if (t.dataset.padd !== undefined) { editForm(null); return; }
+    if (t.dataset.pcopy !== undefined) {
+      const list = prayers.filter(x => inList(x) && !x.ans === (view === "open")).sort((a, b) => a.at - b.at);
+      if (!list.length) { toast("Nothing to copy yet."); return; }
+      const title = `${listId === "all" ? "Prayer list" : plName(listId) + " prayer list"}${view === "ans" ? " · answered" : ""} · ${fmtDay(Date.now())}`;
+      const txt = title + "\n\n" + list.map(x => `• ${x.who}${x.req ? " — " + x.req : ""}${x.ref ? ` (${refOf(x.ref, x.ve)})` : ""}${(x.ups || []).length ? `\n   Update ${fmtDay(x.ups[x.ups.length - 1].t)}: ${x.ups[x.ups.length - 1].x}` : ""}${x.ans ? `\n   Answered ${fmtDay(x.ans)}${x.ax ? ": " + x.ax : ""}` : ""}`).join("\n");
+      navigator.clipboard?.writeText(txt).then(() => toast("Copied. Paste it into a message or your notes."), () => toast("Copying isn't allowed here.")); return; }
+    if (t.dataset.pgo) { closePanel(); goVk(+t.dataset.pgo); return; }
+    const el = t.closest("[data-pid]"), x = el && prayers.find(y => y.id === el.dataset.pid); if (!x) return;
+    if (t.dataset.pray !== undefined) {
+      if (prayedToday(x)) { x.n = Math.max(0, (x.n || 1) - 1); x.last = x.prev || 0; delete x.prev; }
+      else { x.prev = x.last || 0; x.last = Date.now(); x.n = (x.n || 0) + 1; }
+      save(x); return; }
+    if (t.dataset.pupd !== undefined) { inline(el, "Add update", "What you've heard, or how to keep praying", v => { if (!v) return; (x.ups ||= []).push({t: Date.now(), x: v}); save(x); }); return; }
+    if (t.dataset.pans !== undefined) { inline(el, "Mark answered", "How was it answered? (optional)", v => { x.ans = Date.now(); x.ax = v; save(x); toast("Marked answered. Praise God!", () => { delete x.ans; delete x.ax; save(x); }); }); return; }
+    if (t.dataset.pundo !== undefined) { delete x.ans; delete x.ax; save(x); return; }
+    if (t.dataset.pedit !== undefined) { editForm(x); p.scrollTop = 0; return; }
+    if (t.dataset.pmore !== undefined) { const slot = el.querySelector(".pin2"); slot.innerHTML = x.ups.slice().reverse().map(u => `<p class="pup"><small>${esc(fmtDay(u.t))}</small>${esc(u.x)}</p>`).join(""); return; }
+  };
+  p.querySelector(".seg").onchange = e => openPrayers(listId, e.target.value);
+  p.querySelector("#psort").onchange = e => { LS.set("kjvmark.psort", e.target.value); draw(); };
+  draw();
 }
 
 // ================================================================ sermons
@@ -3255,7 +3452,7 @@ function renderPlanHint(){
 
 // ================================================================ backup
 async function exportBackup(){
-  const data = JSON.stringify({app: "kjv-marking-bible", version: 5, saved: new Date().toString(), keys, marks, links, notes, topics, mem, plans, sermons}, null, 1);
+  const data = JSON.stringify({app: "kjv-marking-bible", version: 6, saved: new Date().toString(), keys, marks, links, notes, topics, mem, plans, sermons, prayers, prayerLists: prayerLists()}, null, 1);
   try {
     const dl = await window.claude?.use?.("downloads");
     if (dl) { await dl.save({filename: "kjv-marks-backup.json", data}); toast("Backup saved"); return; }
@@ -3269,12 +3466,12 @@ async function importBackup(file){
   let d; try { d = JSON.parse(await file.text()); } catch { toast("That file isn't a backup from this app."); return; }
   if (!d || d.app !== "kjv-marking-bible" || !Array.isArray(d.keys) || typeof d.marks !== "object") { toast("That file isn't a backup from this app."); return; }
   const out = $("#kout");
-  out.innerHTML = `<p class="hint">This backup has ${d.keys.length} marks, ${(d.notes || []).length} notes and ${(d.topics || []).length} topics. Importing replaces what you have now.</p><div class="row"><button class="btn pri" id="kgo">Replace with backup</button><button class="btn" id="kno">Cancel</button></div>`;
+  out.innerHTML = `<p class="hint">This backup has ${d.keys.length} marks, ${(d.notes || []).length} notes, ${(d.topics || []).length} topics and ${(d.prayers || []).length} prayer requests. Importing replaces what you have now.</p><div class="row"><button class="btn pri" id="kgo">Replace with backup</button><button class="btn" id="kno">Cancel</button></div>`;
   $("#kno").onclick = () => out.innerHTML = "";
   $("#kgo").onclick = () => {
     const okId = x => x && typeof x.id === "string" && /^[\w-]{1,60}$/.test(x.id);
     const books = m => { const r = {}; for (const [bk, list] of Object.entries(obj(m))) if (/^b\d{1,2}(_[a-z0-9]{2,8})?$/.test(bk) && Array.isArray(list)) r[bk] = list.filter(x => x && typeof x === "object"); return r; };
-    const old = {keys: keys.map(x => x.id), notes: notes.map(x => x.id), topics: topics.map(x => x.id), mem: mem.map(x => x.id), plans: plans.map(x => x.id), sermons: sermons.map(x => x.id), marks: Object.keys(marks), links: Object.keys(links)};
+    const old = {keys: keys.map(x => x.id), notes: notes.map(x => x.id), topics: topics.map(x => x.id), mem: mem.map(x => x.id), plans: plans.map(x => x.id), sermons: sermons.map(x => x.id), prayers: prayers.map(x => x.id), marks: Object.keys(marks), links: Object.keys(links)};
     keys = d.keys.filter(okId).map(k => ({...k, rules: Array.isArray(k.rules) ? k.rules : [], ex: Array.isArray(k.ex) ? k.ex : []}));
     marks = books(d.marks); links = books(d.links);
     notes = (Array.isArray(d.notes) ? d.notes : []).filter(n => okId(n) && (typeof n.v === "number" || (n.v == null && n.src)) && typeof n.text === "string");
@@ -3282,8 +3479,10 @@ async function importBackup(file){
     if (Array.isArray(d.mem)) mem = d.mem.filter(m => okId(m) && typeof m.v === "number");
     if (Array.isArray(d.plans)) plans = d.plans.filter(x => okId(x) && Array.isArray(x.tracks));
     if (Array.isArray(d.sermons)) { sermons = d.sermons.filter(x => okId(x) && Array.isArray(x.items)); sortSermons(); }
+    if (Array.isArray(d.prayers)) prayers = d.prayers.filter(x => okId(x) && okPrayer(x));
+    if (Array.isArray(d.prayerLists)) LS.set("kjvmark.plists", d.prayerLists.filter(l => l && typeof l.id === "string" && typeof l.name === "string").slice(0, 30));
     if (store.mode === "db") {
-      for (const [coll, list] of [["keys", keys], ["notes", notes], ["topics", topics], ["mem", mem], ["plans", plans], ["sermons", sermons]]) {
+      for (const [coll, list] of [["keys", keys], ["notes", notes], ["topics", topics], ["mem", mem], ["plans", plans], ["sermons", sermons], ["prayers", prayers]]) {
         for (const id of old[coll]) if (!list.some(x => x.id === id)) dropItem(coll, id);
         for (const x of list) saveItem(coll, x);
       }
@@ -3297,7 +3496,7 @@ async function importBackup(file){
 // ================================================================ Bible versions: choose one, read two side by side, compare, keep them on this device
 const OFFLINE = !window.claude && "serviceWorker" in navigator && "caches" in window && /^https?:$/.test(location.protocol);
 const cacheName = id => "bible-" + id;
-async function verOnDevice(id){ if (isUserVer(id)) return 66; if (!OFFLINE) return 0; try { return (await (await caches.open(cacheName(id))).keys()).length; } catch { return 0; } }
+async function verOnDevice(id){ if (isUserVer(id)) return booksOf(id).length; if (!OFFLINE) return 0; try { return (await (await caches.open(cacheName(id))).keys()).length; } catch { return 0; } }
 const dl = {};   // id → {n, fail} while a version downloads
 let biblesRedraw = null;
 async function downloadVer(id, quiet){
@@ -3306,7 +3505,7 @@ async function downloadVer(id, quiet){
   try {
     const c = await caches.open(cacheName(id));
     const have = new Set((await c.keys()).map(r => new URL(r.url).pathname.split("/").pop()));
-    const todo = BOOKS.map(b => b[0]); let i = 0, last = 0;
+    const todo = booksOf(id).map(b => b[0]); let i = 0, last = 0;
     const worker = async () => { while (i < todo.length) { const b = todo[i++], url = `data/${id}/${b}.json`;
       if (!have.has(b + ".json")) { try { const r = await fetch(url, {cache: "no-cache"}); if (!r.ok) throw 0; await c.put(url, r); } catch { st.fail++; } }
       st.n++; if (Date.now() - last > 250) { last = Date.now(); biblesRedraw?.(); } } };
@@ -3324,12 +3523,27 @@ function reloadChapter(){
   closePop(); sel = null; chapterData = null; $("#prevch").innerHTML = $("#nextch").innerHTML = "";
   go(cur.b, cur.c, v, null, {seq: true, quiet: true, keep: true});
 }
+// Into or out of the Apocrypha: the version changes and the second version rests, since no other version has these books.
+let PAR0 = "";
+function crossVer(toApoc){
+  if (toApoc) { if (!isApoc()) LS.set("kjvmark.ver0", VER); PAR0 = PAR || PAR0; PAR = ""; VER = "apoc"; }
+  else { const v0 = LS.get("kjvmark.ver0", "kjv"); VER = VERS.some(x => x.id === v0 && !x.apoc) ? v0 : "kjv"; PAR = LS.get("kjvmark.par", "") || PAR0; if (PAR === VER) PAR = ""; }
+  LS.set("kjvmark.ver", VER); chapterData = null; closePop(); sel = null; $("#prevch").innerHTML = $("#nextch").innerHTML = ""; renderVerLabel();
+}
 function setVer(id){
-  if (id === VER) return; VER = id; LS.set("kjvmark.ver", id);
+  if (id === VER) return;
+  if ((id === "apoc") !== isApoc()) {   // the Apocrypha has its own books: open where you were in them
+    const pos = LS.get(id === "apoc" ? "kjvmark.apos" : "kjvmark.pos", null), toA = id === "apoc";
+    if (!toA) LS.set("kjvmark.ver0", id);
+    crossVer(toA); if (!toA) { VER = id; LS.set("kjvmark.ver", id); if (PAR === VER) PAR = ""; renderVerLabel(); }
+    const ok = pos && bk(pos.b) && (pos.b > 66) === toA;
+    go(ok ? pos.b : (toA ? 67 : 1), ok ? pos.c : 1, 0, null, {seq: true}); autoDownload(); return;
+  }
+  VER = id; LS.set("kjvmark.ver", id);
   if (PAR === VER) { PAR = ""; LS.set("kjvmark.par", ""); }
   reloadChapter(); renderVerLabel(); autoDownload();
 }
-function setPar(id){ PAR = id && id !== VER ? id : ""; LS.set("kjvmark.par", PAR); reloadChapter(); renderVerLabel(); }
+function setPar(id){ if (isApoc()) { toast("The Apocrypha has no second version to show beside it."); return; } PAR = id && id !== VER && !verInfo(id).apoc ? id : ""; LS.set("kjvmark.par", PAR); reloadChapter(); renderVerLabel(); }
 function openBibles(){
   const p = openPanel(head("Bibles") + `<div id="bv"><p class="hint">Loading…</p></div>`, true);
   const mb = n => (n / 1048576).toFixed(n > 1e7 ? 0 : 1) + " MB";
@@ -3340,14 +3554,15 @@ function openBibles(){
       const counts = Object.fromEntries(await Promise.all(VERS.map(async v => [v.id, await verOnDevice(v.id)])));
       if (!panelAlive(p)) { biblesRedraw = null; return; }
       const row = v => { const on = v.id === VER, c = counts[v.id], d = dl[v.id];
-        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 3 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / 66 * 100)}%</span>`
-          : c >= 66 ? `<span class="vok">✓ On this device</span><button class="link" data-rm="${v.id}">Remove</button>`
-          : `<button class="btn sm" data-dl="${v.id}">Download · ${mb(v.size || 5e6)}</button>${c ? `<span class="hint">${c} of 66 books saved</span>` : ""}`;
+        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 3 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / booksOf(v.id).length * 100)}%</span>`
+          : c >= booksOf(v.id).length ? `<span class="vok">✓ On this device</span><button class="link" data-rm="${v.id}">Remove</button>`
+          : `<button class="btn sm" data-dl="${v.id}">Download · ${mb(v.size || 5e6)}</button>${c ? `<span class="hint">${c} of ${booksOf(v.id).length} books saved</span>` : ""}`;
         return `<div class="vitem${on ? " on" : ""}"><button class="vpick" data-ver="${v.id}" aria-pressed="${on}"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? (v.smatched ? " · Strong's numbers matched from other versions" : " · with Strong's numbers") : ""}</small></span>${on ? "<i>Reading</i>" : ""}</button>${off ? `<div class="voff">${off}</div>` : ""}</div>`; };
       const y = p.querySelector("#bv").scrollTop;
-      p.querySelector("#bv").innerHTML = `<p class="lab">Read and mark in</p>${VERS.map(row).join("")}
+      p.querySelector("#bv").innerHTML = `<p class="lab">Read and mark in</p>${VERS.filter(v => !v.apoc).map(row).join("")}
+        ${VERS.some(v => v.apoc) ? `<p class="lab">Apocrypha</p>${VERS.filter(v => v.apoc).map(row).join("")}<p class="hint">The fourteen books printed between the Testaments in the King James Version of 1611: Tobit, Judith, Wisdom, Ecclesiasticus, the Maccabees and the rest. Read and mark them like the Bible. A reference to one in a commentary opens it here.</p>` : ""}
         <p class="lab">Side by side</p>
-        <select id="bpar" aria-label="Second version under each verse"><option value="">None</option>${VERS.filter(v => v.id !== VER).map(v => `<option value="${v.id}"${v.id === PAR ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>
+        <select id="bpar" aria-label="Second version under each verse"><option value="">None</option>${VERS.filter(v => v.id !== VER && !v.apoc).map(v => `<option value="${v.id}"${v.id === PAR ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>
         <p class="hint">Shows a second version under each verse of the one you read. Tap Compare on any verse to see it in every version.</p>
         <p class="lab">Import a Bible</p>
         <label class="btn sm" style="display:inline-flex">Choose files…<input type="file" id="bimp" multiple hidden accept=".mybible,.bblx,.sqlite,.sqlite3,.SQLite3,.usfm,.sfm,.xml,.osis,.json,.csv,.tsv,.txt"></label>
@@ -3378,7 +3593,7 @@ function openBibles(){
 async function openCompare(v, ve){
   const end = ve || v, b = bOf(v);
   const p = openPanel(head("Compare · " + esc(refOf(v, ve))) + `<div id="cmp"><p class="hint">Loading…</p></div>`, true);
-  const rows = await Promise.all(VERS.map(async x => {
+  const rows = await Promise.all(VERS.filter(x => !x.apoc === !isApoc()).map(async x => {
     try { const d = await loadBook(b, x.id), out = [];
       d.c.forEach((vs, ci) => { if (ci + 1 < cOf(v) || ci + 1 > cOf(end)) return; vs.forEach(o => { const k = vkeyOf(b, ci + 1, o.v); if (k >= v && k <= end) out.push(o); }); });
       return [x, out]; } catch { return [x, null]; } }));
@@ -3699,7 +3914,7 @@ function dockVerse(){
   if (sel?.vk && bOf(sel.vk) === cur.b && cOf(sel.vk) === cur.c) return vOf(sel.vk) || 1;
   const vk = readingSpot(); return vk && bOf(vk) === cur.b && cOf(vk) === cur.c ? vOf(vk) || 1 : 1;
 }
-const dockVer = () => VERS.some(v => v.id === DK.ver && v.id !== VER) ? DK.ver : (VERS.find(v => v.id === PAR && v.id !== VER) || VERS.find(v => v.id !== VER) || VERS[0]).id;
+const dockVer = () => VERS.some(v => v.id === DK.ver && v.id !== VER && !v.apoc) ? DK.ver : (VERS.find(v => v.id === PAR && v.id !== VER) || VERS.find(v => v.id !== VER && !v.apoc) || VERS[0]).id;
 const dockCmt = () => myCmts.some(c => c.id === DK.cmt) ? DK.cmt : myCmts[0]?.id || "";
 let dockRaf = 0;
 function dockSync(){
@@ -3724,7 +3939,8 @@ async function dockRender(){
   if (DK.tab === "bible") {
     const ver = dockVer();
     sub.hidden = false;
-    sub.innerHTML = `<select id="dver" aria-label="Version in the study pane">${VERS.filter(v => v.id !== VER).map(v => `<option value="${v.id}"${v.id === ver ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>`;
+    if (isApoc()) { sub.hidden = true; body.innerHTML = '<p class="dempty">The Apocrypha is in one version only, so there is no second version to show beside it. Notes and commentaries are in the other tabs.</p>'; return; }
+    sub.innerHTML = `<select id="dver" aria-label="Version in the study pane">${VERS.filter(v => v.id !== VER && !v.apoc).map(v => `<option value="${v.id}"${v.id === ver ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>`;
     if (VERS.length < 2) { body.innerHTML = '<p class="dempty">Only one version is on this device.</p>'; return; }
     body.innerHTML = '<p class="dempty">Loading…</p>';
     let bk; try { bk = await loadBook(b, ver); } catch { body.innerHTML = `<p class="dempty">The ${esc(verAbbr(ver))} couldn't load. Check your connection, or download it in Bibles for use offline.</p>`; return; }
@@ -3748,6 +3964,7 @@ async function dockRender(){
     sub.innerHTML = (myCmts.length ? `<select id="dcmt" aria-label="Commentary in the study pane">${myCmts.map(m => `<option value="${esc(m.id)}"${m.id === id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select>` : `<span class="hint" style="flex:1">No commentaries yet</span>`) + `<button class="btn sm" data-dk="cmtadd">${myCmts.length ? "Manage" : "Add one"}</button>`;
     if (!id) { body.innerHTML = '<p class="dempty">Add a commentary to read it beside the text. You can import your own: a MySword or MyBible commentary, an unlocked e-Sword file, or a simple spreadsheet or text file with a reference before each comment.</p>'; return; }
     body.innerHTML = '<p class="dempty">Loading…</p>';
+    if (b > 66) { body.innerHTML = `<p class="dempty">${esc(myCmts.find(m => m.id === id)?.name || "This commentary")} has nothing on the Apocrypha.</p>`; return; }
     let es; try { es = await cmtBook(id, b); } catch { body.innerHTML = '<p class="dempty">This commentary couldn\'t load. Check your connection.</p>'; return; }
     if (cur.b !== b || cur.c !== c) return;
     const here = es.filter(e => e[0] <= c && (e[2] || e[0]) >= c);
@@ -3757,6 +3974,7 @@ async function dockRender(){
       const label = !v1 && !v2 && c1 === (c2 || c1) ? `${bookName(b)} ${c1}` : cmtRef(b, c1, v1, c2, v2);
       return `<div class="dce" data-v="${a}" data-ve="${z || a}"><h4>${esc(label)}</h4>${html}</div>`;
     }).join("");
+    linkApoc(body);
   }
 }
 const cmtRef = (b, c1, v1, c2, v2) => `${bookName(b)} ${c1}${v1 ? ":" + v1 : ""}${c2 && c2 !== c1 ? `–${c2}${v2 ? ":" + v2 : ""}` : v2 && v2 !== v1 ? "–" + v2 : ""}`;
@@ -4437,10 +4655,12 @@ async function removeBible(id){
 }
 
 async function start(hot){
-  try { [BOOKS] = await Promise.all([fetch("data/books.json").then(r => r.json()), fetch("data/versions.json").then(r => r.ok ? r.json() : null).then(v => { if (Array.isArray(v) && v.length) VERS = v; }).catch(() => {})]); }
+  try { [BOOKS] = await Promise.all([fetch("data/books.json").then(r => r.json()), fetch("data/apocbooks.json").then(r => r.ok ? r.json() : []).then(a => { APOC = Array.isArray(a) ? a : []; }).catch(() => {}), fetch("data/versions.json").then(r => r.ok ? r.json() : null).then(v => { if (Array.isArray(v) && v.length) VERS = v; }).catch(() => {})]); }
   catch { $("#text").innerHTML = '<p class="hint">The Bible text couldn\'t load. Check your connection and reload.</p>'; return; }
   await loadMyBibles().catch(() => {});
-  const pos = hot?.b ? hot : LS.get("kjvmark.pos", {b: 1, c: 1});
+  if (isApoc() && !APOC.length) { VER = "kjv"; LS.set("kjvmark.ver", VER); }
+  if (isApoc()) { PAR0 = PAR; PAR = ""; }
+  const pos = hot?.b ? hot : LS.get(isApoc() ? "kjvmark.apos" : "kjvmark.pos", isApoc() ? {b: 67, c: 1} : {b: 1, c: 1});
   if (!fromHash()) go(pos.b || 1, pos.c || 1);
   window.claude?.hot?.snapshot?.(() => ({b: cur.b, c: cur.c}));
   initStore().catch(() => useLocal());

@@ -45,6 +45,10 @@ for tid, ab, tname, year, lic, hs in trs:
     js = dump({"c": chapters}); size += len(js.encode())
     open(os.path.join(out, d, f"{bid}.json"), "w").write(js)
   reg.append({"id": d, "abbr": ab, "name": tname, "year": year, "license": lic, "strongs": bool(hs), "size": size})
+# the Apocrypha (tools/make_apocrypha.py) is a version of its own, listed last
+if os.path.exists(os.path.join(out, "apocbooks.json")):
+  reg.append({"id": "apoc", "abbr": "APOC", "name": "Apocrypha (KJV 1611)", "year": "1611", "license": "Public domain (Crown rights apply in the UK only)", "strongs": False, "apoc": True,
+              "size": sum(os.path.getsize(os.path.join(out, "apoc", f)) for f in os.listdir(os.path.join(out, "apoc")))})
 open(os.path.join(out, "versions.json"), "w").write(dump(reg))
 
 st = {r[0]: list(r[1:]) for r in db.execute("SELECT id, language, lemma, transliteration, pronunciation, part_of_speech, derivation, definition, kjv_usage, outline, note FROM strongs")}
