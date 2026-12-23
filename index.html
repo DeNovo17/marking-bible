@@ -475,6 +475,10 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 #dock .dnote h4{margin:0 0 2px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent)}
 #dock .dnote p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 #dock .dnote .q{font:italic 15px/1.45 var(--tf);color:var(--soft)}
+#dock .xr{color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
+#dock .dce h5{margin:8px 0 4px;font:600 14px Inter,system-ui,sans-serif}
+#dock .dce table{border-collapse:collapse;margin:4px 0 8px}#dock .dce td{padding:2px 8px 2px 0;vertical-align:top}
+#dock .dce sup{color:var(--soft);font-size:.7em}
 #dock .dempty{color:var(--soft);font-size:14px;padding:12px 4px}
 @media print{#dock{display:none}}
 </style>
@@ -3433,12 +3437,13 @@ function dockWire(d){
     if (k === "close") { toggleDock(false); return; }
     if (k === "cmtadd") { openCommentaries(); return; }
     const n = e.target.closest("[data-dnote]"); if (n) { const x = notes.find(y => y.id === n.dataset.dnote); if (x) openNote(x); return; }
+    const xr = e.target.closest("[data-ref]"); if (xr) { const k = +xr.dataset.ref; dockTouch = 0; if (k) goVk(k, () => { dockTouch = 0; dockSync(); }); return; }
     if (e.target.closest("a")) e.preventDefault();
     const v = e.target.closest("[data-v]"); if (v && +v.dataset.v) { dockTouch = 0; flashVerse(+v.dataset.v); }
   });
   d.addEventListener("change", e => {
-    if (e.target.id === "dver") { DK.ver = e.target.value; dockSave(); dockKey = ""; dockSync(); }
-    if (e.target.id === "dcmt") { DK.cmt = e.target.value; dockSave(); dockKey = ""; dockSync(); }
+    if (e.target.id === "dver") { DK.ver = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
+    if (e.target.id === "dcmt") { DK.cmt = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
   });
   const body = d.querySelector(".dbody");
   for (const ev of ["pointerdown", "wheel", "touchstart"]) body.addEventListener(ev, () => dockTouch = Date.now(), {passive: true});
@@ -3532,10 +3537,18 @@ const cmtRef = (b, c1, v1, c2, v2) => `${bookName(b)} ${c1}${v1 ? ":" + v1 : ""}
 // cmts: {id, name, about, n} — one per commentary; cmtx: {k: id + ":" + book, e: [[c1, v1, c2, v2, html], ...]}.
 const idbTx = async (store, mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
 const cmtCache = new Map();
-async function loadMyCmts(){ try { myCmts = (await idbTx("cmts", "readonly", st => st.getAll()) || []).sort((a, b) => a.name.localeCompare(b.name)); } catch { myCmts = []; } }
+// Built in (public domain, fetched a book at a time, src "web") first, then your own.
+let webCmts = null;
+async function loadMyCmts(){
+  if (!webCmts) webCmts = await fetch("data/commentaries.json").then(r => r.ok ? r.json() : []).then(l => l.map(c => ({...c, src: "web"}))).catch(() => null);
+  let mine = []; try { mine = (await idbTx("cmts", "readonly", st => st.getAll()) || []).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
+  myCmts = [...(webCmts || []), ...mine];
+}
 async function cmtBook(id, b){
   const k = id + ":" + b; if (cmtCache.has(k)) return cmtCache.get(k);
-  const r = await idbTx("cmtx", "readonly", st => st.get(k)); const e = r?.e || [];
+  const web = myCmts.find(c => c.id === id)?.src === "web";
+  const e = web ? await fetch(`data/cmt/${id}/${b}.json`).then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
+    : (await idbTx("cmtx", "readonly", st => st.get(k)))?.e || [];
   if (cmtCache.size > 12) cmtCache.delete(cmtCache.keys().next().value);
   cmtCache.set(k, e); return e;
 }
@@ -3725,10 +3738,17 @@ function openCommentaries(){
     <p class="hint">Imported commentaries stay on this device. They aren't part of your backup file.</p></div>`);
   const draw = () => {
     const l = p.querySelector("#cmtl");
-    l.innerHTML = myCmts.length ? `<div class="sec">${myCmts.map(m => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><div style="min-width:0"><b>${esc(m.name)}</b><div class="hint">${(m.n || 0).toLocaleString()} comments</div></div><button class="mini" data-cmtrm="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div>`).join("")}</div>` : '<p class="hint">No commentaries on this device yet.</p>';
+    const web = myCmts.filter(m => m.src === "web"), mine = myCmts.filter(m => m.src !== "web");
+    l.innerHTML = (web.length ? `<div class="sec"><p class="lab">Built in</p>${web.map(m => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><div style="min-width:0"><b>${esc(m.name)}</b> <span class="hint">${esc(m.year || "")}</span></div>${OFFLINE ? `<button class="btn sm" data-cmtdl="${esc(m.id)}">Download · ${Math.max(1, Math.round(m.size / 1e6))} MB</button>` : ""}</div><div class="hint">${esc(m.about || "")}</div></div>`).join("")}<p class="hint">Public domain. Each book loads as you read it.${OFFLINE ? " Download one to read it with no connection." : ""}</p></div>` : "")
+      + `<div class="sec"><p class="lab">Your own</p>${mine.length ? mine.map(m => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><div style="min-width:0"><b>${esc(m.name)}</b><div class="hint">${(m.n || 0).toLocaleString()} comments</div></div><button class="mini" data-cmtrm="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div>`).join("") : '<p class="hint">None imported yet.</p>'}</div>`;
+    if (OFFLINE) web.forEach(async m => { const b = l.querySelector(`[data-cmtdl="${m.id}"]`); if (b && await caches.has("cmt-" + m.id) && (await (await caches.open("cmt-" + m.id)).keys()).length >= 66) { b.textContent = "On this device"; b.disabled = true; } });
   };
   draw();
   p.addEventListener("click", async e => {
+    const dl = e.target.closest("[data-cmtdl]");
+    if (dl) { dl.disabled = true; const id = dl.dataset.cmtdl; let n = 0, bad = 0;
+      await Promise.all(Array.from({length: 66}, (_, i) => fetch(`data/cmt/${id}/${i + 1}.json`).then(r => { if (!r.ok) bad++; }).catch(() => bad++).finally(() => { n++; if (panelAlive(p)) dl.textContent = `Downloading ${Math.round(n / 66 * 100)}%`; })));
+      if (panelAlive(p)) dl.textContent = bad ? "Try again" : "On this device"; dl.disabled = !bad; if (bad) toast("Some books didn't download. Check your connection."); return; }
     const id = e.target.closest("[data-cmtrm]")?.dataset.cmtrm; if (!id) return;
     const m = myCmts.find(x => x.id === id); if (!m || !confirm(`Remove ${m.name} from this device?`)) return;
     try { await removeCmt(id); } catch { toast("It couldn't be removed."); return; }
