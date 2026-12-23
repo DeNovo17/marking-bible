@@ -8,7 +8,7 @@
               "sg": [...],                            Strong's runs (superscription)
               "f": [[start, end, "a"|"j"|"d"], ...],  added / jesus / divine
               "n": [[after_word, note], ...]}
-  data/strongs.json    {"H1": [lang, lemma, translit, pron, pos, derivation, definition, kjv_usage, outline]}
+  data/strongs.json    {"H1": [lang, lemma, translit, pron, pos, derivation, definition, kjv_usage, outline, note]}
 """
 import json, os, sqlite3, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +47,6 @@ for tid, ab, tname, year, lic, hs in trs:
   reg.append({"id": d, "abbr": ab, "name": tname, "year": year, "license": lic, "strongs": bool(hs), "size": size})
 open(os.path.join(out, "versions.json"), "w").write(dump(reg))
 
-st = {r[0]: list(r[1:]) for r in db.execute("SELECT id, language, lemma, transliteration, pronunciation, part_of_speech, derivation, definition, kjv_usage, outline FROM strongs")}
+st = {r[0]: list(r[1:]) for r in db.execute("SELECT id, language, lemma, transliteration, pronunciation, part_of_speech, derivation, definition, kjv_usage, outline, note FROM strongs")}
 open(os.path.join(out, "strongs.json"), "w").write(dump(st))
 print("ok")

@@ -1,0 +1,1133 @@
+{
+"about": "Spacing and hyphens lost in the Open Scriptures text, restored from the CrossWire (Bible Foundation) text of Strong's. [entry, field (5 derivation, 6 definition, 7 KJV, 9 remark), as found, corrected]",
+"fixes": [
+[
+"H1011",
+7,
+"Bethbirei",
+"Beth-birei"
+],
+[
+"H1024",
+7,
+"Bethmarcaboth",
+"Beth-marcaboth"
+],
+[
+"H1035",
+7,
+"Bethlehem",
+"Beth-lehem"
+],
+[
+"H1047",
+7,
+"Bethpeor",
+"Beth-peor"
+],
+[
+"H1130",
+7,
+"Benhadad",
+"Ben-hadad"
+],
+[
+"H1235",
+6,
+"ashekel",
+"a shekel"
+],
+[
+"H1253",
+6,
+"formetals",
+"for metals"
+],
+[
+"H1253",
+6,
+"forwashing",
+"for washing"
+],
+[
+"H1309",
+6,
+"forgood",
+"for good"
+],
+[
+"H137",
+7,
+"Adonibezek",
+"Adoni-bezek"
+],
+[
+"H1375",
+6,
+"aflower",
+"a flower"
+],
+[
+"H1379",
+6,
+"arope",
+"a rope"
+],
+[
+"H1481",
+6,
+"forhostility",
+"for hostility"
+],
+[
+"H1494",
+6,
+"aflock",
+"a flock"
+],
+[
+"H1503",
+6,
+"atree",
+"a tree"
+],
+[
+"H1511",
+5,
+"bytransposition",
+"by transposition"
+],
+[
+"H1582",
+5,
+"cameldriver",
+"camel-driver"
+],
+[
+"H1664",
+5,
+"winepress",
+"wine-press"
+],
+[
+"H1707",
+6,
+"acamel",
+"a camel"
+],
+[
+"H1729",
+6,
+"forfishing",
+"for fishing"
+],
+[
+"H1802",
+6,
+"abucket",
+"a bucket"
+],
+[
+"H1817",
+6,
+"adoor",
+"a door"
+],
+[
+"H1983",
+6,
+"aroad",
+"a road"
+],
+[
+"H1984",
+6,
+"ashow",
+"a show"
+],
+[
+"H2114",
+6,
+"aforeigner",
+"a foreigner"
+],
+[
+"H226",
+6,
+"aflag",
+"a flag"
+],
+[
+"H2287",
+6,
+"acircle",
+"a circle"
+],
+[
+"H2287",
+6,
+"afestival",
+"a festival"
+],
+[
+"H2287",
+6,
+"asacred",
+"a sacred"
+],
+[
+"H2333",
+5,
+"lifegiving",
+"life-giving"
+],
+[
+"H2336",
+6,
+"forthe",
+"for the"
+],
+[
+"H2351",
+6,
+"awall",
+"a wall"
+],
+[
+"H2352",
+6,
+"aprison",
+"a prison"
+],
+[
+"H2372",
+6,
+"avision",
+"a vision"
+],
+[
+"H2401",
+6,
+"forit",
+"for it"
+],
+[
+"H2402",
+6,
+"forit",
+"for it"
+],
+[
+"H2414",
+6,
+"aprisoner",
+"a prisoner"
+],
+[
+"H2583",
+6,
+"atent",
+"a tent"
+],
+[
+"H2671",
+6,
+"aspear",
+"a spear"
+],
+[
+"H2671",
+6,
+"thunderbolt",
+"thunder-bolt"
+],
+[
+"H2747",
+6,
+"forwriting",
+"for writing"
+],
+[
+"H2840",
+6,
+"awheel",
+"a wheel"
+],
+[
+"H2912",
+6,
+"aconcubine",
+"a concubine"
+],
+[
+"H2914",
+6,
+"tumorin",
+"tumor in"
+],
+[
+"H2941",
+6,
+"ajudicial",
+"a judicial"
+],
+[
+"H2946",
+6,
+"achild",
+"a child"
+],
+[
+"H2950",
+6,
+"apatch",
+"a patch"
+],
+[
+"H3074",
+7,
+"Jehovahshammah",
+"Jehovah-shammah"
+],
+[
+"H3086",
+5,
+"Jehovahpleased",
+"Jehovah-pleased"
+],
+[
+"H3098",
+5,
+"Jehovahbrothered",
+"Jehovah-brothered"
+],
+[
+"H3135",
+5,
+"Jehovahhastened",
+"Jehovah-hastened"
+],
+[
+"H323",
+6,
+"amain",
+"a main"
+],
+[
+"H323",
+6,
+"governorof",
+"governor of"
+],
+[
+"H3244",
+6,
+"nightheron",
+"night-heron"
+],
+[
+"H3333",
+6,
+"amould",
+"a mould"
+],
+[
+"H3335",
+6,
+"apotter",
+"a potter"
+],
+[
+"H3565",
+7,
+"Chorashan",
+"Chor-ashan"
+],
+[
+"H3594",
+6,
+"forsome",
+"for some"
+],
+[
+"H3595",
+6,
+"forcoals",
+"for coals"
+],
+[
+"H3595",
+6,
+"forcooking",
+"for cooking"
+],
+[
+"H3599",
+6,
+"formoney",
+"for money"
+],
+[
+"H3601",
+6,
+"adistaff",
+"a distaff"
+],
+[
+"H3671",
+6,
+"bedclothing",
+"bed-clothing"
+],
+[
+"H3712",
+6,
+"palmtree",
+"palm-tree"
+],
+[
+"H3726",
+7,
+"Chefarhaamonai",
+"Chefar-haamonai"
+],
+[
+"H3730",
+6,
+"acolumn",
+"a column"
+],
+[
+"H377",
+6,
+"amanly",
+"a manly"
+],
+[
+"H3784",
+6,
+"aspell",
+"a spell"
+],
+[
+"H381",
+6,
+"Ishchail",
+"Ish-chail"
+],
+[
+"H3810",
+7,
+"Lodebar",
+"Lo-debar"
+],
+[
+"H383",
+6,
+"aparticle",
+"a particle"
+],
+[
+"H3847",
+6,
+"agarment",
+"a garment"
+],
+[
+"H3849",
+6,
+"forliquids",
+"for liquids"
+],
+[
+"H3851",
+6,
+"aweapon",
+"a weapon"
+],
+[
+"H3869",
+6,
+"nuttree",
+"nut-tree"
+],
+[
+"H3907",
+6,
+"aspell",
+"a spell"
+],
+[
+"H4022",
+6,
+"aproduct",
+"a product"
+],
+[
+"H4036",
+7,
+"Magormissabib",
+"Magor-missabib"
+],
+[
+"H4054",
+6,
+"abuilding",
+"a building"
+],
+[
+"H4118",
+6,
+"ahurry",
+"a hurry"
+],
+[
+"H4150",
+6,
+"ayear",
+"a year"
+],
+[
+"H4211",
+6,
+"pruningknife",
+"pruning-knife"
+],
+[
+"H4296",
+6,
+"forsleeping",
+"for sleeping"
+],
+[
+"H4372",
+6,
+"weatherboarding",
+"weather-boarding"
+],
+[
+"H4454",
+6,
+"afowl",
+"a fowl"
+],
+[
+"H4464",
+6,
+"aJewish",
+"a Jewish"
+],
+[
+"H4464",
+6,
+"aheathen",
+"a heathen"
+],
+[
+"H4500",
+6,
+"aloom",
+"a loom"
+],
+[
+"H4545",
+6,
+"aloom",
+"a loom"
+],
+[
+"H4609",
+6,
+"grademark",
+"grade-mark"
+],
+[
+"H4647",
+6,
+"aforge",
+"a forge"
+],
+[
+"H4678",
+6,
+"atree",
+"a tree"
+],
+[
+"H4685",
+6,
+"afastness",
+"a fastness"
+],
+[
+"H4697",
+6,
+"shinpiece",
+"shin-piece"
+],
+[
+"H4707",
+6,
+"formilitary",
+"for military"
+],
+[
+"H4760",
+6,
+"abird",
+"a bird"
+],
+[
+"H4802",
+6,
+"stewpan",
+"stew-pan"
+],
+[
+"H4841",
+6,
+"unguentkettle",
+"unguent-kettle"
+],
+[
+"H4853",
+6,
+"adoom",
+"a doom"
+],
+[
+"H4855",
+6,
+"adebt",
+"a debt"
+],
+[
+"H5001",
+6,
+"aoracle",
+"a oracle"
+],
+[
+"H503",
+6,
+"athousandfold",
+"a thousandfold"
+],
+[
+"H5059",
+6,
+"astringed",
+"a stringed"
+],
+[
+"H5059",
+6,
+"atune",
+"a tune"
+],
+[
+"H5095",
+6,
+"asparkle",
+"a sparkle"
+],
+[
+"H519",
+6,
+"maidservant",
+"maid-servant"
+],
+[
+"H5258",
+6,
+"aking",
+"a king"
+],
+[
+"H5265",
+6,
+"ajourney",
+"a journey"
+],
+[
+"H5331",
+6,
+"adistance",
+"a distance"
+],
+[
+"H5378",
+6,
+"fordebt",
+"for debt"
+],
+[
+"H5419",
+7,
+"Nathanmelech",
+"Nathan-melech"
+],
+[
+"H5429",
+6,
+"forgrain",
+"for grain"
+],
+[
+"H5430",
+6,
+"aprotection",
+"a protection"
+],
+[
+"H5508",
+6,
+"forlaying",
+"for laying"
+],
+[
+"H5524",
+6,
+"forimpure",
+"for impure"
+],
+[
+"H5524",
+7,
+"Succothbenoth",
+"Succoth-benoth"
+],
+[
+"H5526",
+6,
+"ascreen",
+"a screen"
+],
+[
+"H5536",
+6,
+"abasket",
+"a basket"
+],
+[
+"H5885",
+7,
+"Enshemesh",
+"En-shemesh"
+],
+[
+"H5904",
+7,
+"Irnahash",
+"Ir-nahash"
+],
+[
+"H5905",
+7,
+"Irshemesh",
+"Ir-shemesh"
+],
+[
+"H5941",
+6,
+"highpriest",
+"high-priest"
+],
+[
+"H5963",
+7,
+"Almondilathaim",
+"Almon-dilathaim"
+],
+[
+"H6006",
+6,
+"aburden",
+"a burden"
+],
+[
+"H6059",
+6,
+"anecklace",
+"a necklace"
+],
+[
+"H6064",
+6,
+"apenalty",
+"a penalty"
+],
+[
+"H6116",
+6,
+"afestival",
+"a festival"
+],
+[
+"H6237",
+6,
+"atenth",
+"a tenth"
+],
+[
+"H6278",
+7,
+"Ittahkazin",
+"Ittah-kazin"
+],
+[
+"H63",
+7,
+"Abelshittim",
+"Abel-shittim"
+],
+[
+"H6354",
+6,
+"forcatching",
+"for catching"
+],
+[
+"H6355",
+7,
+"Pahathmoab",
+"Pahath-moab"
+],
+[
+"H646",
+6,
+"highpriest",
+"high-priest"
+],
+[
+"H650",
+6,
+"astream",
+"a stream"
+],
+[
+"H6549",
+7,
+"Pharaohnechoh",
+"Pharaoh-nechoh"
+],
+[
+"H6560",
+7,
+"Perezuzza",
+"Perez-uzza"
+],
+[
+"H6614",
+6,
+"forholidays",
+"for holidays"
+],
+[
+"H6635",
+6,
+"forwar",
+"for war"
+],
+[
+"H6735",
+6,
+"erranddoer",
+"errand-doer"
+],
+[
+"H6749",
+6,
+"awaving",
+"a waving"
+],
+[
+"H6828",
+6,
+"aquarter",
+"a quarter"
+],
+[
+"H6856",
+6,
+"astyle",
+"a style"
+],
+[
+"H6937",
+6,
+"darkcolored",
+"dark-colored"
+],
+[
+"H6947",
+7,
+"Kadeshbarnea",
+"Kadesh-barnea"
+],
+[
+"H6957",
+6,
+"formeasuring",
+"for measuring"
+],
+[
+"H699",
+6,
+"dovecot",
+"dove-cot"
+],
+[
+"H7025",
+7,
+"Kirharesh",
+"Kir-haresh"
+],
+[
+"H7077",
+6,
+"anest",
+"a nest"
+],
+[
+"H7154",
+7,
+"Kirjathbaal",
+"Kirjath-baal"
+],
+[
+"H7172",
+6,
+"abuilding",
+"a building"
+],
+[
+"H7175",
+6,
+"aship",
+"a ship"
+],
+[
+"H7198",
+6,
+"forshooting",
+"for shooting"
+],
+[
+"H7325",
+6,
+"afluid",
+"a fluid"
+],
+[
+"H7489",
+6,
+"fornothing",
+"for nothing"
+],
+[
+"H7521",
+6,
+"adebt",
+"a debt"
+],
+[
+"H7607",
+6,
+"forfood",
+"for food"
+],
+[
+"H7623",
+6,
+"aloud",
+"a loud"
+],
+[
+"H7639",
+6,
+"apillar",
+"a pillar"
+],
+[
+"H7702",
+6,
+"afield",
+"a field"
+],
+[
+"H7799",
+6,
+"aflower",
+"a flower"
+],
+[
+"H7805",
+6,
+"sunburning",
+"sun-burning"
+],
+[
+"H7823",
+6,
+"aftergrowth",
+"after-growth"
+],
+[
+"H7910",
+6,
+"astate",
+"a state"
+],
+[
+"H7926",
+6,
+"ahill",
+"a hill"
+],
+[
+"H7929",
+6,
+"shoulderbone",
+"shoulder-bone"
+],
+[
+"H7937",
+6,
+"astimulating",
+"a stimulating"
+],
+[
+"H7948",
+6,
+"aframe",
+"a frame"
+],
+[
+"H7991",
+6,
+"threestringed",
+"three-stringed"
+],
+[
+"H7992",
+6,
+"athird",
+"a third"
+],
+[
+"H8018",
+5,
+"thankoffering",
+"thank-offering"
+],
+[
+"H8034",
+6,
+"amark",
+"a mark"
+],
+[
+"H8176",
+6,
+"gatekeeper",
+"gate-keeper"
+],
+[
+"H8222",
+6,
+"lippiece",
+"lip-piece"
+],
+[
+"H8227",
+6,
+"rockrabbit",
+"rock-rabbit"
+],
+[
+"H8248",
+6,
+"apotion",
+"a potion"
+],
+[
+"H8370",
+7,
+"Shetharboznai",
+"Shethar-boznai"
+],
+[
+"H8415",
+6,
+"watersupply",
+"water-supply"
+],
+[
+"H8438",
+6,
+"colorfrom",
+"color from"
+],
+[
+"H8446",
+6,
+"fortrade",
+"for trade"
+],
+[
+"H8544",
+6,
+"ashape",
+"a shape"
+],
+[
+"H8562",
+6,
+"forthe",
+"for the"
+],
+[
+"H8580",
+6,
+"abird",
+"a bird"
+],
+[
+"H862",
+6,
+"abuilding",
+"a building"
+],
+[
+"H8643",
+6,
+"clangorof",
+"clangor of"
+],
+[
+"H8650",
+6,
+"flagstaff",
+"flag-staff"
+],
+[
+"H905",
+6,
+"atree",
+"a tree"
+],
+[
+"H905",
+6,
+"forcarrying",
+"for carrying"
+],
+[
+"H3810",
+5,
+"(Samuel 9:4,5)",
+"(2 Samuel 9:4,5)"
+]
+]
+}
