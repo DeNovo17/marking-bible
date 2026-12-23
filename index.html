@@ -41,10 +41,7 @@ header{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barink
  display:flex;align-items:center;gap:2px}
 header button{background:none;border:0;min-height:44px;min-width:44px;border-radius:10px;color:inherit}
 header button:hover{background:#ffffff1a}
-header .hnav{min-width:40px;opacity:.85}
-#prev{margin-left:auto}
-#next{margin-right:auto}
-#where{flex:0 1 auto;min-width:0;padding:0 6px;overflow:hidden;font:600 18px/1.2 "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#where{margin:0 auto;flex:0 1 auto;min-width:0;padding:0 6px;overflow:hidden;font:600 18px/1.2 "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 #where::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:6px}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #status{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;font-size:14px;text-align:center}
@@ -344,7 +341,7 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 #histbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #histbar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--accent)}
 body:has(#pickbar:not(:empty)) #histbar{display:none}
-:root[data-mode=pages] #histbar{bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 58px))}
+:root[data-mode=pages] #histbar{bottom:calc(var(--bnavh) + 64px)}
 .panel:has(.stick){padding-top:0}
 .panel:has(.pfoot){padding-bottom:0}
 .stick{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -18px;padding:6px 18px 10px;border-bottom:1px solid var(--line)}
@@ -424,15 +421,33 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 @media (prefers-reduced-motion:reduce){.chip.nope{animation:none}}
 .mini{background:none;border:1px solid var(--line);border-radius:8px;min-width:36px;min-height:36px;color:var(--soft)}
 
+/* ---- the bar at the bottom: previous chapter, the parallel pane, next chapter */
+body{--bnavh:calc(58px + env(safe-area-inset-bottom,0px))}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:21;height:var(--bnavh);box-sizing:border-box;padding:6px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0000000f}
+#bnav button{display:flex;align-items:center;gap:4px;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 15px Inter,system-ui,sans-serif;padding:0 10px}
+#bnav button:hover{background:light-dark(#0000000a,#ffffff10)}
+#bnav #prev{justify-self:start}#bnav #next{justify-self:end}
+#bnav .ico{color:var(--accent)}
+#bnav #dockb{padding:0 18px;border:1px solid var(--line);border-radius:22px;font-weight:600;color:var(--accent)}
+#bnav #dockb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#bnav #dockb[aria-pressed=true] .ico{color:var(--bg)}
+@media (max-width:340px){#bnav #prev span,#bnav #next span{display:none}}
+body:has(#pickbar:not(:empty)) #bnav{display:none}
+main{padding-bottom:calc(var(--bnavh) + 100px)}
+#histbar{bottom:calc(var(--bnavh) + 12px)}
+.toast{bottom:calc(var(--bnavh) + 14px)}
+.pager{display:none}
+
 /* ---- the study pane: a second view tied to the chapter you read (bottom in portrait, right side in landscape) */
 #dock{position:fixed;z-index:18;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 -6px 24px #0002}
 #dock[hidden]{display:none}
-:root[data-dock=bottom] #dock{left:0;right:0;bottom:0;height:var(--dockh,42vh);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-dock=right] #dock{right:0;top:var(--hdrh,56px);bottom:0;width:var(--dockw,420px);border-left:1px solid var(--line);box-shadow:-6px 0 24px #0002;padding-right:env(safe-area-inset-right,0px)}
-:root[data-dock=bottom].dockmin #dock{height:calc(60px + env(safe-area-inset-bottom,0px))}
+:root[data-dock=bottom] #dock{left:0;right:0;bottom:var(--bnavh);height:var(--dockh,42vh);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+:root[data-dock=right] #dock{right:0;top:var(--hdrh,56px);bottom:var(--bnavh);width:var(--dockw,420px);border-left:1px solid var(--line);box-shadow:-6px 0 24px #0002;padding-right:env(safe-area-inset-right,0px)}
+:root[data-dock=bottom].dockmin #dock{height:60px}
 :root[data-dock=right].dockmin #dock{width:48px}
-:root[data-dock=bottom] body{--dockpad:var(--dockh,42vh)}
-:root[data-dock=bottom].dockmin body{--dockpad:calc(60px + env(safe-area-inset-bottom,0px))}
+:root[data-dock=bottom] body{--dockpad:calc(var(--dockh,42vh) + var(--bnavh))}
+:root[data-dock=bottom].dockmin body{--dockpad:calc(60px + var(--bnavh))}
 :root[data-dock=bottom] main{padding-bottom:calc(var(--dockpad) + 60px)}
 :root[data-dock=bottom] #histbar{bottom:calc(var(--dockpad) + 10px)}
 :root[data-dock=bottom] .toast{bottom:calc(var(--dockpad) + 14px)}
@@ -490,11 +505,8 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 <body>
 <header>
  <button id="menub" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
- <button id="prev" class="hnav" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <button id="where" aria-label="Choose book and chapter">Genesis 1</button>
- <button id="next" class="hnav" aria-label="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
  <button id="verb" aria-label="Bible versions">KJV</button>
- <button id="dockb" aria-label="Study pane" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14 4.5v15"/></svg></button>
  <button id="dispb" aria-label="Display settings" style="font:600 18px var(--tf)">Aa</button>
 </header>
 <div id="status"></div>
@@ -510,6 +522,11 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
  <div id="nextch"></div>
 </main>
 <aside id="dock" hidden aria-label="Study pane"></aside>
+<nav id="bnav" aria-label="Chapters">
+ <button id="prev" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
+ <button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button>
+ <button id="next" aria-label="Next chapter"><span>Next</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
 <div id="histbar" hidden></div>
 <div id="pickbar"></div>
 <div id="pop"></div>
@@ -1092,7 +1109,7 @@ const pageCount = () => { const t = $("#text"), st = pageStride(); return Math.m
 function sizePages(){
   const t = $("#text");
   if (readMode() !== "pages") { t.style.height = ""; $("#pagebar").innerHTML = ""; return; }
-  const top = t.getBoundingClientRect().top + scrollY, bar = 64;   // measured from the top of the page, which is where a page view sits
+  const top = t.getBoundingClientRect().top + scrollY, bar = 64 + $("#bnav").offsetHeight;   // measured from the top of the page, which is where a page view sits
   const dk = document.documentElement.dataset.dock === "bottom" ? $("#dock").offsetHeight + 24 : 0;   // the study pane below the text
   t.style.height = Math.max(dk ? 80 : 240, innerHeight - top - bar - 6 - dk) + "px";
 }
