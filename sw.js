@@ -1,10 +1,10 @@
 // Keeps the app working with no connection.
 // The app itself and its dictionary are kept up front; each Bible version is kept in its own cache ("bible-kjv", ...),
 // filled as chapters are read or when the version is downloaded from the Bibles panel.
-const SHELL = "shell-v6";
+const SHELL = "shell-v7";
 // When a version's books change (Strong's numbers added to WEB, BSB and ASV in data version 2), the copies
 // already kept on a device are fetched again once, so downloaded versions get the change too.
-const DATA = {web: 2, bsb: 2, asv: 2};
+const DATA = {web: 2, bsb: 3, asv: 3};   // bump a version when its book files change; kept copies are fetched again
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "data/books.json", "data/versions.json", "data/strongs.json", "data/commentaries.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/tex-gyre-schola-400.woff2", "fonts/tex-gyre-schola-400italic.woff2", "fonts/tex-gyre-schola-700.woff2", "fonts/tex-gyre-schola-700italic.woff2"];
@@ -46,7 +46,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { put("cmt-" + cm[1], req, res.clone()); return res; })));
     return;
   }
-  if (/\/data\/(gram|lexs)\/p\d{1,2}\.json$|\/data\/(morph|gram|lexs|mounce)\.json$/.test(url.pathname)) {   // lexicon and grammar: kept once looked at
+  if (/\/data\/(gram|lexs)\/p\d{1,2}\.json$|\/data\/(morph|gram|lexs|mounce|paras)\.json$/.test(url.pathname)) {   // lexicon and grammar: kept once looked at
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { put("step-v1", req, res.clone()); return res; })));
     return;
   }
