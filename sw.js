@@ -46,7 +46,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { put("cmt-" + cm[1], req, res.clone()); return res; })));
     return;
   }
-  if (/\/data\/(gram|lexs)\/p\d{1,2}\.json$|\/data\/(morph|gram|lexs|mounce|paras)\.json$/.test(url.pathname)) {   // lexicon and grammar: kept once looked at
+  if (/\/data\/(gram|lexs)\/p\d{1,2}\.json$|\/data\/(morph|gram|lexs|mounce|paras|heads)\.json$/.test(url.pathname)) {   // lexicon and grammar: kept once looked at
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { put("step-v1", req, res.clone()); return res; })));
     return;
   }

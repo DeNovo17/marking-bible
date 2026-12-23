@@ -39,13 +39,16 @@ def parse(folder):
         bk = re.search(r"\\id\s+(\S+)", src)
         if not bk or bk[1] not in USFM: continue
         b = USFM.index(bk[1]) + 1
-        c, cur, brk = 0, None, True
+        c, cur, brk, heads = 0, None, True, []
         for line in src.split("\n"):
             line = line.strip()
             if not line: continue
             m = HEAD.match(line)
             if m:
                 if m[1][0] in "smd": brk = True          # a heading or psalm title: a new paragraph follows
+                kind = {"s": "s", "s1": "s", "s2": "s2", "s3": "s2", "ms": "ms", "ms1": "ms", "ms2": "ms", "mr": "mr", "r": "r"}.get(m[1])
+                txt = " ".join(plain(re.sub(r"\\f\s.*?\\f\*|\\x\s.*?\\x\*", "", line[m.end():])).split())
+                if kind and txt: heads.append([kind, txt])
                 continue
             m = re.match(r"\\c\s+(\d+)", line)
             if m: c = int(m[1]); brk = True; continue
@@ -57,7 +60,7 @@ def parse(folder):
             for part in re.split(r"(\\v\s+\d+[a-z]?(?:-\d+)?\s)", line):
                 vm = re.match(r"\\v\s+(\d+)", part)
                 if vm:
-                    cur = {"p": brk, "text": "", "notes": []}
+                    cur = {"p": brk, "text": "", "notes": [], "heads": heads}; heads = []
                     out[b * 1000000 + c * 1000 + int(vm[1])] = cur; brk = False; continue
                 if cur is None: continue
                 for t in re.findall(r"\\f\s.*?\\f\*|\\x\s.*?\\x\*|(?:(?!\\[fx]\s).)+", part):
@@ -115,3 +118,10 @@ if __name__ == "__main__":
         db.commit()
         print(ab, "paragraph starts", len(paras), "| notes placed", placed, "(", moved, "on a differing word )", "lost", lost)
     consensus()
+    # section headings of the BSB, for the BSB and for imported Bibles: web/data/heads.json {"<vkey>": [[kind, text], ...]}
+    # kind: s (section), s2 (subsection), ms / mr (a book of the Psalms and its range), r (parallel passages)
+    import json
+    hd = {str(vk): d["heads"] for vk, d in parse(os.path.join(base, "engbsb")).items() if d["heads"]}
+    js = json.dumps(hd, ensure_ascii=False, separators=(",", ":"))
+    open(os.path.join(ROOT, "web", "data", "heads.json"), "w").write(js)
+    print("heads.json", sum(len(v) for v in hd.values()), "headings,", len(js) // 1000, "KB")
