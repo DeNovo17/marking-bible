@@ -409,6 +409,10 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pl .lemma{font-size:22px}
 .pl p{margin:2px 0 4px;font-size:14px;line-height:1.4}
 .pl .pls+.pls{border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.pl .pg{font-size:14px;line-height:1.4}.pl .gform{font-size:18px}.pl .gform[dir=rtl]{font-size:20px}
+.pl .lsec{margin:10px 0 2px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.pl .lexe{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.pl .xr{color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 .mtext{font:20px/1.65 var(--tf);margin:4px 0 10px}
 .covered{filter:blur(7px);user-select:none}
 .fl .rest{display:none}.fl{cursor:pointer}.fl.open .rest{display:inline}
@@ -1485,12 +1489,41 @@ function placePop(noScroll){
   if (below) { if (pa) put(pa, r.bottom + 8); put(pl, r.bottom + 8 + ah); }
   else { if (pa) put(pa, r.top - pa.offsetHeight - 8); put(pl, r.bottom + 8); }
 }
-function lexShort(n){
+// Lexicon and grammar from STEPBible (Tyndale House, Cambridge; CC BY 4.0): each Hebrew and Greek word of a verse with its
+// form and grammar, and fuller lexicon entries (Abbott-Smith for Greek, a brief lexicon after BDB for Hebrew).
+let MORPH = null, gramReg = null, lexReg = null; const gramParts = {}, lexParts = {};
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const loadMorph = () => MORPH ? Promise.resolve(MORPH) : getJSON("data/morph.json").then(d => MORPH = d);
+const keepPart = (cache, i, url) => cache[i] ||= getJSON(url).catch(e => { delete cache[i]; throw e; });
+async function gramFor(vk){
+  const b = Math.floor(vk / 1e6), c = Math.floor(vk / 1000) % 1000, v = vk % 1000;
+  gramReg ||= await getJSON("data/gram.json");
+  const i = gramReg.findIndex(([a, z]) => b >= a && b <= z); if (i < 0) return [];
+  const s = (await keepPart(gramParts, i, `data/gram/p${i + 1}.json`))[b]?.[c - 1]?.[v - 1] || "";
+  return s ? s.split("~").map(x => { const [n, form, tr, code] = x.split("|"), m = (n || "").match(/^([HG]\d+)([A-Za-z]?)$/); return {n: m?.[1], ext: m?.[2] || "", form, tr, code}; }) : [];
+}
+const numKey = n => (n[0] === "G" ? 100000 : 0) + +n.slice(1);
+async function lexFor(n){
+  lexReg ||= await getJSON("data/lexs.json");
+  const k = numKey(n), i = lexReg.findIndex(([a, z]) => k >= numKey(a) && k <= numKey(z)); if (i < 0) return null;
+  return (await keepPart(lexParts, i, `data/lexs/p${i + 1}.json`))[n] || null;
+}
+// "an ACTION that happened" → "an action that happened"
+const softCaps = t => String(t || "").replace(/\b[A-Z]{2,}\b/g, w => w.toLowerCase());
+function gramLine(f, detail){
+  const m = MORPH?.[f.code], heb = /^[HA]/.test(f.code || "");
+  const head = `<span class="gform" lang="${heb ? "hbo" : "grc"}" dir="${heb ? "rtl" : "ltr"}">${esc(f.form || "")}</span> <i>${esc(f.tr || "")}</i>`;
+  if (!m) return `<p class="pg">${head}</p>`;
+  return detail ? `<p class="pg">${head}<br><b>${esc(m[0])}</b>${m[1] ? `<br>${esc(softCaps(m[1]))}` : ""}${m[2] ? `<br><span class="hint">The same form in English: ${esc(m[2])}</span>` : ""}</p>`
+    : `<p class="pg">${head} · ${esc(m[0])}</p>`;
+}
+function lexShort(n, sd){
   const d = STRONGS?.[n]; if (!d) return `<span class="num">${esc(n)}</span> <span class="hint">Not in the dictionary.</span>`;
   const [lang, lemma, tr, , , , def, kjv] = d;
   let t = String(def || kjv || "").replace(/\s+/g, " ").trim();
   if (t.length > 140) t = t.slice(0, 140).replace(/[\s,;:]+\S*$/, "") + "…";
-  return `<div class="row" style="gap:10px;row-gap:0"><span class="num">${esc(n)}</span><span class="lemma" dir="${lang === "greek" ? "ltr" : "rtl"}" lang="${lang === "greek" ? "grc" : "hbo"}">${esc(lemma)}</span><b>${esc(tr || "")}</b></div>${t ? `<p>${esc(t)}</p>` : ""}`;
+  const forms = (sd?.forms || []).slice(0, 2).map(f => gramLine(f, false)).join("");
+  return `<div class="row" style="gap:10px;row-gap:0"><span class="num">${esc(n)}</span><span class="lemma" dir="${lang === "greek" ? "ltr" : "rtl"}" lang="${lang === "greek" ? "grc" : "hbo"}">${esc(lemma)}</span><b>${esc(tr || "")}</b></div>${forms}${t ? `<p>${esc(t)}</p>` : ""}`;
 }
 const selEnd = () => sel.v2 ? vkeyOf(cur.b, cur.c, sel.v2) : sel.vk;
 // The selected words as plain text.
@@ -1556,8 +1589,12 @@ function openPop(){
   }
   const pop = $("#pop"); pop.innerHTML = h;
   placePop();
-  let full = false;
-  const fillLex = () => { nums.slice(0, 3).forEach(n => { const el = pop.querySelector(`[data-num="${CSS.escape(n)}"]`); if (el) el.innerHTML = full ? lexHTML(n) : lexShort(n); }); };
+  let full = false; const sd = {};
+  const fillLex = () => { nums.slice(0, 3).forEach(n => { const el = pop.querySelector(`[data-num="${CSS.escape(n)}"]`); if (el) el.innerHTML = full ? lexHTML(n, sd[n]) : lexShort(n, sd[n]); }); };
+  if (nums.length && !long) Promise.all([loadMorph(), gramFor(sel.vk), ...nums.slice(0, 3).map(lexFor)]).then(([, forms, ...lx]) => {
+    nums.slice(0, 3).forEach((n, i) => { sd[n] = {forms: forms.filter(f => f.n === n), lex: lx[i]}; });
+    if ($("#pop") === pop && pop.contains(pop.querySelector(".pls")) && STRONGS) { fillLex(); placePop(true); }
+  }).catch(() => {});
   if (nums.length && !long) loadStrongs().then(() => {
     fillLex(); placePop(true);
     const m = pop.querySelector("#pmode"); if (m) [...m.options].forEach(o => { if (o.value.startsWith("str:")) { const n = o.value.slice(4); if (STRONGS?.[n]?.[2]) o.textContent = `Mark: Every ${n} (${STRONGS[n][2]})`; } });
@@ -1568,8 +1605,9 @@ function openPop(){
     pop.querySelector("#pscope").onchange = e => applyScope = e.target.value;
   }
   pop.onclick = e => {
+    const xr = e.target.closest("[data-ref]"); if (xr) { const k = +xr.dataset.ref; closePop(); if (k) goVk(k); return; }
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.lexmore !== undefined) { full = !full; t.textContent = full ? "Show less" : "Show full entry"; pop.querySelector(".pl").classList.toggle("full", full); if (STRONGS) fillLex(); placePop(true); return; }
+    if (t.dataset.lexmore !== undefined) { full = !full; t.textContent = full ? "Show less" : "Show full entry"; pop.querySelector(".pl").classList.toggle("full", full); if (STRONGS) fillLex(); placePop(!full); return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; t.textContent = m.hidden ? "Word origin and senses" : "Hide origin and senses"; placePop(true); return; }
     if (t.dataset.off) return eraseSel(t.dataset.off);
     if (t.dataset.unlink) { getSelection().removeAllRanges(); return unLink(t.dataset.unlink); }
@@ -1598,14 +1636,20 @@ document.addEventListener("pointerdown", e => {
   closePop();
 });
 addEventListener("resize", () => placePop(true));
-function lexHTML(n){
-  const d = STRONGS?.[n]; if (!d) return `<span class="num">${esc(n)}</span> <span class="hint">Not in the dictionary.</span>`;
-  const [lang, lemma, tr, pron, , der, def, kjv, outline] = d;
+function lexHTML(n, sd){
+  const d = STRONGS?.[n]; if (!d && !sd?.lex) return `<span class="num">${esc(n)}</span> <span class="hint">Not in the dictionary.</span>`;
+  const [lang, lemma, tr, pron, , der, def, kjv, outline] = d || [n[0] === "G" ? "greek" : "hebrew", sd.lex[0][1], sd.lex[0][2]];
   const more = [der && `From: ${der}`, outline && `Senses:\n${outline}`].filter(Boolean).join("\n\n");
+  const greek = lang === "greek", forms = sd?.forms || [];
+  const ent = sd?.lex && (sd.lex.find(x => x[0] === (forms[0]?.ext || "")) || sd.lex[0]), others = (sd?.lex || []).filter(x => x !== ent);
   return `<span class="num">${esc(n)} · ${esc(lang[0].toUpperCase() + lang.slice(1))}</span>
-   <div class="row" style="gap:12px;margin-top:4px"><span class="lemma" dir="${lang === "greek" ? "ltr" : "rtl"}" lang="${lang === "greek" ? "grc" : "hbo"}">${esc(lemma)}</span><span><b>${esc(tr || "")}</b> <span class="hint">${esc(pron || "")}</span></span></div>
-   ${def ? `<p>${esc(def)}</p>` : ""}${kjv ? `<p><span class="hint">KJV renders it:</span> ${esc(kjv)}</p>` : ""}
-   ${more ? `<button class="link" data-more>Word origin and senses</button><p class="more" hidden>${esc(more)}</p>` : ""}`;
+   <div class="row" style="gap:12px;margin-top:4px"><span class="lemma" dir="${greek ? "ltr" : "rtl"}" lang="${greek ? "grc" : "hbo"}">${esc(lemma)}</span><span><b>${esc(tr || "")}</b> <span class="hint">${esc(pron || "")}</span></span></div>
+   ${forms.length ? `<p class="lsec">In this verse</p>${forms.map(f => gramLine(f, true)).join("")}` : ""}
+   ${ent ? `<p class="lsec">${greek ? "Abbott-Smith, Greek Lexicon of the NT" : "Hebrew lexicon (after Brown-Driver-Briggs)"}</p>${ent[3] ? `<p><b>${esc(ent[3].replace(/^:\s*/, ""))}</b></p>` : ""}<div class="lexe">${ent[4]}</div>`
+      + (others.length ? `<p class="hint">Other meanings of ${esc(n)}: ${others.map(x => esc(x[3].replace(/^:\s*/, ""))).join("; ")}</p>` : "") : ""}
+   ${d ? `<p class="lsec">Strong's</p>${def ? `<p>${esc(def)}</p>` : ""}${kjv ? `<p><span class="hint">KJV renders it:</span> ${esc(kjv)}</p>` : ""}
+   ${more ? `<button class="link" data-more>Word origin and senses</button><p class="more" hidden>${esc(more)}</p>` : ""}` : ""}
+   ${sd?.lex || forms.length ? `<p class="hint" style="font-size:12px">Lexicon and grammar: STEPBible.org, Tyndale House (CC BY 4.0)</p>` : ""}`;
 }
 function applyKey(id, words){
   if (!needReady()) return;
