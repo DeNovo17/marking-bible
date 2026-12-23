@@ -3131,10 +3131,10 @@ function openBibles(){
       const counts = Object.fromEntries(await Promise.all(VERS.map(async v => [v.id, await verOnDevice(v.id)])));
       if (!panelAlive(p)) { biblesRedraw = null; return; }
       const row = v => { const on = v.id === VER, c = counts[v.id], d = dl[v.id];
-        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span><button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / 66 * 100)}%</span>`
+        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${v.strongs ? "" : `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / 66 * 100)}%</span>`
           : c >= 66 ? `<span class="vok">✓ On this device</span><button class="link" data-rm="${v.id}">Remove</button>`
           : `<button class="btn sm" data-dl="${v.id}">Download · ${mb(v.size || 5e6)}</button>${c ? `<span class="hint">${c} of 66 books saved</span>` : ""}`;
-        return `<div class="vitem${on ? " on" : ""}"><button class="vpick" data-ver="${v.id}" aria-pressed="${on}"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? " · with Strong's numbers" : ""}</small></span>${on ? "<i>Reading</i>" : ""}</button>${off ? `<div class="voff">${off}</div>` : ""}</div>`; };
+        return `<div class="vitem${on ? " on" : ""}"><button class="vpick" data-ver="${v.id}" aria-pressed="${on}"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? (v.smatched ? " · Strong's numbers matched from other versions" : " · with Strong's numbers") : ""}</small></span>${on ? "<i>Reading</i>" : ""}</button>${off ? `<div class="voff">${off}</div>` : ""}</div>`; };
       const y = p.querySelector("#bv").scrollTop;
       p.querySelector("#bv").innerHTML = `<p class="lab">Read and mark in</p>${VERS.map(row).join("")}
         <p class="lab">Side by side</p>
@@ -3142,7 +3142,7 @@ function openBibles(){
         <p class="hint">Shows a second version under each verse of the one you read. Tap Compare on any verse to see it in every version.</p>
         <p class="lab">Import a Bible</p>
         <label class="btn sm" style="display:inline-flex">Choose files…<input type="file" id="bimp" multiple hidden accept=".mybible,.bblx,.sqlite,.sqlite3,.SQLite3,.usfm,.sfm,.xml,.osis,.json,.csv,.tsv,.txt"></label>
-        <p class="hint">Add a version you have the right to use. It stays on this device only, and you can read, mark and compare in it like the others. Formats: MySword (.bbl.mybible), MyBible (.SQLite3), unlocked e-Sword (.bblx), USFM (pick all the book files at once), OSIS or Zefania XML, JSON, and CSV (book, chapter, verse, text). Strong's numbers in the file come with it.</p>
+        <p class="hint">Add a version you have the right to use. It stays on this device only, and you can read, mark and compare in it like the others. Formats: MySword (.bbl.mybible), MyBible (.SQLite3), unlocked e-Sword (.bblx), USFM (pick all the book files at once), OSIS or Zefania XML, JSON, and CSV (book, chapter, verse, text). Strong's numbers in the file come with it. If it has none, the app adds them where its words match a version that has them (about 4 words in 10).</p>
         <p class="lab">Your marks</p>
         <p class="hint">Each version keeps its own marks and connections, because the words differ. Your marking key, notes, lists, topics and memory verses go with you in every version. Marks set for every use of a Strong's number show in every version that has the numbers (${esc(VERS.filter(v => v.strongs).map(v => v.abbr).join(", "))}).</p>
         <p class="lab">Offline</p>
@@ -3160,6 +3160,7 @@ function openBibles(){
     if (t.dataset.ver) { setVer(t.dataset.ver); draw(); }
     else if (t.dataset.dl) downloadVer(t.dataset.dl);
     else if (t.dataset.rm) removeVer(t.dataset.rm);
+    else if (t.dataset.addsn) { t.disabled = true; t.textContent = "Adding…"; addStrongsTo(t.dataset.addsn).then(() => draw()); }
     else if (t.dataset.rmu) { const v = verInfo(t.dataset.rmu); if (confirm(`Remove ${v.name} from this device? Marks you made in it are kept and come back if you import the same file again.`)) removeBible(v.id).then(() => { toast(`Removed ${v.abbr}`); draw(); }); } };
   draw();
 }
@@ -4001,8 +4002,46 @@ async function importBible(files){
       tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
   } catch { toast("There wasn't room on this device to keep it."); return; }
   await loadMyBibles();
+  if (!strongs) { const share = await addStrongsTo(id, true).catch(() => 0); if (share) { meta.strongs = true; toast(`Added ${meta.name} (${meta.abbr}): ${books.size} book${books.size === 1 ? "" : "s"}, ${n.toLocaleString()} verses. Strong's numbers were added to ${Math.round(share * 100)}% of its words, matched from the KJV, ASV, WEB and BSB.`); return meta; } }
   toast(`Added ${meta.name} (${meta.abbr}): ${books.size} book${books.size === 1 ? "" : "s"}, ${n.toLocaleString()} verses${strongs ? ", with Strong's numbers" : ""}.`);
   return meta;
+}
+// Strong's numbers for a Bible imported without them: a word takes the number that the tagged versions
+// (KJV, ASV, WEB, BSB) give the same word in the same verse. Small words are left alone.
+const SMALL_W = new Set("a an the of and to in into on at by for from with is are was were be been am it its he him his she her they them their we us our you your i me my o oh that this these those which who whom what as so not no but or nor if then than there here all shall will".split(" "));
+function wstem(w){
+  w = w.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}\p{M}_]/gu, "");
+  for (const suf of ["ingly", "ings", "ing", "eth", "est", "edst", "ed", "es", "s"]) if (w.length > suf.length + 2 && w.endsWith(suf)) return w.slice(0, -suf.length);
+  return w;
+}
+async function addStrongsTo(id, quiet){
+  const parts = await fetch("data/smap.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!parts) { if (!quiet) toast("The Strong's word list couldn't load. Check your connection and try again."); return 0; }
+  const maps = await Promise.all(parts.map((_, i) => fetch(`data/smap/p${i + 1}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }))).catch(() => null);
+  if (!maps) { if (!quiet) toast("The Strong's word list couldn't load. Check your connection and try again."); return 0; }
+  const smap = Object.assign({}, ...maps);
+  const db = await fontDB();
+  const rows = await new Promise((res, rej) => { const q = db.transaction("biblex").objectStore("biblex").getAll(IDBKeyRange.bound(id + ":", id + ":\uffff")); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  let words = 0, tagged = 0;
+  for (const r of rows) {
+    const b = +r.k.split(":")[1], sm = smap[b] || [];
+    r.c.forEach((ch, ci) => ch.forEach(vo => {
+      const line = sm[ci]?.[vo.v - 1]; if (vo.g?.length) return;
+      const m = new Map(); if (line) { const a = line.split(" "); for (let i = 0; i + 1 < a.length; i += 2) m.set(a[i], a[i + 1]); }
+      const g = [];
+      vo.t.split(" ").forEach((w, i) => { const st = wstem(w); if (!st) return; words++; if (SMALL_W.has(st)) return; const n = m.get(st); if (!n) return; tagged++;
+        const last = g[g.length - 1]; if (last && last[2] === n && last[1] === i - 1) last[1] = i; else g.push([i, i, n]); });
+      if (g.length) vo.g = g; else delete vo.g;
+    }));
+  }
+  const meta = await idbTx("bibles", "readonly", st => st.get(id));
+  await new Promise((res, rej) => { const tx = db.transaction(["bibles", "biblex"], "readwrite"); for (const r of rows) tx.objectStore("biblex").put(r);
+    tx.objectStore("bibles").put({...meta, strongs: tagged > 0, smatched: true}); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  [...bookCache.keys()].filter(k => k.startsWith(id + ":")).forEach(k => { bookCache.delete(k); bookDone.delete(k); });
+  await loadMyBibles();
+  if (VER === id || PAR === id) reloadChapter();
+  if (!quiet) toast(`Added Strong's numbers to ${Math.round(tagged / Math.max(1, words) * 100)}% of the words in the ${verAbbr(id)}.`);
+  return words ? tagged / words : 0;
 }
 async function removeBible(id){
   const db = await fontDB();
