@@ -1025,9 +1025,9 @@ function parVerseHTML(o){
   for (const [s, e, k] of o.f || []) if (k === "j") for (let i = s; i <= e; i++) j.add(i);
   return words.map((w, i) => j.has(i) ? `<span class="j">${esc(w)}</span>` : esc(w)).join(" ");
 }
-// Section headings (the BSB's), shown in the BSB and in imported Bibles; Display → Verses can hide them.
+// Section headings (the BSB's), shown in the KJV, the BSB and imported Bibles; Display → Verses can hide them.
 let HEADS = null, headsP = null;
-const wantHeads = () => VER === "bsb" || isUserVer(VER);
+const wantHeads = () => VER === "kjv" || VER === "bsb" || isUserVer(VER);
 const loadHeads = () => headsP ||= fetch("data/heads.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => HEADS = d).catch(() => { headsP = null; return null; });
 function refsHTML(t){   // "(John 1:1–5; Hebrews 11:1–3)" with each passage tappable
   let book = "";
@@ -3448,7 +3448,7 @@ function openDisplay(openRow){
       <p class="hint">Their color is under Colors.</p></div>
     <div class="sec"><p class="lab">Words of Christ</p>${radios("dred", [["on", "In color"], ["off", "Same as the text"]], D.red)}</div>
     <div class="sec"><p class="lab">Section headings</p>${radios("dheads", [["on", "Show"], ["off", "Hide"]], D.heads === "off" ? "off" : "on")}
-      <p class="hint">Headings and parallel passages from the Berean Standard Bible, shown in the BSB and in Bibles you import.</p></div>`;
+      <p class="hint">Headings and parallel passages from the Berean Standard Bible, shown in the KJV, the BSB and Bibles you import.</p></div>`;
   const p = openPanel(h, true);
   const warn = () => {
     const pairs = [["ink", "page", 4.5, "The text and background"], ["barink", "bar", 4.5, "The header text and band"], ["title", "page", 3, "The book title and background"],
