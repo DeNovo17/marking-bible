@@ -4,7 +4,7 @@
 a word whose stem a tagged version uses in the same verse takes that version's number.
 
   python3 tools/make_strongs_map.py   → web/data/smap/p<n>.json  {"<book>": [[ "stem H123 stem G45 …" per verse ] per chapter]}
-                                          and web/data/smap.json, each part's first and last book
+                                          web/data/smap.json, each part's first and last book, and web/data/slex.json, the numbers each word usually goes with
 Small words (the, and, he, my …) are left out: in the sources they often carry a neighbour's number."""
 import json, os, re, sqlite3, sys
 from collections import Counter, defaultdict
@@ -18,7 +18,7 @@ WEIGHT = {1: 2, 2: 1, 3: 1, 4: 1}   # KJV, WEB, BSB, ASV; the KJV breaks ties
 
 def build():
     db = sqlite3.connect(os.path.join(ROOT, "database", "bible.sqlite"))
-    votes = defaultdict(lambda: defaultdict(Counter))
+    votes = defaultdict(lambda: defaultdict(Counter)); lex = defaultdict(Counter)
     for tid, w8 in WEIGHT.items():
         text = {vk: t.split(" ") for vk, t in db.execute("select vkey, text from verses where translation_id=?", (tid,))}
         for vk, s, e, n in db.execute("select vkey, start_word, end_word, strongs from word_tags where translation_id=?", (tid,)):
@@ -28,7 +28,7 @@ def build():
             for i in range(s, min(e, len(w) - 1) + 1):
                 st = stem(w[i])
                 if st and st not in SMALL and not st.isdigit():
-                    votes[vk][st][n] += w8
+                    votes[vk][st][n] += w8; lex[st][n] += 1
     books = json.load(open(os.path.join(OUT, "books.json")))
     by_book = {}
     for b, _, _, nch, _ in books:
@@ -54,7 +54,15 @@ def build():
         js = "{" + ",".join(f'"{b}":{by_book[b]}' for b in bs) + "}"
         total += len(js); open(os.path.join(d, f"p{i}.json"), "w").write(js)
     open(os.path.join(OUT, "smap.json"), "w").write(json.dumps([[bs[0], bs[-1]] for bs in parts]))
-    print(len(parts), "parts", f"{total / 1e6:.1f} MB")
+    # Which numbers each word usually goes with, anywhere in the Bible (share of its tags, kept at 15% or more).
+    # A word with no number in a verse can take one that the tagged versions found in that verse, if the word usually goes with it.
+    lx = {}
+    for st, c in lex.items():
+        tot = sum(c.values())
+        keep = [(n, k / tot) for n, k in c.most_common() if k >= 3 and k / tot >= 0.15]
+        if keep: lx[st] = " ".join(f"{n} {sh:.2f}" for n, sh in keep)
+    js = json.dumps(lx, separators=(",", ":")); open(os.path.join(OUT, "slex.json"), "w").write(js)
+    print(len(parts), "parts", f"{total / 1e6:.1f} MB;", len(lx), "words in slex.json", f"{len(js) / 1e3:.0f} KB")
 
 
 if __name__ == "__main__":
