@@ -79,7 +79,17 @@ p.shr .xr{color:var(--refc,inherit);cursor:pointer;text-decoration:underline dot
 p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !important}
 .vn{font:600 calc(.52em * var(--vnz,1)) Inter,sans-serif;color:var(--vnc);vertical-align:.55em;margin:0 .1em 0 0;padding:.1em .14em;border-radius:4px;user-select:none;-webkit-user-select:none;cursor:pointer}
 /* ---- verse numbers, as Display → Verses sets them */
-:root[data-vnf=text] .vn{font-family:var(--tf)}
+:root[data-vnfam] .vn{font-family:var(--vnfam)}
+:root[data-vnital=on] .vn{font-style:italic}
+:root[data-vnund=on] .vn{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.08em}
+:root[data-vnold=on] .vn{font-variant-numeric:oldstyle-nums}
+:root[data-vnwrap=brackets] .vn:not([data-ch])::before,:root[data-vnwrap=brackets]:not([data-chnum=drop]) .vn[data-ch]::before{content:"["}
+:root[data-vnwrap=brackets] .vn:not([data-ch])::after,:root[data-vnwrap=brackets]:not([data-chnum=drop]) .vn[data-ch]::after{content:"]"}
+:root[data-vnwrap=period] .vn:not([data-ch])::after,:root[data-vnwrap=period]:not([data-chnum=drop]) .vn[data-ch]::after{content:"."}
+:root[data-vnwrap=colon] .vn:not([data-ch])::after,:root[data-vnwrap=colon]:not([data-chnum=drop]) .vn[data-ch]::after{content:":"}
+:root[data-hfam] .sh{font-family:var(--hfam)}
+:root[data-hital=on] .sh{font-style:italic}
+:root[data-hund=on] .sh{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:.06em}
 :root[data-vnw=regular] .vn{font-weight:400}
 :root[data-vnshape=circle] .vn{box-shadow:inset 0 0 0 1.2px currentColor;border-radius:1em;padding:.05em .42em;margin-right:.25em}
 :root[data-vnshape=box] .vn{box-shadow:inset 0 0 0 1.2px currentColor;border-radius:3px;padding:.05em .32em;margin-right:.25em}
@@ -97,6 +107,10 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 :root[data-refline=plain] :is(p.shr,.tskb,.pl,#dock,.panel) .xr{text-decoration:none;color:inherit}
 :root[data-pref=off] p.shr{display:none}
 :root[data-pref=text] p.shr{font:italic calc(var(--fs) * .78)/1.5 var(--tf)}
+:root[data-reffam] :is(p.shr,.xr,.xrl b){font-family:var(--reffam)}
+:root[data-refital=on] :is(p.shr,.xr,.xrl b){font-style:italic}
+:root[data-refbold=on] :is(.xr,.xrl b){font-weight:700}
+:root[data-refcaps=on] :is(.xr,.xrl b){font-variant-caps:small-caps;letter-spacing:.02em}
 :root[data-quotes=letters] .qx,:root[data-quotes=letters] .qx.echo{background:none;box-shadow:none;color:var(--refc,var(--accent));padding:0 .1em;font-size:.55em}
 :root[data-quotes=letters] .qx.echo{font-style:italic;font-weight:500}
 :root[data-quotes=dot] .qx{font-size:0;display:inline-block;width:calc(var(--fs) * .34);height:calc(var(--fs) * .34);padding:0;border-radius:50%;vertical-align:.75em;margin-left:.2em}
@@ -458,7 +472,37 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .seg.icons small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 10px/1.15 Inter,system-ui,sans-serif;text-align:center;color:var(--soft);white-space:normal}
 .dprev{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:2px 0 10px}
 .dprev .mbar{background:var(--bar);color:var(--barink);font:600 15px var(--tf);display:flex;justify-content:space-between;padding:6px 12px}
-.dprev .mpage{background:var(--page,var(--bg));padding:6px 14px 4px;max-height:150px;overflow:hidden}
+.dprev .mpage{background:var(--page,var(--bg));padding:6px 14px 4px;max-height:215px;min-height:120px;overflow:hidden}
+.dprev .dcap{font:600 11.5px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);background:var(--panel);padding:5px 12px;border-bottom:1px solid var(--line)}
+.dprev .dcap span{text-transform:none;letter-spacing:0;font-weight:500}
+.dprev .txt p{margin-bottom:.3em}
+.dprev .tskb{margin-top:4px;font-size:14px}
+.dprev .mmodes{display:flex;gap:10px;justify-content:space-between;padding:6px 0}
+.dprev .mmode{flex:1;text-align:center;opacity:.45}
+.dprev .mmode.on{opacity:1}
+.dprev .mmode small{display:block;font:500 12px Inter,system-ui,sans-serif;margin-top:4px;color:var(--ink)}
+.dprev .mfr{height:118px;border:1.5px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden;background:var(--page,var(--bg))}
+.dprev .mmode.on .mfr{border-color:var(--accent)}
+.dprev .mfr b{font:700 10px var(--tf);color:var(--title,var(--accent));text-align:left}
+.dprev .mfr i{display:block;height:4px;border-radius:2px;background:var(--line)}
+.dprev .mfr em{font:600 10px Inter,sans-serif;font-style:normal;color:var(--accent);margin-top:auto}
+.dprev .mfr .mpg{display:inline-flex;flex-direction:column;gap:4px;width:44%;vertical-align:top}
+.dprev .mmode:last-child .mfr{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:4px 8%}
+.dprev .mmode:last-child .mfr em{width:100%}
+.dprev .mwide{height:170px;overflow:hidden;margin:0 -14px -4px;background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 6px,var(--bg) 6px,var(--bg) 12px)}
+.dprev .mwin{width:1200px;transform-origin:0 0;background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 12px,transparent 12px,transparent 24px)}
+.dprev .mmw{max-width:var(--mw);margin:0 auto;padding:10px 24px 30px;background:var(--page,var(--bg))}
+.dprev .mphone{margin:0 -14px -4px;background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 5px,var(--line) 5px,var(--line) 7px)}
+.dprev .mmain{padding:6px 18px}
+.dprev .mmain .txt{background:var(--page,var(--bg))}
+:root[data-pad=narrow] .dprev .mmain{padding:6px 10px}
+:root[data-pad=wide] .dprev .mmain{padding:6px 34px}
+:root[data-pstart=indent][data-layout=para] .dprev .txt p:first-child{text-indent:0}
+.togs{display:flex;gap:6px;margin:8px 0 2px}
+.tog{min-width:44px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px Georgia,serif}
+.tog[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.fsel{display:flex;align-items:center;gap:10px;font:500 14px Inter,system-ui,sans-serif;color:var(--soft)}
+.fsel select{flex:1}
 .dprev .mtitle{font:700 24px/1.2 var(--tf);color:var(--title,var(--accent))}
 .crow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px;text-align:left;font-size:15px}
 .crow .grow{flex:1}.crow small{color:var(--soft);font-size:12px}
@@ -3715,14 +3759,25 @@ const SWATCHES = ["#ffffff", "#fbf6ea", "#f6eedc", "#f1e4c6", "#eeeeeb", "#e9f2e
   "#1d2c4c", "#2f5d8a", "#1f5fbf", "#3a9ad9", "#8fb6e8", "#2d1b4e", "#4b2a7b", "#7b3fa0"];
 const THEMES = [["auto", "Match device"], ["light", "Light"], ["sepia", "Sepia"], ["paper", "Paper"], ["dark", "Dark"], ["night", "Night blue"], ["black", "Black"]];
 const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on",
-  vnz: 100, vnf: "sans", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain",                // verse numbers
+  vnz: 100, vnf: "auto", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain", vnital: "off", vnund: "off", vnold: "off", vnwrap: "none",   // verse numbers
+  reffont: "auto", refital: "off", refbold: "off", refcaps: "off", hfont: "auto", hital: "off", hund: "off",
   refline: "dotted", refbk: "full", refsep: ":", pref: "small", ntm: "dagger",                          // references
   hz: "normal", hst: "serif", hal: "left", talign: "left", pstart: "space", pad: "normal", ttl: "large",  // headings and the page
   page: "", ink: "", bar: "", barink: "", title: "", accent: "", vnc: "", redc: "", ital: ""};
-const STYLE_KEYS = ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
+const STYLE_KEYS = ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap", "reffont", "refital", "refbold", "refcaps", "hfont", "hital", "hund", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
 const LOOK = ["theme", "font", ...COLOR_ROWS.map(r => r[0]), ...STYLE_KEYS];   // what a saved theme remembers
 let D = {...DDEF, fs: LS.get("kjvmark.fs", 21), ...LS.get("kjvmark.disp", {})};
 if (D.vnc === "soft") D.vnc = "#9a9a9a";
+if (D.vnf === "sans") D.vnf = "auto";   // earlier: "sans" (the usual) or "text"
+// A font for part of the page: auto (as the app sets it), sans (clean), text (the text's font), or one of FONTS
+const fontStack = k => k === "sans" ? "Inter,system-ui,sans-serif" : k === "text" ? "var(--tf)" : FONTS[k] ? (FONTS[k][2] || `"${FONTS[k][1]}",Georgia,serif`) : "";
+function ensureFont(k){
+  const f = FONTS[k]; if (!f?.[1] || loadedFonts.has(f[1])) return;
+  loadedFonts.add(f[1]);
+  const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = `https://fonts.googleapis.com/css2?family=${f[1].replace(/ /g, "+")}:ital,wght@0,400;0,700;1,400&display=swap`;
+  l.onload = () => document.fonts.ready.then(() => drawLinks()); document.head.append(l);
+}
 if (!LS.get("kjvmark.font2", 0)) { LS.set("kjvmark.font2", 1); if (D.font === "crimson") D.font = "schoolbook"; }   // Century Schoolbook became the default
 const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || "");
 const loadedFonts = new Set(["Crimson Pro", "Inter"]);
@@ -3730,11 +3785,10 @@ function applyDisplay(){
   const r = document.documentElement, st = r.style;
   if (D.theme === "auto") delete r.dataset.theme; else r.dataset.theme = D.theme;
   const f = FONTS[D.font] || FONTS[DDEF.font];
-  if (f[1] && !loadedFonts.has(f[1])) {
-    loadedFonts.add(f[1]);
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = `https://fonts.googleapis.com/css2?family=${f[1].replace(/ /g, "+")}:ital,wght@0,400;0,700;1,400&display=swap`;
-    l.onload = () => document.fonts.ready.then(() => drawLinks()); document.head.append(l);
+  ensureFont(FONTS[D.font] ? D.font : DDEF.font);
+  for (const [k, v, a] of [["vnf", "--vnfam", "vnfam"], ["reffont", "--reffam", "reffam"], ["hfont", "--hfam", "hfam"]]) {
+    const stack = D[k] !== "auto" && fontStack(D[k]);
+    if (stack) { ensureFont(D[k]); st.setProperty(v, stack); r.dataset[a] = "1"; } else { st.removeProperty(v); delete r.dataset[a]; }
   }
   st.setProperty("--tf", f[2] || `"${f[1]}",Georgia,serif`);
   D.fs = Math.min(34, Math.max(14, +D.fs || 21)); st.setProperty("--fs", D.fs + "px");
@@ -3746,7 +3800,8 @@ function applyDisplay(){
   r.dataset.heads = D.heads === "off" ? "off" : "on";
   r.dataset.quotes = ["off", "letters", "dot"].includes(D.quotes) ? D.quotes : "on";
   const pick = (k, ok) => ok.includes(String(D[k])) ? String(D[k]) : String(DDEF[k]);
-  for (const [k, ok] of [["vnf", ["sans", "text"]], ["vnw", ["bold", "regular"]], ["vnshape", ["plain", "circle", "box", "fill"]], ["vngap", ["tight", "normal", "wide"]], ["chnum", ["plain", "drop"]],
+  for (const [k, ok] of [["vnw", ["bold", "regular"]], ["vnital", ["off", "on"]], ["vnund", ["off", "on"]], ["vnold", ["off", "on"]], ["vnwrap", ["none", "brackets", "period", "colon"]],
+    ["refital", ["off", "on"]], ["refbold", ["off", "on"]], ["refcaps", ["off", "on"]], ["hital", ["off", "on"]], ["hund", ["off", "on"]], ["vnshape", ["plain", "circle", "box", "fill"]], ["vngap", ["tight", "normal", "wide"]], ["chnum", ["plain", "drop"]],
     ["refline", ["dotted", "solid", "none", "plain"]], ["pref", ["small", "text", "off"]], ["ntm", ["dagger", "star", "letter", "off"]],
     ["hz", ["small", "normal", "large"]], ["hst", ["serif", "caps", "plain"]], ["hal", ["left", "center"]], ["talign", ["left", "justify"]], ["pstart", ["space", "indent"]], ["pad", ["narrow", "normal", "wide"]], ["ttl", ["large", "small"]]])
     r.dataset[k] = pick(k, ok);
@@ -3794,11 +3849,55 @@ async function removeFont(id){
   if (gone) toast(`Removed “${gone.name}”`);
 }
 let myThemes = LS.get("kjvmark.mythemes", []), dispTab = "theme";
+// ---------------------------------------------------------------- the preview: a sample of whatever you're changing
+const dispSamp = {};   // per tab, the sample last shown
+const TAB_SAMPLE = {theme: "look", colors: "look", text: "font", verses: "vn", refs: "refs"};
+// which sample each control shows
+const SAMP_OF = {dtheme: "look", tname: "look", tsave: "look", dmode: "mode", dfont: "font", fontfile: "font", dfs: "size", fsm: "size", fsp: "size", dlh: "lines", dmw: "width",
+  dlayout: "para", dpstart: "para", dtalign: "para", dpad: "margins", dttl: "title", dheads: "heads", dhz: "heads", dhst: "heads", dhal: "heads", hfont: "heads", hital: "heads", hund: "heads",
+  dvn: "vn", dvnz: "vn", vnf: "vn", dvnw: "vn", dvnshape: "vn", dvngap: "vn", dchnum: "vn", vnital: "vn", vnund: "vn", vnold: "vn", dvnwrap: "vn", dred: "red",
+  drefbk: "refs", drefsep: "refs", drefline: "refs", reffont: "refs", refital: "refs", refbold: "refs", refcaps: "refs", dpref: "paral", dquotes: "quotes", dntm: "notes"};
+const SAMP_NAME = {look: "Theme and colors", mode: "Reading", font: "Font", size: "Text size", lines: "Line spacing", width: "Text width", para: "Paragraphs", margins: "Side margins", title: "Chapter title",
+  heads: "Section headings", vn: "Verse numbers", red: "Words of Christ", refs: "References", paral: "Parallel passages", quotes: "Quotation marks", notes: "Note marks"};
+function previewHTML(k){
+  const V = (n, html, ch) => `<span class="vs"><sup class="vn"${ch ? ` data-ch="${ch}"` : ""}>${n}</sup>${html}</span>`;
+  const X = (a, z) => `<span class="xr">${esc(refOf(a, z))}</span>`;
+  const page = (inner, note) => `<div class="dcap">Preview · ${esc(SAMP_NAME[k] || "")}${note ? ` <span>${note}</span>` : ""}</div><div class="mpage">${inner}</div>`;
+  const gen = `<p>${V(1, "In the beginning God created the heaven and the earth.", 1)} ${V(2, "And the earth was without form, and void; and darkness <i>was</i> upon the face of the deep. And the Spirit of God moved upon the face of the waters.")}</p>`;
+  if (k === "look") return `<div class="dcap">Preview · ${SAMP_NAME.look}</div><div class="mbar"><span>‹</span><span>John 3 ▾</span><span>Aa</span></div><div class="mpage"><div class="mtitle">John 3</div><div class="txt">
+      <h3 class="sh sh-s">Jesus and Nicodemus</h3><p class="shr">(${X(43007050)})</p>
+      <p>${V(16, '<span class="j">For God so loved the world, that he gave his only begotten Son,</span><sup class="nt" data-l="a">†</sup>')} ${V(17, "and <i>it is</i> written, that whosoever believeth in him should not perish.<sup class=\"qx\">OT</sup>")}</p></div>
+      <div class="row" style="gap:8px;margin:4px 0 6px"><span class="btn pri sm">Button</span><span class="btn sm">Button</span></div></div>`;
+  if (k === "mode") {
+    const m = readMode(), box = (id, label, inner) => `<div class="mmode${m === id ? " on" : ""}"><div class="mfr">${inner}</div><small>${label}</small></div>`;
+    const lines = n => Array.from({length: n}, (_, i) => `<i style="width:${70 + (i * 37) % 30}%"></i>`).join("");
+    return page(`<div class="mmodes">${box("chapter", "Chapter by chapter", `<b>Gen 1</b>${lines(6)}<em>Next ›</em>`)}${box("scroll", "Continuous scroll", `<b>Gen 1</b>${lines(3)}<b>Gen 2</b>${lines(3)}<em>↓</em>`)}${box("pages", "Turn pages", `<div class="mpg">${lines(5)}</div><div class="mpg">${lines(5)}</div><em>‹ ›</em>`)}</div>`);
+  }
+  if (k === "width") {
+    const narrow = innerWidth < (+D.mw || 720) + 40;
+    return page(`<div class="mwide"><div class="mwin"><div class="mmw"><h1 style="margin:10px 0">John 3</h1><div class="txt"><p>${V(16, "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.")} ${V(17, "For God sent not his Son into the world to condemn the world; but that the world through him might be saved.")}</p></div></div></div></div>`,
+      narrow ? "· on a screen this narrow the text already fills it; shown here on a computer screen" : "· shown on a computer screen");
+  }
+  if (k === "margins") return page(`<div class="mphone"><div class="mmain"><div class="txt">${gen}</div></div></div>`, "· the shaded edges");
+  if (k === "title") return page(`<h1 style="margin:4px 0 2px">Genesis 1</h1><p class="sub" style="margin:0 0 6px">King James Version</p><div class="txt">${gen}</div>`);
+  if (k === "para") return page(`<div class="txt"><p>${V(1, "In the beginning God created the heaven and the earth.", 1)} ${V(2, "And the earth was without form, and void; and darkness <i>was</i> upon the face of the deep.")}</p><p>${V(3, "And God said, Let there be light: and there was light.")} ${V(4, "And God saw the light, that <i>it was</i> good: and God divided the light from the darkness.")}</p></div>`);
+  if (k === "heads") return page(`<div class="txt"><h3 class="sh sh-ms">Book I</h3><h3 class="sh sh-mr">Psalms 1–41</h3><h3 class="sh sh-s">The Two Paths</h3><p class="shr">(${X(40005003, 40005012)}; ${X(42006020, 42006023)})</p><p>${V(1, "Blessed <i>is</i> the man that walketh not in the counsel of the ungodly.", 1)}</p><h3 class="sh sh-s2">The Way of the Wicked</h3><p>${V(4, "The ungodly <i>are</i> not so: but <i>are</i> like the chaff.")}</p></div>`,
+    D.heads === "off" ? "· headings are hidden" : "");
+  if (k === "vn") return page(`<div class="txt"><p>${V(1, "In the beginning was the Word, and the Word was with God, and the Word was God.", 1)} ${V(2, "The same was in the beginning with God.")} ${V(3, "All things were made by him.")} ${V(14, "And the Word was made flesh, and dwelt among us.")}</p></div>`,
+    D.vn === "none" ? "· verse numbers are hidden" : D.chnum === "drop" ? "· the large number is the chapter" : "");
+  if (k === "red") return page(`<div class="txt"><p>${V(35, 'And Jesus said unto them, <span class="j">I am the bread of life: he that cometh to me shall never hunger.</span>')}</p></div>`);
+  if (k === "refs") return page(`<div class="txt"><h3 class="sh sh-s">The Temptation of Jesus</h3><p class="shr">(${X(41001012, 41001013)}; ${X(42004001, 42004013)})</p><p>${V(4, "It is written,<sup class=\"nt\" data-l=\"a\">†</sup> Man shall not live by bread alone.<sup class=\"qx\">OT</sup>")}</p></div><div class="tskb"><p><b>Cross references:</b> ${X(5008003)}; ${X(42004004)}</p></div>`, "· in the text and in cross references");
+  if (k === "paral") return page(`<div class="txt"><h3 class="sh sh-s">The Temptation of Jesus</h3><p class="shr">(${X(41001012, 41001013)}; ${X(42004001, 42004013)})</p><p>${V(1, "Then was Jesus led up of the Spirit into the wilderness to be tempted of the devil.", 4)}</p></div>`, D.pref === "off" ? "· hidden" : "");
+  if (k === "quotes") return page(`<div class="txt"><p>${V(4, "It is written, Man shall not live by bread alone.<sup class=\"qx\">OT</sup>")} ${V(39, "And they that passed by reviled him, wagging their heads,<sup class=\"qx echo\">OT</sup>")}</p></div>`, D.quotes === "off" ? "· hidden" : "· a quotation, then an echo");
+  if (k === "notes") return page(`<div class="txt"><p>${V(2, "And the earth was without form,<sup class=\"nt\" data-l=\"a\">†</sup> and void; and darkness was upon the face of the deep.<sup class=\"nt\" data-l=\"b\">†</sup>")}</p></div>`, D.ntm === "off" ? "· hidden" : "");
+  return page(`<div class="txt">${gen}</div>`, k === "size" ? `· ${D.fs} px` : "");   // font, size, lines
+}
+// controls: a font menu, and on/off style buttons
+const fontMenu = (key, label, autoLabel) => `<label class="fsel">${label}<select data-dset="${key}">${[["auto", autoLabel], ["sans", "Clean (sans serif)"], ["text", "Same as the text"], ...Object.entries(FONTS).map(([k, v]) => [k, v[0]])]
+  .map(([v, l]) => `<option value="${esc(v)}"${String(D[key]) === v ? " selected" : ""} style="font-family:${esc(fontStack(v) || "inherit")}">${esc(l)}</option>`).join("")}</select></label>`;
+const togs = list => `<div class="togs">${list.map(([k, label, style, title]) => `<button class="tog" data-dtog="${k}" aria-pressed="${D[k] === "on"}" title="${esc(title)}" aria-label="${esc(title)}" style="${style}">${label}</button>`).join("")}</div>`;
 function openDisplay(openRow){
-  const preview = `<div class="dprev" aria-hidden="true"><div class="mbar"><span>‹</span><span>John 3 ▾</span><span>Aa</span></div><div class="mpage"><div class="mtitle">John 3</div>
-    <div class="txt">${dispTab === "verses" ? "" : `<h3 class="sh sh-s">God's Love for the World</h3><p class="shr"><span class="xr">${esc(refBook(45))} 5${refSep()}8</span>; <span class="xr">${esc(refBook(62))} 4${refSep()}9</span></p>`}<p>${dispTab === "refs"
-      ? `<span class="vs"><sup class="vn">16</sup><span class="j">For God so loved the world,</span><sup class="nt" data-l="a">†</sup> that whosoever believeth in him should not perish.<sup class="qx">OT</sup></span>`
-      : `<span class="vs"><sup class="vn" data-ch="3">1</sup>There was a man of the Pharisees, named Nicodemus.</span> <span class="vs"><sup class="vn">2</sup>The same came to Jesus by night.</span> <span class="vs"><sup class="vn">16</sup><span class="j">For God so loved the world, that he gave his only begotten Son,</span></span> <span class="vs"><sup class="vn">17</sup>and <i>it is</i> written.</span>`}</p></div></div></div>`;
+  const preview = `<div class="dprev" aria-hidden="true">${previewHTML(dispSamp[dispTab] || TAB_SAMPLE[dispTab])}</div>`;
   const rows = COLOR_ROWS.map(([k, label]) => `<button class="crow" data-row="${k}" aria-expanded="${openRow === k}"><span class="grow">${label}<br><small>${hexOk(D[k]) ? "Your color" : "From the theme"}</small></span><i class="sw" style="background:${colorNow(k)}"></i></button>`
     + (openRow === k ? `<div class="cedit"><div class="cgrid">${SWATCHES.map(c => `<button data-col="${c}" style="background:${c}" aria-label="${c}"${D[k] === c ? ' class="on"' : ""}></button>`).join("")}</div>
       <div class="row" style="margin-top:10px"><label class="row" style="gap:8px"><input type="color" class="cpick" id="ccustom" value="${hexOk(D[k]) ? D[k] : colorNow(k)}"><span class="hint" style="margin:0">Any color</span></label><span style="flex:1"></span><button class="btn sm" data-col="">Use the theme's</button></div></div>` : "")).join("");
@@ -3829,14 +3928,18 @@ function openDisplay(openRow){
     <div class="sec"><p class="lab">Section headings</p>${radios("dheads", [["on", "Show"], ["off", "Hide"]], D.heads === "off" ? "off" : "on")}
       <p class="lab" style="margin-top:12px">Size</p>${radios("dhz", [["small", "Small"], ["normal", "Normal"], ["large", "Large"]], D.hz)}
       <p class="lab" style="margin-top:12px">Style</p>${radios("dhst", [["serif", "In the text's font"], ["caps", "Small capitals"], ["plain", "Text color"]], D.hst)}
+      <div style="margin-top:10px">${fontMenu("hfont", "Font", "Usual")}</div>
+      ${togs([["hital", "<i>I</i>", "", "Italic"], ["hund", "<u>U</u>", "", "Underlined"]])}
       <p class="lab" style="margin-top:12px">Place</p>${radios("dhal", [["left", "Left"], ["center", "Centered"]], D.hal)}
       <p class="hint">Headings and parallel passages from the Berean Standard Bible, shown in the KJV, the BSB and Bibles you import. Their color is the Book title color.</p>
       <button class="btn sm" data-dreset="text">Reset text settings</button></div>`;
   if (T === "verses") h += `<div class="sec" style="border:0"><p class="lab">Verse numbers</p>${radios("dvn", [["sup", "Small, raised"], ["bold", "Bold, in line"], ["margin", "In the margin"], ["none", "Hidden"]], D.vn)}
       <p class="hint" id="dvnhint">${D.vn === "margin" ? "Margin numbers use one verse per line." : D.vn === "none" ? "With numbers hidden, select a verse by dragging across it." : ""}</p>
       <p class="lab" style="margin-top:12px">Size</p><div class="row"><span class="hint" style="margin:0">Smaller</span><input type="range" id="dvnz" min="60" max="170" step="5" value="${D.vnz}" style="flex:1" aria-label="Verse number size"><span class="hint" style="margin:0">Larger</span></div>
-      <p class="lab" style="margin-top:12px">Font</p>${radios("dvnf", [["sans", "Clean (sans serif)"], ["text", "Same as the text"]], D.vnf)}
+      <p class="lab" style="margin-top:12px">Font and style</p>${fontMenu("vnf", "Font", "Usual (clean when raised)")}
+      ${togs([["vnital", "<i>I</i>", "", "Italic"], ["vnund", "<u>U</u>", "", "Underlined"], ["vnold", "1<span style='font-variant-numeric:oldstyle-nums'>23</span>", "", "Old-style figures (in fonts that have them)"]])}
       <p class="lab" style="margin-top:12px">Weight</p>${radios("dvnw", [["bold", "Bold"], ["regular", "Regular"]], D.vnw)}
+      <p class="lab" style="margin-top:12px">Around the number</p>${radios("dvnwrap", [["none", "16"], ["brackets", "[16]"], ["period", "16."], ["colon", "16:"]], D.vnwrap)}
       <p class="lab" style="margin-top:12px">Shape</p>${radios("dvnshape", [["plain", "Plain"], ["circle", "Circled"], ["box", "Boxed"], ["fill", "Filled"]], D.vnshape)}
       <p class="lab" style="margin-top:12px">Space after</p>${radios("dvngap", [["tight", "Tight"], ["normal", "Normal"], ["wide", "Wide"]], D.vngap)}
       <p class="lab" style="margin-top:12px">Start of a chapter</p>${radios("dchnum", [["plain", "Verse 1 like the others"], ["drop", "Large chapter number"]], D.chnum)}
@@ -3847,6 +3950,8 @@ function openDisplay(openRow){
   if (T === "refs") h += `<div class="sec" style="border:0"><p class="lab">How references read</p>${radios("drefbk", [["full", "Full book names"], ["short", "Short (Gen, Matt, 1 Cor)"]], D.refbk)}
       <div style="margin-top:8px">${radios("drefsep", [[":", "John 3:16"], [".", "John 3.16"]], D.refsep)}</div>
       <p class="hint">For references across the app: headings, cross references, notes, search results, the prayer list and what you copy.</p>
+      <p class="lab" style="margin-top:12px">Font and style</p>${fontMenu("reffont", "Font", "Usual")}
+      ${togs([["refital", "<i>I</i>", "", "Italic"], ["refbold", "<b>B</b>", "", "Bold"], ["refcaps", "Aᴀ", "", "Small capitals"]])}
       <p class="lab" style="margin-top:12px">Links</p>${radios("drefline", [["dotted", "Dotted underline"], ["solid", "Underlined"], ["none", "Colored, no line"], ["plain", "Like the text"]], D.refline)}
       <p class="hint">Their color is "References, notes and tags" under Colors.</p></div>
     <div class="sec"><p class="lab">Parallel passages under headings</p>${radios("dpref", [["small", "Small print"], ["text", "In the text's font"], ["off", "Hide"]], D.pref)}</div>
@@ -3862,7 +3967,16 @@ function openDisplay(openRow){
     const w = p.querySelector("#dwarn"); if (!w) return;
     w.innerHTML = pairs.map(([a, b2, need, what]) => { const r = contrast(colorNow(a), colorNow(b2)); return r < need ? `<p class="warn">${what} are hard to tell apart (${r.toFixed(1)}:1).</p>` : ""; }).join("");
   };
-  const set = (k, v) => { D[k] = v; applyDisplay(); };
+  const fit = () => { const w = p.querySelector(".dprev .mwin"); if (w) w.style.transform = `scale(${w.parentElement.clientWidth / 1200})`; };
+  const showSample = k => { if (!k) return; dispSamp[dispTab] = k; const pv = p.querySelector(".dprev"); if (pv) { pv.innerHTML = previewHTML(k); fit(); } };
+  requestAnimationFrame(fit);
+  const set = (k, v) => { D[k] = v; applyDisplay(); showSample(dispSamp[dispTab] || TAB_SAMPLE[dispTab]); };
+  const sampleFor = el => { if (!el) return null; const c = el.closest("label, button, input, select, .crow"); if (!c) return null;
+    if (c.closest(".crow, .cedit") || c.dataset.row || c.dataset.col !== undefined) return "look";
+    const inp = c.matches("label") ? c.querySelector("input, select") : c;
+    return SAMP_OF[inp?.name] || SAMP_OF[inp?.id] || SAMP_OF[inp?.dataset?.dset] || SAMP_OF[inp?.dataset?.dtog] || SAMP_OF[c.id] || null; };
+  p.addEventListener("pointerdown", e => { const k = sampleFor(e.target); if (k) showSample(k); });
+  p.addEventListener("focusin", e => { const k = sampleFor(e.target); if (k) showSample(k); });
   // Rebuild in place; if a color row just opened below the fold, scroll only enough to show its palette.
   const redraw = row => { const y = p.scrollTop; openDisplay(row); const np = $(".panel"); if (!np) return; np.scrollTop = y;
     const ed = np.querySelector(".cedit"); if (ed) { const over = ed.getBoundingClientRect().bottom - np.getBoundingClientRect().bottom + 12; if (over > 0) np.scrollTop += over; } };
@@ -3870,8 +3984,9 @@ function openDisplay(openRow){
     const t = e.target;
     if (t.name === "dmode") { D.mode = t.value; applyDisplay(); const y = p.scrollTop; openDisplay(); const np = $(".panel"); if (np) np.scrollTop = y; return; }
     if (t.id === "fontfile") { importFont(t.files[0]).then(ok => { if (ok && $(".dprev")) redraw(); }); return; }
+    if (t.dataset.dset) { set(t.dataset.dset, t.value); return; }
     const map = {dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes",
-      dvnf: "vnf", dvnw: "vnw", dvnshape: "vnshape", dvngap: "vngap", dchnum: "chnum", drefbk: "refbk", drefsep: "refsep", drefline: "refline", dpref: "pref", dntm: "ntm",
+      dvnwrap: "vnwrap", dvnw: "vnw", dvnshape: "vnshape", dvngap: "vngap", dchnum: "chnum", drefbk: "refbk", drefsep: "refsep", drefline: "refline", dpref: "pref", dntm: "ntm",
       dhz: "hz", dhst: "hst", dhal: "hal", dtalign: "talign", dpstart: "pstart", dpad: "pad", dttl: "ttl"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
     if (t.name === "dtheme") {
@@ -3899,8 +4014,9 @@ function openDisplay(openRow){
   });
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.dtog) { const k = t.dataset.dtog, on = D[k] !== "on"; t.setAttribute("aria-pressed", on); showSample(SAMP_OF[k]); set(k, on ? "on" : "off"); return; }
     if (t.dataset.dreset) {
-      const ks = {verses: ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum"], refs: ["refbk", "refsep", "refline", "pref", "quotes", "ntm"], text: ["lh", "mw", "layout", "pstart", "talign", "pad", "ttl", "heads", "hz", "hst", "hal"]}[t.dataset.dreset];
+      const ks = {verses: ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap"], refs: ["refbk", "refsep", "refline", "pref", "quotes", "ntm", "reffont", "refital", "refbold", "refcaps"], text: ["lh", "mw", "layout", "pstart", "talign", "pad", "ttl", "heads", "hz", "hst", "hal", "hfont", "hital", "hund"]}[t.dataset.dreset];
       const old = Object.fromEntries(ks.map(k => [k, D[k]])); ks.forEach(k => D[k] = DDEF[k] ?? (k === "heads" ? "on" : k === "quotes" ? "on" : undefined)); applyDisplay(); renderAll(); redraw();
       toast("Back to the usual settings.", () => { Object.assign(D, old); applyDisplay(); renderAll(); if ($(".dprev")) redraw(); }); return; }
     if (t.dataset.fontrm) { removeFont(t.dataset.fontrm).then(() => { if ($(".dprev")) redraw(); }); return; }
