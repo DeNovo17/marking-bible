@@ -101,15 +101,16 @@ def pack(items, name, limit, keyfn):
     parts, cur, sz = [], [], 0
     for k in items:
         n = len(items[k].encode())
-        if cur and sz + n > limit:
+        if cur and (sz + n > limit or (name == "lexs" and str(k)[0] != str(cur[-1])[0])):   # Hebrew and Greek in parts of their own
             parts.append(cur); cur, sz = [], 0
         cur.append(k); sz += n
     parts.append(cur)
-    total = 0
+    total, reg = 0, []
     for i, ks in enumerate(parts, 1):
         js = "{" + ",".join(f'"{k}":{items[k]}' for k in ks) + "}"
         total += len(js.encode()); open(os.path.join(d, f"p{i}.json"), "w").write(js)
-    open(os.path.join(OUT, f"{name}.json"), "w").write(json.dumps([[keyfn(ks[0]), keyfn(ks[-1])] for ks in parts]))
+        reg.append([keyfn(ks[0]), keyfn(ks[-1]), len(js.encode())])   # first, last, bytes
+    open(os.path.join(OUT, f"{name}.json"), "w").write(json.dumps(reg))
     print(name, len(parts), "parts", f"{total / 1e6:.1f} MB")
 
 
