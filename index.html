@@ -3141,8 +3141,8 @@ function openBibles(){
         <select id="bpar" aria-label="Second version under each verse"><option value="">None</option>${VERS.filter(v => v.id !== VER).map(v => `<option value="${v.id}"${v.id === PAR ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>
         <p class="hint">Shows a second version under each verse of the one you read. Tap Compare on any verse to see it in every version.</p>
         <p class="lab">Import a Bible</p>
-        <label class="btn sm" style="display:inline-flex">Choose files…<input type="file" id="bimp" multiple hidden accept=".mybible,.bblx,.sqlite,.sqlite3,.SQLite3,.usfm,.sfm,.xml,.osis,.csv,.tsv,.txt"></label>
-        <p class="hint">Add a version you have the right to use. It stays on this device only, and you can read, mark and compare in it like the others. Formats: MySword (.bbl.mybible), MyBible (.SQLite3), unlocked e-Sword (.bblx), USFM (pick all the book files at once), OSIS or Zefania XML, and CSV (book, chapter, verse, text). Strong's numbers in the file come with it.</p>
+        <label class="btn sm" style="display:inline-flex">Choose files…<input type="file" id="bimp" multiple hidden accept=".mybible,.bblx,.sqlite,.sqlite3,.SQLite3,.usfm,.sfm,.xml,.osis,.json,.csv,.tsv,.txt"></label>
+        <p class="hint">Add a version you have the right to use. It stays on this device only, and you can read, mark and compare in it like the others. Formats: MySword (.bbl.mybible), MyBible (.SQLite3), unlocked e-Sword (.bblx), USFM (pick all the book files at once), OSIS or Zefania XML, JSON, and CSV (book, chapter, verse, text). Strong's numbers in the file come with it.</p>
         <p class="lab">Your marks</p>
         <p class="hint">Each version keeps its own marks and connections, because the words differ. Your marking key, notes, lists, topics and memory verses go with you in every version. Marks set for every use of a Strong's number show in every version that has the numbers (${esc(VERS.filter(v => v.strongs).map(v => v.abbr).join(", "))}).</p>
         <p class="lab">Offline</p>
@@ -3812,6 +3812,7 @@ function verseFrom(ev, b){
 }
 // Tags written after a word (MySword's <WH430>, MyBible's <S>430</S>) and the text around them.
 function tagEvents(s, kind){
+  if (kind === "json") { if (/<W[HG]\d/.test(s)) kind = "mysword"; else if (/<S>\d/.test(s)) kind = "mybible"; else return [["t", s.replace(/<[^>]+>/g, " ")]]; }
   s = s.replace(kind === "mysword" ? /<RF[^>]*>.*?<Rf>|<TS>.*?<Ts>|<RX[^>]*>/gs : /<f>.*?<\/f>|<n>.*?<\/n>|<h>.*?<\/h>|<m>.*?<\/m>/gs, " ");
   const ev = []; const re = kind === "mysword" ? /<W([HG]\d+)[a-z]?>|<FR>|<Fr>|<CM>|<[^>]*>/g : /<S>(\d+)<\/S>|<J>|<\/J>|<pb\/>|<br\/?>|<[^>]*>/g;
   let last = 0, m;
@@ -3862,7 +3863,7 @@ function xmlEvents(node){
 const bookFromName = s => { s = String(s).trim(); if (/^\d+$/.test(s)) return +s; const r = parseRef(s + " 1"); return r ? r.b : 0; };
 // → {name, abbr, about, verses: [[b, c, v, {t, g, f}]]}
 async function parseBible(files){
-  const first = files[0], base = first.name.replace(/\.(bbl\.mybible|mybible|sqlite3?|bblx|usfm|sfm|xml|osis|csv|tsv|txt)$/i, "").replace(/[._-]+/g, " ").trim();
+  const first = files[0], base = first.name.replace(/(\.json)?\.(bbl\.mybible|mybible|sqlite3?|bblx|usfm|sfm|xml|osis|json|csv|tsv|txt)$/i, "").replace(/[._-]+/g, " ").trim();
   const verses = []; let meta = {name: base, abbr: "", about: ""};
   const head = new Uint8Array(await first.slice(0, 16).arrayBuffer());
   if (String.fromCharCode(...head).startsWith("SQLite format 3")) {
@@ -3901,6 +3902,33 @@ async function parseBible(files){
     return {...meta, verses};
   }
   const text = await first.text();
+  if (/^\s*[\[{]/.test(text)) {   // JSON, in the layouts free Bible files use
+    let d; try { d = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { throw new Error("This JSON file has a mistake in it."); }
+    const pick = (o, ks) => { for (const k of ks) if (o && o[k] != null) return o[k]; };
+    const add = (bk, c, v, t) => { const b = typeof bk === "number" ? bk : bookFromName(bk); if (b >= 1 && b <= 66 && t != null && typeof t !== "object") verses.push([b, +c, +v, verseFrom(tagEvents(String(t), "json"), b)]); };
+    const meta2 = d && !Array.isArray(d) ? (d.metadata || d.meta || d.info || d) : {};
+    if (meta2.name || meta2.title || meta2.translation) meta.name = String(meta2.name || meta2.title || meta2.translation);
+    if (meta2.shortname || meta2.abbreviation || meta2.abbr) meta.abbr = String(meta2.shortname || meta2.abbreviation || meta2.abbr);
+    const rows = Array.isArray(d) && d.length && d[0] && "chapter" in d[0] && pick(d[0], ["verse", "v"]) != null ? d : Array.isArray(d?.verses) ? d.verses : null;
+    const books = Array.isArray(d) ? d : Array.isArray(d?.books) ? d.books : null;
+    if (rows) for (const r of rows) add(pick(r, ["book", "book_name", "bookName", "book_id", "b"]), pick(r, ["chapter", "c"]), pick(r, ["verse", "v"]), pick(r, ["text", "t", "content"]));
+    else if (books) books.forEach((bk, i) => {
+      const name = pick(bk, ["name", "book", "book_name", "abbrev", "abbreviation"]) ?? i + 1, chs = pick(bk, ["chapters", "c"]) || [];
+      const b = bookFromName(name) || (books.length === 66 ? i + 1 : 0);
+      (Array.isArray(chs) ? chs : Object.values(chs)).forEach((ch, ci) => {
+        const cn = pick(ch, ["chapter", "number", "c"]) ?? ci + 1, vs = Array.isArray(ch) ? ch : pick(ch, ["verses", "v"]) || [];
+        (Array.isArray(vs) ? vs : Object.entries(vs).map(([k, t]) => ({verse: k, text: t}))).forEach((vo, vi) => typeof vo === "object" && vo ? add(b, cn, pick(vo, ["verse", "number", "v"]) ?? vi + 1, pick(vo, ["text", "t", "content"])) : add(b, cn, vi + 1, vo));
+      });
+    });
+    else if (d && typeof d === "object") {   // {"Genesis": {"1": {"1": "In the beginning…"}}}
+      const top = d.books && typeof d.books === "object" ? d.books : d;
+      for (const [bk, chs] of Object.entries(top)) if (chs && typeof chs === "object" && bookFromName(bk))
+        for (const [c, vs] of Object.entries(chs)) if (/^\d+$/.test(c) && vs && typeof vs === "object")
+          for (const [v, t] of Object.entries(vs)) if (/^\d+$/.test(v)) add(bk, c, v, t);
+    }
+    if (!verses.length) throw new Error("I couldn't find Bible verses in this JSON file. Its layout may be one I don't know yet.");
+    return {...meta, verses};
+  }
   if (/\.(xml|osis)$/i.test(first.name) || /^\s*<\?xml|^\s*<(osis|XMLBIBLE)/i.test(text)) {
     const doc = new DOMParser().parseFromString(text, "application/xml");
     if (doc.querySelector("parsererror")) throw new Error("This XML file has a mistake in it.");
@@ -3934,6 +3962,11 @@ async function parseBible(files){
   }
   throw new Error("That isn't a Bible file I can read.");
 }
+// "NASB 1995" → NASB95, "Revised Version" → RV
+function shortName(nm){
+  const ac = nm.match(/\b[A-Z]{2,6}\b/)?.[0], yr = nm.match(/\b(1[5-9]|20)(\d\d)\b/)?.[2] || "";
+  return (ac ? ac + yr : nm.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join("").slice(0, 6).toUpperCase() + yr).slice(0, 8) || "MINE";
+}
 async function importBible(files){
   files = [...files || []]; if (!files.length) return;
   if (files.reduce((a, f) => a + f.size, 0) > 300 * 1024 * 1024) { toast("That's too big (over 300 MB)."); return; }
@@ -3953,11 +3986,11 @@ async function importBible(files){
   // the same file gives the same id, so marks made in it come back if it is removed and imported again
   let h = 2166136261; for (const ch of (r.name || "") + "|" + n) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const id = "u" + (h >>> 0).toString(36).padStart(6, "0").slice(-6);
-  const abbrOf = () => String(r.abbr || r.name.split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w)).map(w => w[0]).join("").slice(0, 6) || "MINE").toUpperCase().slice(0, 8);
+  const abbrOf = () => String(r.abbr || shortName(r.name || "")).replace(/\s+/g, "").toUpperCase().slice(0, 8) || "MINE";
   let size = 0; for (const ch of books.values()) size += JSON.stringify(ch).length;
   const nm0 = prompt(`Found ${n.toLocaleString()} verses in ${books.size} book${books.size === 1 ? "" : "s"}. Name for this Bible:`, r.name || "My Bible"); if (nm0 === null) return;
   const nm = nm0.trim() || r.name || "My Bible";
-  if (!r.abbr || nm !== r.name) r.abbr = (prompt("Short name for the version button (up to 8 letters)", r.abbr || nm.split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w)).map(w => w[0]).join("").slice(0, 6).toUpperCase() || "MINE") || "").trim();
+  if (!r.abbr || nm !== r.name) r.abbr = (prompt("Short name for the version button (up to 8 letters)", r.abbr || shortName(nm)) || "").trim();
   r.name = nm;
   const abbr = abbrOf();
   const meta = {id, abbr, name: String(r.name || "My Bible").slice(0, 80), about: String(r.about || "").slice(0, 2000), strongs, size, books: books.size, verses: n, t: Date.now()};
