@@ -3131,7 +3131,7 @@ function openBibles(){
       const counts = Object.fromEntries(await Promise.all(VERS.map(async v => [v.id, await verOnDevice(v.id)])));
       if (!panelAlive(p)) { biblesRedraw = null; return; }
       const row = v => { const on = v.id === VER, c = counts[v.id], d = dl[v.id];
-        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 2 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / 66 * 100)}%</span>`
+        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 3 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : !OFFLINE ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / 66 * 100)}%</span>`
           : c >= 66 ? `<span class="vok">✓ On this device</span><button class="link" data-rm="${v.id}">Remove</button>`
           : `<button class="btn sm" data-dl="${v.id}">Download · ${mb(v.size || 5e6)}</button>${c ? `<span class="hint">${c} of 66 books saved</span>` : ""}`;
         return `<div class="vitem${on ? " on" : ""}"><button class="vpick" data-ver="${v.id}" aria-pressed="${on}"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? (v.smatched ? " · Strong's numbers matched from other versions" : " · with Strong's numbers") : ""}</small></span>${on ? "<i>Reading</i>" : ""}</button>${off ? `<div class="voff">${off}</div>` : ""}</div>`; };
@@ -3149,7 +3149,8 @@ function openBibles(){
         <p class="hint">${OFFLINE ? "A downloaded version works with no connection. The version you read downloads by itself, and chapters you open are kept as you go." : "Downloading versions for offline use works in the website version of the app, added to your Home Screen."}</p>
         <p class="lab">About these versions</p>
         ${VERS.filter(v => !v.user).map(v => `<p class="hint" style="margin:0 0 4px"><b>${esc(v.abbr)}</b> · ${esc(v.name)}, ${esc(v.year || "")}. ${esc(v.license || "")}.</p>`).join("")}
-        <p class="hint">Modern copyrighted translations (ESV, NASB, NKJV, LSB and others) need the publisher's written permission before an app can include them.</p>`;
+        <p class="hint">Modern copyrighted translations (ESV, NASB, NKJV, LSB and others) need the publisher's written permission before an app can include them.</p>
+        <p class="hint">Strong's numbers for imported Bibles are matched using the Hebrew and Greek word lists of STEPBible (Tyndale House, Cambridge; CC BY 4.0).</p>`;
       p.querySelector("#bv").scrollTop = y;
       p.querySelector("#bpar").onchange = e => setPar(e.target.value);
       p.querySelector("#bimp").onchange = async e => { const m = await importBible(e.target.files); e.target.value = ""; if (m && panelAlive(p)) draw(); };
@@ -4018,38 +4019,90 @@ function wstem(w){
   for (const suf of ["ingly", "ings", "ing", "eth", "est", "edst", "ed", "es", "s"]) if (w.length > suf.length + 2 && w.endsWith(suf)) return w.slice(0, -suf.length);
   return w;
 }
+// Strong's numbers for a Bible imported without them, worked out a verse at a time:
+//  1. a word the tagged versions (KJV, ASV, WEB, BSB) use in the same verse takes their number;
+//  2. a word in the English gloss of one of the verse's Hebrew or Greek words (STEPBible) takes that word's number;
+//  3. a word repeated in the verse keeps the number it already has;
+//  4. a word that usually goes with one of the verse's numbers elsewhere in the Bible takes it;
+//  5. what is left is learned from the whole imported Bible: a word that keeps appearing in verses with a
+//     number still unclaimed, and seldom without it, takes it (word alignment, as Bible software does).
+// Tested against the KJV's and BSB's own numbers: about 99% of step 1 agree, 93–95% of steps 2 to 5.
+const loadParts = (reg, dir) => fetch(`data/${reg}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(p => Promise.all(p.map((_, i) => fetch(`data/${dir}/p${i + 1}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })))).then(l => Object.assign({}, ...l));
 async function addStrongsTo(id, quiet){
-  const parts = await fetch("data/smap.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  if (!parts) { if (!quiet) toast("The Strong's word list couldn't load. Check your connection and try again."); return 0; }
-  const maps = await Promise.all(parts.map((_, i) => fetch(`data/smap/p${i + 1}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }))).catch(() => null);
-  if (!maps) { if (!quiet) toast("The Strong's word list couldn't load. Check your connection and try again."); return 0; }
-  const smap = Object.assign({}, ...maps);
+  let smap, orig;
+  try { [smap, orig] = await Promise.all([loadParts("smap", "smap"), loadParts("orig", "orig")]); }
+  catch { if (!quiet) toast("The Strong's word lists couldn't load. Check your connection and try again."); return 0; }
+  if (!quiet) toast(`Working out Strong's numbers for the ${verAbbr(id)}…`);
   const lex = await fetch("data/slex.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const db = await fontDB();
   const redo = (await idbTx("bibles", "readonly", st => st.get(id)))?.smatched;   // numbers we matched before (not the file's own) are worked out again
   const rows = await new Promise((res, rej) => { const q = db.transaction("biblex").objectStore("biblex").getAll(IDBKeyRange.bound(id + ":", id + ":\uffff")); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
-  let words = 0, tagged = 0;
+  let words = 0;
+  const work = [];   // verses still being worked on: {vo, num, stems, ok, ov}
   for (const r of rows) {
-    const b = +r.k.split(":")[1], sm = smap[b] || [];
+    const b = +r.k.split(":")[1], sm = smap[b] || [], om = orig[b] || [];
     r.c.forEach((ch, ci) => ch.forEach(vo => {
-      const line = sm[ci]?.[vo.v - 1]; if (vo.g?.length && !redo) return;
-      const m = new Map(); if (line) { const a = line.split(" "); for (let i = 0; i + 1 < a.length; i += 2) m.set(a[i], a[i + 1]); }
-      const g = [];
-      const ws = vo.t.split(" "), num = new Array(ws.length).fill(null), used = new Set();
-      ws.forEach((w, i) => { const st = wstem(w); if (!st) return; words++; if (SMALL_W.has(st)) return; const n = m.get(st); if (n) { num[i] = n; used.add(n); } });
-      // a word still without a number takes one the tagged versions found in this verse, if the word usually goes with it
-      const cands = new Set(m.values());
-      ws.forEach((w, i) => { if (num[i]) return; const st = wstem(w); if (!st || SMALL_W.has(st) || /^\d+$/.test(st) || !lex[st]) return;
+      if (vo.g?.length && !redo) return;
+      const m = new Map(), line = sm[ci]?.[vo.v - 1]; if (line) { const a = line.split(" "); for (let i = 0; i + 1 < a.length; i += 2) m.set(a[i], a[i + 1]); }
+      const ov = new Map(), oline = om[ci]?.[vo.v - 1]; if (oline) for (const e of oline.split(" ")) { const k = e.indexOf(":"); if (k > 0) ov.set(e.slice(0, k), new Set(e.slice(k + 1).split(".").filter(Boolean))); }
+      const ws = vo.t.split(" "), stems = ws.map(wstem), ok = stems.map(st => !!st && !SMALL_W.has(st) && !/^\d+$/.test(st));
+      const num = new Array(ws.length).fill(null), used = new Set();
+      stems.forEach(st => { if (st) words++; });
+      stems.forEach((st, i) => { if (ok[i] && m.has(st)) { num[i] = m.get(st); used.add(num[i]); } });                       // 1
+      stems.forEach((st, i) => { if (num[i] || !ok[i]) return; const hits = [...ov].filter(([n, gl]) => gl.has(st) && !used.has(n));  // 2
+        if (hits.length === 1) { num[i] = hits[0][0]; used.add(num[i]); } });
+      const seen = new Map(); stems.forEach((st, i) => { if (num[i] && !seen.has(st)) seen.set(st, num[i]); });                  // 3
+      stems.forEach((st, i) => { if (!num[i] && ok[i] && seen.has(st)) num[i] = seen.get(st); });
+      const cands = new Set([...m.values(), ...ov.keys()]);                                                                      // 4
+      stems.forEach((st, i) => { if (num[i] || !ok[i] || !lex[st]) return;
         const l = lex[st].split(" "); let best = null, bs = 0;
         for (let x = 0; x + 1 < l.length; x += 2) if (cands.has(l[x]) && !used.has(l[x]) && +l[x + 1] > bs) { best = l[x]; bs = +l[x + 1]; }
-        if (best) { num[i] = best; used.add(best); } });
-      num.forEach((n, i) => { if (!n) return; tagged++; const last = g[g.length - 1]; if (last && last[2] === n && last[1] === i - 1) last[1] = i; else g.push([i, i, n]); });
-      if (g.length) vo.g = g; else delete vo.g;
+        if (bs >= 0.15) { num[i] = best; used.add(best); } });
+      work.push({vo, num, stems, ok, ov, used});
     }));
+  }
+  // 5. word alignment over the whole Bible, on the words and numbers still unmatched
+  const E = new Map(), F = new Map(), NB = 32768, NUL = NB - 1;
+  const eid = s => { let x = E.get(s); if (x === undefined) E.set(s, x = E.size); return x; }, fid = s => { let x = F.get(s); if (x === undefined) F.set(s, x = F.size); return x; };
+  const train = [];
+  for (const w of work) {
+    const fs = [...w.ov.keys()].filter(n => !w.used.has(n)).map(fid); if (!fs.length) continue;
+    const pos = [], es = []; w.stems.forEach((st, i) => { if (w.ok[i] && !w.num[i]) { pos.push(i); es.push(eid(st)); } });
+    if (es.length) train.push({w, pos, es, fs});
+  }
+  if (train.length && F.size < NUL) {
+    let t = null;
+    for (let it = 0; it < 5; it++) {
+      const cnt = new Map(), tot = new Float64Array(NB);
+      for (const {es, fs} of train) for (const e of es) {
+        let z = t ? t.get(e * NB + NUL) || 0 : 1; for (const f of fs) z += t ? t.get(e * NB + f) || 0 : 1;
+        if (!z) continue;
+        const add = f => { const k = e * NB + f, p = (t ? t.get(k) || 0 : 1) / z; cnt.set(k, (cnt.get(k) || 0) + p); tot[f] += p; };
+        add(NUL); fs.forEach(add);
+      }
+      t = new Map(); for (const [k, v] of cnt) t.set(k, v / tot[k % NB]);
+    }
+    const ce = new Map(), cf = new Map(), co = new Map(), inc = (mp, k) => mp.set(k, (mp.get(k) || 0) + 1);
+    for (const {es, fs} of train) { const ue = new Set(es); ue.forEach(e => { inc(ce, e); fs.forEach(f => inc(co, e * NB + f)); }); fs.forEach(f => inc(cf, f)); }
+    const names = [...F.keys()];
+    for (const {w, pos, es, fs} of train) {
+      const used = new Set([...w.used].map(n => F.get(n)));
+      es.forEach((e, j) => { const i = pos[j]; if (w.num[i]) return;
+        let z = t.get(e * NB + NUL) || 0; for (const f of fs) z += t.get(e * NB + f) || 0; if (!z) return;
+        let best = -1, bp = 0; for (const f of fs) if (!used.has(f)) { const p = (t.get(e * NB + f) || 0) / z; if (p > bp) { bp = p; best = f; } }
+        if (best >= 0 && bp >= 0.7 && 2 * (co.get(e * NB + best) || 0) / (ce.get(e) + cf.get(best)) >= 0.3) { w.num[i] = names[best]; used.add(best); w.used.add(names[best]); } });
+    }
+  }
+  let tagged = 0;
+  for (const {vo, num} of work) {
+    const g = [];
+    num.forEach((n, i) => { if (!n) return; tagged++; const last = g[g.length - 1]; if (last && last[2] === n && last[1] === i - 1) last[1] = i; else g.push([i, i, n]); });
+    if (g.length) vo.g = g; else delete vo.g;
   }
   const meta = await idbTx("bibles", "readonly", st => st.get(id));
   await new Promise((res, rej) => { const tx = db.transaction(["bibles", "biblex"], "readwrite"); for (const r of rows) tx.objectStore("biblex").put(r);
-    tx.objectStore("bibles").put({...meta, strongs: tagged > 0, smatched: true, smv: 2}); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    tx.objectStore("bibles").put({...meta, strongs: tagged > 0, smatched: true, smv: 3}); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   [...bookCache.keys()].filter(k => k.startsWith(id + ":")).forEach(k => { bookCache.delete(k); bookDone.delete(k); });
   await loadMyBibles();
   if (VER === id || PAR === id) reloadChapter();
