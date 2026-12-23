@@ -41,11 +41,14 @@ header{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barink
  display:flex;align-items:center;gap:2px}
 header button{background:none;border:0;min-height:44px;min-width:44px;border-radius:10px;color:inherit}
 header button:hover{background:#ffffff1a}
+header .hside{flex:0 0 88px;display:flex;align-items:center}
+header .hside:last-child{justify-content:flex-end}
 #hmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0}
 #hmid .hrow{display:flex;align-items:center;justify-content:center;max-width:100%;min-width:0}
 header .hnav{min-width:40px;min-height:40px;opacity:.85}
-#where{min-height:40px;flex:0 1 auto;min-width:0;padding:0 6px;overflow:hidden;font:600 18px/1.2 "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-#where::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:6px}
+#where{min-height:40px;flex:0 1 auto;min-width:0;padding:0 4px;overflow:hidden;text-overflow:ellipsis;font:600 18px/40px "Crimson Pro",Georgia,serif;letter-spacing:.01em;display:block;white-space:nowrap}
+#where::after{content:"";display:inline-block;border:5px solid transparent;border-top-color:currentColor;margin-left:6px;vertical-align:-1px}
+@media (max-width:370px){header .hside{flex-basis:76px} header .hnav{min-width:30px} #where{font-size:16.5px} #where::after,#verb::after{display:none} header .hside button{min-width:38px}}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #status{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;font-size:14px;text-align:center}
 #status:empty{display:none}
@@ -532,12 +535,12 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 </head>
 <body>
 <header>
- <button id="menub" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <div class="hside"><button id="menub" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="hmid">
   <div class="hrow"><button id="hprev" class="hnav" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="where" aria-label="Choose book and chapter">Genesis 1</button><button id="hnext" class="hnav" aria-label="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <button id="verb" aria-label="Bible versions">KJV</button>
  </div>
- <button id="dispb" aria-label="Display settings" style="font:600 18px var(--tf)">Aa</button>
+ <div class="hside"><button id="dispb" aria-label="Display settings" style="font:600 18px var(--tf)">Aa</button><button id="searchb" aria-label="Search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button></div>
 </header>
 <div id="status"></div>
 <main>
@@ -1063,7 +1066,7 @@ function headsHTML(b, c, vo){
   return hs.map(([k, t]) => k === "r" ? `<p class="shr">${refsHTML(t)}</p>` : `<h3 class="sh sh-${k}">${esc(t)}</h3>`).join("");
 }
 let QUOTES = null, quotesP = null;
-const loadQuotes = () => quotesP ||= fetch("data/quotes.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => QUOTES = d).catch(() => { quotesP = null; return null; });
+const loadQuotes = () => quotesP ||= fetch("data/quotes2.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => QUOTES = d).catch(() => { quotesP = null; return null; });
 // the small "OT" / "NT" tag at the end of a verse that quotes, or is quoted in, the other Testament
 function quoteTag(vk){
   const q = D.quotes !== "off" && QUOTES?.[vk]; if (!q) return "";
@@ -1149,8 +1152,7 @@ function liveLabel(){
   let b = cur.b, c = cur.c;
   if (nh && nh.getBoundingClientRect().top < line) { const g = nh.nextElementSibling; b = +g.dataset.b; c = +g.dataset.c; }
   else if ($("#prevch .chh") && th.getBoundingClientRect().top > line) { const g = $("#prevch .ghost"); b = +g.dataset.b; c = +g.dataset.c; }
-  const label = innerWidth < 430 && bookName(b).length > 11 ? `${BOOKS[b - 1][2]} ${c}` : `${bookName(b)} ${c}`;
-  if ($("#where").textContent !== label) $("#where").textContent = label;
+  if ($("#where").dataset.at !== b + ":" + c) { $("#where").dataset.at = b + ":" + c; setWhere(b, c, `${bookName(b)} ${c}`); }
 }
 { let raf = 0, idle = 0;
   addEventListener("scroll", () => { if (readMode() !== "scroll") return;
@@ -1274,7 +1276,8 @@ function renderIntro(){
   $("#starter").onclick = addStarter; $("#ownkey").onclick = () => openEditor();
 }
 function renderVerLabel(){
-  { const vi = verInfo(VER), nm = vi.name && vi.name.length <= 30 ? vi.name : verAbbr(); $("#verb").textContent = nm + (PAR && PAR !== VER ? " + " + verAbbr(PAR) : ""); }
+  { const vi = verInfo(VER), nm = vi.name && vi.name.length <= 30 ? vi.name : verAbbr(); const vb = $("#verb"), par = PAR && PAR !== VER ? " + " + verAbbr(PAR) : ""; vb.textContent = nm + par;
+    if (vb.scrollWidth > vb.clientWidth + 1) vb.textContent = verAbbr() + par; }
   $("#subtitle").textContent = verInfo(VER).name + (PAR && PAR !== VER ? " with " + verInfo(PAR).name : "") + " · tap any word to study or mark it";
 }
 function renderAll(){ renderIntro(); renderText(); renderPlanHint(); renderHistBar(); }
@@ -1285,7 +1288,7 @@ async function go(b, c, v, then, opt = {}){
   if (!same) { sel = null; if (pick && pick.kind !== "link" && pick.kind !== "list") setPick(null); }
   cur.b = b; cur.c = c;
   const label = `${bookName(b)} ${c}`;
-  $("#where").textContent = innerWidth < 430 && bookName(b).length > 11 ? `${BOOKS[b - 1][2]} ${c}` : label; $("#title").textContent = label; document.title = label + " · " + verAbbr() + " · Marking Bible"; renderVerLabel();
+  setWhere(b, c, label); $("#title").textContent = label; document.title = label + " · " + verAbbr() + " · Marking Bible"; renderVerLabel();
   if (!same && !opt.keep && readMode() !== "scroll") $("#text").innerHTML = '<p class="hint">Loading…</p>';
   if (!same && readMode() === "pages" && pageAfterLoad === null) pageAfterLoad = 0;
   try { const [d] = await Promise.all([loadBook(b), PAR && PAR !== VER ? loadBook(b, PAR).catch(() => null) : null]); if (cur.b !== b || cur.c !== c) return; chapterData = d; }
@@ -2592,6 +2595,13 @@ function openSearch(opt = {}){
   } else if (opt.run && q.value) p.querySelector("#sf").requestSubmit();
 }
 
+// The chapter in the header: the full book name, or its short form when that doesn't fit.
+function setWhere(b, c, label){
+  const el = $("#where"); el.textContent = label; el.dataset.at = b + ":" + c;
+  if (el.scrollWidth > el.clientWidth + 1) el.textContent = `${BOOKS[b - 1][2]} ${c}`;
+}
+addEventListener("resize", () => { if (cur?.b) setWhere(cur.b, cur.c, `${bookName(cur.b)} ${cur.c}`); });
+
 // ================================================================ cross references for a verse
 // Where it quotes or is quoted in the other Testament (from the BSB's notes), the parallel passages of its section,
 // and the Treasury of Scripture Knowledge. Each passage shows its text in the version you read; tap it to go there.
@@ -2612,7 +2622,8 @@ async function openRefs(vk){
     for (let k = vk; k >= b * 1000000 + 1000; k--) { const hs = hd[k]; if (!hs) { if (k % 1000 === 0) k -= 0; continue; } const r = hs.find(x => x[0] === "r"); if (r) par = {r: r[1], at: k}; if (hs.some(x => x[0] === "s")) break; }
     if (par) h += `<p class="lab" style="margin-top:14px">Parallel passages</p><p class="hint" style="margin:0 0 4px">For the section beginning at ${esc(refOf(par.at))}</p><p class="tskb">${refsHTML(par.r.replace(/^\(|\)$/g, ""))}</p>`; }
   if (!panelAlive(p)) return;
-  p.querySelector("#xrb").innerHTML = h + `<p class="lab" style="margin-top:14px">Treasury of Scripture Knowledge</p><div class="tskb" id="tsk"><p class="hint">Loading…</p></div>`;
+  p.querySelector("#xrb").innerHTML = h + `<p class="lab" style="margin-top:14px">Treasury of Scripture Knowledge</p><div class="tskb" id="tsk"><p class="hint">Loading…</p></div>`
+    + `<p class="hint" style="margin-top:18px;font-size:12.5px">Quotations and echoes: the Berean Standard Bible's notes; “Old in New” from the Berean Translation Bible project (CC BY-SA 4.0); cross references from OpenBible.info (CC BY), kept where the passages share wording; and well-known allusions added by hand.</p>`;
   try { if (!myCmts.some(m => m.id === "tsk")) await loadMyCmts();
     const es = await cmtBook("tsk", b), e = es.find(x => (x[0] < c || (x[0] === c && (x[1] || 0) <= v)) && ((x[2] || x[0]) > c || ((x[2] || x[0]) === c && (x[3] || x[1] || 999) >= v)));
     if (panelAlive(p)) p.querySelector("#tsk").innerHTML = e ? e[4] : '<p class="hint">Nothing listed for this verse.</p>'; }
@@ -3410,6 +3421,7 @@ $("#menub").onclick = () => openMenu();
 $("#dispb").onclick = () => openDisplay();
 $("#dockb").onclick = () => toggleDock();
 $("#verb").onclick = () => openBibles();
+$("#searchb").onclick = () => openSearch();
 $("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
 // Swipe sideways across the text to turn the chapter.
 { let sx = 0, sy = 0, st = 0;
