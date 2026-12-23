@@ -639,7 +639,103 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 #dock .dce table{border-collapse:collapse;margin:4px 0 8px}#dock .dce td{padding:2px 8px 2px 0;vertical-align:top}
 #dock .dce sup{color:var(--soft);font-size:.7em}
 #dock .dempty{color:var(--soft);font-size:14px;padding:12px 4px}
-@media print{#dock{display:none}}
+@media print{#dock,#desk{display:none}}
+/* ---- the workspace: your sermon or study at the left of the text, on wide screens */
+#bnav .bmid{display:flex;gap:8px}
+#bnav #deskb{padding:0 16px;border:1px solid var(--line);border-radius:22px;font-weight:600;color:var(--accent)}
+#bnav #deskb[hidden]{display:none}
+#bnav #deskb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#bnav #deskb[aria-pressed=true] .ico{color:var(--bg)}
+#desk{position:fixed;z-index:18;left:0;top:var(--hdrh,56px);bottom:var(--bnavh);width:var(--deskw,400px);box-sizing:border-box;background:var(--bg);color:var(--ink);
+ border-right:1px solid var(--line);box-shadow:6px 0 24px #00000014;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px)}
+#desk[hidden]{display:none}
+:root[data-desk] body{padding-left:var(--deskw)}
+:root[data-desk] header{margin-left:calc(-1 * var(--deskw))}
+:root[data-desk] #histbar{left:calc(var(--deskw) + 10px)}
+:root[data-desk][data-dock=bottom] #dock{left:var(--deskw)}
+#desk .wgrab{position:absolute;right:-7px;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none;z-index:2}
+#desk .wgrab::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:40px;margin-top:-20px;border-radius:2px;background:var(--line)}
+#desk .wkhead{flex:none;display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line)}
+#desk .wkhead b{font:600 15px Inter,system-ui,sans-serif;color:var(--ink)}
+#desk .wbtn{background:none;border:0;min-width:38px;min-height:38px;border-radius:9px;color:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+#desk .wbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#desk .wbtn:hover,#desk .wmore:hover{background:light-dark(#0000000d,#ffffff12);color:var(--ink)}
+#desk .wkbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 16px 40px;-webkit-overflow-scrolling:touch}
+#desk .wktitle{width:100%;box-sizing:border-box;font:700 24px/1.25 var(--tf);border:0;background:none;color:var(--title,var(--accent));padding:4px 6px;border-radius:6px}
+#desk .wkinfo{display:grid;grid-template-columns:auto 1fr;gap:6px;margin:4px 0 14px}
+#desk .wkinfo input{font-size:14px;min-height:34px;padding:4px 8px}
+#desk .wkinfo #wtext{grid-column:1 / -1}
+#desk input:focus,#desk textarea:focus{outline:none;background:light-dark(#0000000a,#ffffff0d)}
+#desk .wkits{position:relative;padding-bottom:4px}
+#desk .wit{position:relative;display:flex;gap:2px;align-items:flex-start;padding:2px 0;border-radius:8px}
+#desk .wit.under{padding-left:20px}
+#desk .wit.k-point{margin-top:12px}
+#desk .wit.dragging{opacity:.35}
+#desk .wit.wdrop::before,#desk .wkits.wdropend::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent)}
+#desk .wit.wdrop::before{top:-2px}
+#desk .wkits.wdropend::after{bottom:0}
+#desk .wgrip{flex:none;width:20px;height:34px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;color:var(--soft);opacity:0}
+#desk .wgrip svg{width:16px;height:16px;fill:currentColor;stroke:none}
+#desk .wit:hover .wgrip,#desk .wit:focus-within .wgrip{opacity:.8}
+#desk .wmain{flex:1;min-width:0}
+#desk .wmore{flex:none;background:none;border:0;width:30px;height:32px;border-radius:8px;color:var(--soft);font-size:18px;line-height:1;opacity:0}
+#desk .wit:hover .wmore,#desk .wit:focus-within .wmore,#desk .wmore.on{opacity:1}
+@media (hover:none){#desk .wgrip{opacity:.5}#desk .wmore{opacity:.7}}
+#desk textarea.wx{display:block;width:100%;box-sizing:border-box;border:0;background:none;resize:none;font:16px/1.5 var(--tf);color:var(--ink);padding:4px 6px;border-radius:6px;overflow:hidden;min-height:0;box-shadow:none}
+#desk .k-point textarea.wx{font:700 18px/1.35 var(--tf);color:var(--title,var(--accent))}
+#desk .wpt{display:flex;gap:4px;align-items:flex-start}
+#desk .wpt .spn{flex:none;margin-top:5px}
+#desk .wref{background:none;border:0;padding:5px 6px 2px;font:600 14px Inter,system-ui,sans-serif;color:var(--refc,var(--accent));cursor:pointer;text-align:left}
+#desk .wref small{font-weight:500;color:var(--soft);margin-left:4px}
+#desk .wq{font:15px/1.55 var(--tf);color:var(--ink);margin:2px 0 0 6px;padding:0 6px 2px 10px;border-left:3px solid var(--line)}
+#desk .wq sup{font:600 .62em Inter,sans-serif;color:var(--vnc,var(--accent));margin-right:2px}
+#desk textarea.wsub{font-size:15px;color:var(--soft)}
+#desk .k-quote textarea.wx{font-style:italic}
+#desk .wsrc{display:block;width:100%;box-sizing:border-box;font-size:13px;border:0;background:none;color:var(--soft);padding:2px 6px;min-height:0}
+#desk .wtag{display:block;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);padding:6px 6px 0}
+#desk .wmenu{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 0 8px 6px}
+#desk .wempty{padding:8px 4px}
+#desk .wkadd{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#desk .wkadd .seg{flex-wrap:wrap}
+#desk #wnew{flex:1;min-height:40px;resize:none;font:15px/1.45 var(--tf)}
+#desk .wtray{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+#desk .wtray summary{font:600 13px Inter,system-ui,sans-serif;color:var(--soft);cursor:pointer;padding:4px 0}
+#desk .wti{display:flex;gap:6px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:grab;font-size:14px;background:var(--bg)}
+#desk .wti b{display:block;font:600 13px Inter,system-ui,sans-serif;color:var(--refc,var(--accent))}
+#desk .wti span{display:block;color:var(--ink)}
+#desk .wti .wtq{font:14px/1.45 var(--tf);color:var(--soft)}
+#desk .wti .wtq sup{font-size:.65em}
+#desk .wtrayhint{margin-top:26px;font-size:13px}
+:root[data-desk] #text .vn,#dock .dce,#dock .dv{-webkit-user-drag:element}
+.panel.sinbox .stitle,.panel.sinbox .sinfo,.panel.sinbox #sallnotes,.panel.smine #sallnotes{display:none}
+/* the sermon, written out: pulpit view and printing */
+.sdoc h1{font:700 1.5em/1.2 var(--tf);margin:0 0 .2em;color:var(--title,var(--accent))}
+.sdoc .pmeta{font:.55em/1.4 Inter,system-ui,sans-serif;color:var(--soft);margin:0 0 1.2em}
+.sdoc h2{font:700 1.1em/1.3 var(--tf);margin:1.3em 0 .35em;color:var(--title,var(--accent))}
+.sdoc h2 span{color:var(--soft);margin-right:.15em}
+.sdoc .ppass{margin:.5em 0 .9em;padding-left:.8em;border-left:4px solid var(--line)}
+.sdoc .ppass b{display:block;font:600 .55em Inter,system-ui,sans-serif;letter-spacing:.03em;color:var(--refc,var(--accent));margin-bottom:.2em}
+.sdoc .ppass p{margin:.1em 0}
+.sdoc .ppass .pc{color:var(--soft)}
+.sdoc sup{font-size:.55em;color:var(--vnc,var(--accent));margin-right:.1em}
+.sdoc blockquote{margin:.5em 0 .9em 1em;font-style:italic}
+.sdoc cite{display:block;font:.55em Inter,system-ui,sans-serif;color:var(--soft);margin-top:.3em}
+.sdoc p{margin:.45em 0}
+.sdoc em.tag{font:700 .55em Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-right:.5em;vertical-align:.15em}
+#pulpit{position:fixed;inset:0;z-index:45;background:var(--page,var(--bg));color:var(--tink,var(--ink));overflow:auto;padding:70px max(5vw,24px) 40vh;outline:none}
+#pulpit .pctl{position:fixed;top:12px;right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:6px;z-index:2}
+#pulpit .sdoc{max-width:1000px;margin:0 auto;font:var(--pfs,30px)/1.5 var(--tf)}
+#printout{display:none}
+@media print{
+ html.printing body>*:not(#printout){display:none!important}
+ html.printing body{padding:0!important;background:#fff}
+ html.printing #printout{display:block}
+ #printout .sdoc{font:12pt/1.5 Georgia,serif;color:#000}
+ #printout .sdoc h1,#printout .sdoc h2{color:#000}
+ #printout .sdoc .ppass b,#printout .sdoc sup{color:#444}
+ #printout .sdoc h2{break-after:avoid}
+ #printout .sdoc .ppass,#printout .sdoc blockquote{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -663,10 +759,11 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
  <div class="pager"><button class="btn" id="prev2">← Previous</button><button class="btn" id="next2">Next →</button></div>
  <div id="nextch"></div>
 </main>
+<aside id="desk" hidden aria-label="Workspace"></aside>
 <aside id="dock" hidden aria-label="Study pane"></aside>
 <nav id="bnav" aria-label="Chapters">
  <button id="prev" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
- <button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button>
+ <div class="bmid"><button id="deskb" hidden aria-pressed="false" aria-label="Workspace: build a sermon or study beside the text" title="Workspace (W)"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M12.5 9h5M12.5 12.5h5M12.5 16h3"/></svg><span>Workspace</span></button><button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button></div>
  <button id="next" aria-label="Next chapter"><span>Next</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
 <div id="histbar" hidden></div>
@@ -994,6 +1091,7 @@ async function initStore(){
   // prayer requests came later; if they can't be read, the rest still loads
   store.base.collection("prayers").onSnapshot(s => { prayers = items(s).filter(okPrayer); if (store.ready) renderAll(); if (openPrayersRedraw) openPrayersRedraw(); }, () => {});
   store.base.collection("sermons").onSnapshot(s => {
+    setTimeout(() => { if (typeof deskRemote === "function") deskRemote(); });
     // keep the same objects where we can, so an open sermon page stays tied to what's saved
     const old = new Map(sermons.map(x => [x.id, x]));
     sermons = items(s).filter(x => Array.isArray(x.items)).map(x => { const o = old.get(x.id); if (!o) return x; for (const k of Object.keys(o)) if (!(k in x)) delete o[k]; return Object.assign(o, x); }); sortSermons(); after("sermons", s); renderHistBar(); }, fail);
@@ -1789,7 +1887,7 @@ function openPop(){
       : [btn("note", "Note"), btn("connect", "Connect"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")];
     if (on.size) acts.splice(single ? 4 : acts.length - 1, single ? 1 : 0, btn("erase", "Erase"));
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
-    if (liveSermon()) acts.unshift(btn("sermon", "Sermon"));
+    if (deskSermon() || liveSermon()) acts.unshift(btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
     if (single && eng) modes.push(["eng", `Every “${eng}”`]);
@@ -2844,7 +2942,7 @@ function openMenu(){
       ${row("topics", "topics", "Topics", store.ready ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "")}
       ${row("memory", "memory", "Memory verses", store.ready ? (due ? `${due} due today` : `${mem.length} verse${mem.length === 1 ? "" : "s"}`) : "")}
       ${row("pray", "pray", "Prayer list", store.ready ? prayerSummary() : "")}
-      ${row("sermon", "sermon", "Sermons", store.ready ? (liveSermon() ? "● Following " + esc(sermonName(liveSermon())) : sermons.length ? `${sermons.length} sermon${sermons.length === 1 ? "" : "s"}` : "Take notes as you listen") : "")}
+      ${row("sermon", "sermon", "Sermons", store.ready ? (liveSermon() ? "● Following " + esc(sermonName(liveSermon())) : sermons.some(x => !x.inbox) ? `${sermons.filter(x => !x.inbox).length} sermon${sermons.filter(x => !x.inbox).length === 1 ? "" : "s"}` : inboxS()?.items.length ? `${inboxS().items.length} saved for a sermon` : "Take notes as you listen, or prepare your own") : "")}
       ${row("plan", "plan", "Reading plans", store.ready ? (plans.length ? `${plans.length} plan${plans.length === 1 ? "" : "s"}` : "Make your own") : "")}
     </nav>`, true);
   p.classList.add("drawer");
@@ -2983,7 +3081,7 @@ function openPrayers(listId, view){
 // sermon: {id, title, by, place, date "YYYY-MM-DD", text:[{v, ve?}], items:[{id, k, x, v?, ve?, at, nid?}], t, u}
 // New entries are a point, a passage or a note; older sermons can still hold the earlier kinds.
 const SERM_TYPES = [["point", "Point"], ["passage", "Passage"], ["note", "Note"]];
-const SERM_TYPE = Object.fromEntries([...SERM_TYPES, ["thought", "Key thought"], ["quote", "Quote"], ["apply", "Application"], ["question", "Question"]]);
+const SERM_TYPE = Object.fromEntries([...SERM_TYPES, ["thought", "Key thought"], ["quote", "Quote"], ["apply", "Application"], ["question", "Question"], ["illus", "Illustration"]]);
 const SFLAG = {star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>', key: '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/>'};
 var sermToEnd = false;   // reopen the sermon at its newest entry (after choosing a passage)
 const liveSermon = () => { const id = LS.get("kjvmark.live", ""); return id && sermons.find(s => s.id === id) || null; };
@@ -2991,7 +3089,7 @@ const setLive = id => { LS.set("kjvmark.live", id || ""); renderHistBar(); };
 const sortSermons = () => sermons.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.t || 0) - (a.t || 0));
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const niceDate = iso => { const [y, m, d] = String(iso || "").split("-").map(Number); return y ? new Date(y, m - 1, d).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}) : ""; };
-const sermonName = s => s.title || "Untitled sermon";
+const sermonName = s => s.title || (s.kind === "study" ? "Untitled study" : "Untitled sermon");
 const sermonLine = s => [niceDate(s.date), s.by, s.place].filter(Boolean).join(" · ");
 const saveSermon = s => { s.u = Date.now(); saveItem("sermons", s); };
 // "John 3:16-18" → {v, ve}; a bare chapter ("Psalm 23") covers the whole chapter.
@@ -3009,10 +3107,11 @@ function sermonText(s){
   const lines = [sermonName(s), sermonLine(s), s.text?.length ? "Text: " + s.text.map(r => refOf(r.v, r.ve)).join("; ") : ""].filter(Boolean);
   let pn = 0;
   for (const it of s.items || []) {
+    if (it.k !== "passage" && !String(it.x || "").trim()) continue;
     const f = (it.key ? "KEY · " : "") + (it.star ? "★ " : "");
     if (it.k === "point") lines.push("", `${++pn}. ${f}${it.x}`);
     else if (it.k === "passage") lines.push(`   ${f}📖 ${refOf(it.v, it.ve)}${it.x ? " — " + it.x : ""}`);
-    else lines.push(`   ${f}${it.k === "quote" ? `“${it.x}”` : (it.k === "note" ? "" : SERM_TYPE[it.k] + ": ") + it.x}`);
+    else lines.push(`   ${f}${it.k === "quote" ? `“${it.x}”${it.src ? " — " + it.src : ""}` : (it.k === "note" ? "" : SERM_TYPE[it.k] + ": ") + it.x}`);
   }
   return lines.join("\n");
 }
@@ -3041,51 +3140,60 @@ const srcChip = n => n.src?.k === "sermon" ? `<button class="srcchip" data-sermo
 
 function openSermons(){
   const live = liveSermon();
-  const p = openPanel(head("Sermons") + `<p class="hint" style="margin-top:-4px">Follow a sermon as it's preached: add the passages, points and key thoughts as they come, then keep any of them in your notes.</p>
-    <div class="row" style="margin:10px 0 6px"><button class="btn pri" id="snew">+ New sermon</button></div>
+  const p = openPanel(head("Sermons") + `<p class="hint" style="margin-top:-4px">Follow a sermon as it's preached, adding the passages, points and key thoughts as they come. Or prepare your own sermon or study; on an iPad or computer it opens in the workspace beside the Bible.</p>
+    <div class="row" style="margin:10px 0 6px;gap:8px"><button class="btn pri" id="snew">+ Follow a sermon</button><button class="btn" id="sprep">+ Prepare a sermon or study</button></div>
+    ${inboxS()?.items.length ? `<button class="mtoday" data-open="inbox"><small>Saved for a sermon</small><b>${inboxS().items.length} saved</b><span>${esc(inboxS().items.slice(-3).map(x => x.v ? refOf(x.v, x.ve) : (x.x || "").slice(0, 30)).join(" · "))}</span></button>` : ""}
     ${live ? `<button class="mtoday" data-open="${esc(live.id)}"><small>● Following now</small><b>${esc(sermonName(live))}</b><span>${esc(sermonLine(live))} · ${live.items.length} note${live.items.length === 1 ? "" : "s"}</span></button>` : ""}
     ${sermons.length > 4 ? `<input type="search" id="sf" placeholder="Find a sermon, preacher or passage" style="margin:8px 0">` : ""}<div id="sl"></div>`, true);
   const draw = () => {
     const q = (p.querySelector("#sf")?.value || "").trim().toLowerCase();
     const hay = s => [s.title, s.by, s.place, ...(s.text || []).map(r => refOf(r.v, r.ve)), ...(s.items || []).map(it => it.x || "")].join(" ").toLowerCase();
-    const list = sermons.filter(s => !q || hay(s).includes(q));
-    p.querySelector("#sl").innerHTML = list.map(s => `<button class="res" data-open="${esc(s.id)}"><b>${esc(sermonLine(s) || "No date")}</b><span>${esc(sermonName(s))}</span><small>${esc([(s.text || []).map(r => refOf(r.v, r.ve)).join("; "), `${s.items.filter(x => x.k === "point").length} points · ${s.items.length} notes`].filter(Boolean).join(" · "))}</small></button>`).join("")
-      || (sermons.length ? '<p class="hint">No sermons match.</p>' : '<p class="hint">No sermons yet.</p>');
+    const list = sermons.filter(s => !s.inbox && (!q || hay(s).includes(q)));
+    p.querySelector("#sl").innerHTML = list.map(s => `<button class="res" data-open="${esc(s.id)}"><b>${s.mine ? `<em class="srctag">${s.kind === "study" ? "Study" : "Preaching"}</em> ` : ""}${esc(sermonLine(s) || "No date")}</b><span>${esc(sermonName(s))}</span><small>${esc([(s.text || []).map(r => refOf(r.v, r.ve)).join("; "), `${s.items.filter(x => x.k === "point").length} points · ${s.items.length} notes`].filter(Boolean).join(" · "))}</small></button>`).join("")
+      || (sermons.some(x => !x.inbox) ? '<p class="hint">No sermons match.</p>' : '<p class="hint">No sermons yet.</p>');
   };
   draw(); const f = p.querySelector("#sf"); if (f) f.oninput = draw;
   p.onclick = e => {
     if (e.target.closest("#snew")) { if (!needReady()) return;
       const s = {id: newId("s"), title: "", by: "", place: "", date: todayISO(), text: [], items: [], t: Date.now()};
       sermons.push(s); sortSermons(); saveSermon(s); setLive(s.id); return openSermon(s.id, true); }
-    const t = e.target.closest("[data-open]"); if (t) openSermon(t.dataset.open);
+    if (e.target.closest("#sprep")) { if (!needReady()) return;
+      if (deskFits()) return openInDesk("");
+      const s = {id: newId("s"), mine: true, kind: "sermon", title: "", by: "", place: "", date: todayISO(), text: [], items: [], t: Date.now()};
+      sermons.push(s); sortSermons(); saveSermon(s); return openSermon(s.id, true); }
+    const t = e.target.closest("[data-open]"); if (!t) return;
+    const s = sermons.find(x => x.id === t.dataset.open);
+    if (s?.mine && deskFits()) return openInDesk(s.inbox ? DS.id : s.id);
+    openSermon(t.dataset.open);
   };
 }
 
 function openSermon(id, fresh){
   const s = sermons.find(x => x.id === id); if (!s) return openSermons();
+  const TYPES = s.mine ? PREP_TYPES : SERM_TYPES;
   let type = LS.get("kjvmark.stype", "point"), editing = null, delArmed = false, filt = "all";
-  if (!SERM_TYPES.some(([v]) => v === type)) type = "note";
+  if (!TYPES.some(([v]) => v === type)) type = "note";
   const isLive = () => LS.get("kjvmark.live", "") === s.id;
-  const p = openPanel(`<div class="ph"><h2>Sermon</h2><button class="x" data-close aria-label="Close">×</button></div>
+  const p = openPanel(`<div class="ph"><h2>${s.inbox ? "Saved for a sermon" : s.kind === "study" ? "Study" : "Sermon"}</h2><button class="x" data-close aria-label="Close">×</button></div>
     <input type="text" id="stitle" class="stitle" value="${esc(s.title)}" maxlength="120" placeholder="Sermon title">
     <div class="sinfo"><input type="text" id="sby" value="${esc(s.by)}" maxlength="60" placeholder="Preacher"><input type="date" id="sdate" value="${esc(s.date)}" aria-label="Date">
       <input type="text" id="splace" value="${esc(s.place || "")}" maxlength="60" placeholder="Church or place"><input type="text" id="stext" value="${esc((s.text || []).map(r => refOf(r.v, r.ve)).join("; "))}" placeholder="Main text, e.g. John 3:1-21" aria-label="Main passage"></div>
     <div id="slive"></div>
     <div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" id="sallnotes">Add all to my notes</button><button class="btn sm" id="scopy">Copy outline</button><span style="flex:1"></span><button class="btn sm" id="sdel">Delete</button></div>
     <div id="sfilt"></div><div id="sitems" class="sitems"></div>
-    <div class="scomp"><div class="seg stype" role="radiogroup">${SERM_TYPES.map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <div class="scomp"><div class="seg stype" role="radiogroup">${TYPES.map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
       <button class="btn spick" id="spick" hidden><svg viewBox="0 0 24 24">${MICON.book}</svg>Choose a passage</button>
       <form id="sadd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><textarea id="sx" rows="1" placeholder=""></textarea><button class="btn pri" id="saddb">Add</button></form><p class="hint" id="shint" style="margin:6px 0 0"></p></div>
 `, true);
-  p.classList.add("sermon");
+  p.classList.add("sermon"); if (s.inbox) p.classList.add("sinbox"); if (s.mine) p.classList.add("smine");
   const box = p.querySelector("#sitems"), ta = p.querySelector("#sx");
   const hintFor = () => {
-    ta.placeholder = {point: "Main point, e.g. God's love is personal", passage: "Reference, e.g. Romans 5:8", note: "A thought, quote, question, anything"}[type];
+    ta.placeholder = {point: "Main point, e.g. God's love is personal", passage: "Reference, e.g. Romans 5:8", note: "A thought, quote, question, anything", quote: "A quotation", illus: "A story or an example", apply: "What to do with it"}[type] || "";
     p.querySelector("#spick").hidden = type !== "passage";
     if (type === "passage") ta.placeholder = "Or type it, e.g. Isaiah 53:5";
     const hn = p.querySelector("#shint"); hn.textContent = type === "passage" ? "You can also select verses in the Bible and tap Sermon." : s.items.length ? "" : "Enter adds it. Notes and passages fall under the point before them. Tap ☆ to star one, or the key to mark it as key."; hn.hidden = !hn.textContent;
   };
-  const drawLive = () => p.querySelector("#slive").innerHTML = isLive()
+  const drawLive = () => p.querySelector("#slive").innerHTML = s.mine ? `<div class="slive off"><span>${s.inbox ? "Verses and ideas you've saved. Open them in the workspace on an iPad or computer to use them." : "On an iPad or computer, build it in the workspace beside the Bible."}</span></div>` : isLive()
     ? `<div class="slive"><span class="dot"></span><b>Following live</b><span style="flex:1"></span><button class="btn sm" id="sread">Open the Bible</button><button class="btn sm" id="sdone">Finish</button></div>`
     : `<div class="slive off"><span>Not following live</span><span style="flex:1"></span><button class="btn sm" id="sread">Open the Bible</button><button class="btn sm" id="sgo">Follow live</button></div>`;
   const draw = () => {
@@ -3224,10 +3332,309 @@ function openRefPick(sid, at){
 }
 // From the reader: the selected verses go into the sermon being followed.
 function addSelToSermon(){
-  const s = liveSermon(); if (!s || !sel) return;
+  if (!sel || !needReady()) return;
+  const desk = deskSermon(), s = desk || liveSermon() || ensureInbox();
   const it = {id: newId("i"), k: "passage", v: sel.vk, x: "", at: Date.now()}; const ve = selEnd(); if (ve && ve !== sel.vk) it.ve = ve;
   s.items.push(it); saveSermon(s); closePop(); getSelection().removeAllRanges();
-  toast(`Added ${refOf(it.v, it.ve)} to “${sermonName(s)}”`, () => { s.items = s.items.filter(x => x !== it); saveSermon(s); });
+  if (desk) { deskRender(); deskScrollEnd(); } else if (deskOn()) deskRender();
+  toast(s.inbox ? `Saved ${refOf(it.v, it.ve)} for a sermon. Find it under Menu → Sermons, or in the workspace on a wide screen.` : `Added ${refOf(it.v, it.ve)} to “${sermonName(s)}”`,
+    () => { s.items = s.items.filter(x => x !== it); saveSermon(s); if (deskOn()) deskRender(); });
+}
+
+// ================================================================ the workspace: build a sermon or a study beside the Bible
+// On a wide screen (iPad in landscape, a computer) a column at the left holds what you're writing. Your own sermons and
+// studies are sermons with mine:true and kind "sermon" or "study"; the one with inbox:true holds what you save for later
+// from any device (select verses, tap Sermon). They sync like the rest of your work.
+const PREP_TYPES = [["point", "Point"], ["passage", "Passage"], ["note", "Note"], ["quote", "Quote"], ["illus", "Illustration"], ["apply", "Application"]];
+const ADD_PH = {point: "A main point", passage: "A reference, e.g. Romans 5:8", note: "A thought, an explanation, anything", quote: "A quotation; put the source after a dash",
+  illus: "A story or an example", apply: "What to do with it"};
+const DESK_MIN = 900;
+let DS = Object.assign({open: false, id: "", w: 400, tray: true, type: "note"}, LS.get("kjvmark.desk", {}));
+let deskMenu = null, deskDirty = false, deskSaveT = 0;
+const deskSave = () => LS.set("kjvmark.desk", DS);
+const deskFits = () => innerWidth >= DESK_MIN;
+const deskOn = () => !!DS.open && deskFits();
+const mySermons = () => sermons.filter(s => s.mine && !s.inbox).sort((a, b) => (b.u || b.t || 0) - (a.u || a.t || 0));
+const inboxS = () => sermons.find(s => s.inbox);
+function ensureInbox(){ let s = inboxS(); if (!s) { s = {id: "inbox", inbox: true, mine: true, title: "Saved for a sermon", by: "", place: "", date: "", text: [], items: [], t: Date.now()}; sermons.push(s); } return s; }
+const deskSermon = () => deskOn() ? mySermons().find(s => s.id === DS.id) || null : null;
+const kindName = s => s.kind === "study" ? "Study" : "Sermon";
+const WICON = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pulpit: '<svg viewBox="0 0 24 24"><path d="M4 8.5h16l-2.5 4h-11z"/><path d="M12 12.5V21M8 21h8M9 3.5h6v5H9z"/></svg>',
+  print: '<svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M9 13h6M9 17h6"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+  grip: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>',
+};
+const wgrow = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+
+function deskLayout(){
+  const root = document.documentElement, d = $("#desk"), b = $("#deskb");
+  b.hidden = !deskFits(); b.setAttribute("aria-pressed", deskOn());
+  if (!deskOn()) { delete root.dataset.desk; d.hidden = true; return; }
+  root.dataset.desk = "1"; d.hidden = false;
+  const dockW = root.dataset.dock === "right" ? (root.classList.contains("dockmin") ? 48 : parseFloat(root.style.getPropertyValue("--dockw")) || 400) : 0;
+  root.style.setProperty("--deskw", Math.round(Math.max(300, Math.min(DS.w, innerWidth * .5, innerWidth - dockW - 400))) + "px");
+  root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
+}
+function deskRelayout(){
+  deskLayout();
+  if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); }
+  if ($("#pop").innerHTML) placePop(true);
+}
+function toggleDesk(open = !DS.open){ DS.open = open; deskSave(); deskRelayout(); deskRender(false); }
+function openInDesk(id){ DS.open = true; DS.id = id || ""; deskSave(); closePanel(); deskRelayout(); deskRender(false); }
+
+function deskRender(keepScroll = true){
+  const d = $("#desk");
+  if (!deskOn()) { d.innerHTML = ""; return; }
+  const b0 = d.querySelector(".wkbody"), y = keepScroll && b0 ? b0.scrollTop : 0, s = deskSermon();
+  const btn = (w, icon, label) => `<button class="wbtn" data-w="${w}" title="${label}" aria-label="${label}">${icon}</button>`;
+  const head = s ? `<div class="wkhead">${btn("home", WICON.back, "All your sermons and studies")}<b>${kindName(s)}</b><span class="grow"></span>${btn("pulpit", WICON.pulpit, "Pulpit view: large print to preach or teach from")}${btn("print", WICON.print, "Print, or save as PDF")}${btn("rtf", WICON.doc, "Save a copy for Pages, Word or TextEdit")}${btn("copy", WICON.copy, "Copy the outline")}${btn("close", WICON.x, "Close the workspace (W)")}</div>`
+    : `<div class="wkhead"><b style="padding-left:6px">Workspace</b><span class="grow"></span>${btn("close", WICON.x, "Close the workspace (W)")}</div>`;
+  d.innerHTML = `<div class="wgrab" title="Drag to resize"></div>${head}<div class="wkbody">${s ? deskSermonHTML(s) : deskHomeHTML()}${trayHTML(s)}</div>`;
+  const body = d.querySelector(".wkbody"); body.scrollTop = y;
+  body.querySelectorAll("textarea").forEach(wgrow);
+  if (s) body.querySelectorAll("[data-q]").forEach(el => { const it = s.items[+el.dataset.q]; passageText(it.v, it.ve, 40).then(h => el.innerHTML = h).catch(() => {}); });
+  const ib = inboxS(); body.querySelectorAll("[data-tq]").forEach(el => { const it = ib?.items[+el.dataset.tq]; if (it?.v) passageText(it.v, it.ve, 2).then(h => el.innerHTML = h).catch(() => {}); });
+  deskDirty = false;
+}
+function deskHomeHTML(){
+  const list = mySermons();
+  return `<p class="hint" style="margin-top:2px">Build a sermon or a Bible study here, with the Bible beside it. Select verses and tap Sermon to bring them in, or drag in a verse number, a verse from the study pane or a commentary paragraph.</p>
+    <div class="row" style="gap:8px;margin:10px 0 16px"><button class="btn pri" data-w="new" data-kind="sermon">+ New sermon</button><button class="btn" data-w="new" data-kind="study">+ New study</button></div>
+    ${list.length ? `<p class="lab">Yours</p>` + list.map(s => `<button class="res" data-w="open" data-id="${esc(s.id)}"><b>${esc(kindName(s))}${s.date ? " · " + esc(niceDate(s.date)) : ""}</b><span>${esc(sermonName(s))}</span><small>${esc([(s.text || []).map(r => refOf(r.v, r.ve)).join("; "), `${s.items.filter(x => x.k === "point").length} points · ${s.items.length} entries`].filter(Boolean).join(" · "))}</small></button>`).join("") : ""}`;
+}
+function deskSermonHTML(s){
+  let pn = 0, under = false;
+  const items = s.items.map((it, i) => {
+    if (it.k === "point") { pn++; under = true; }
+    const ta = (ph, cls = "") => `<textarea class="wx${cls}" data-x="${i}" rows="1" placeholder="${esc(ph)}">${esc(it.x || "")}</textarea>`;
+    let inner;
+    if (it.k === "point") inner = `<div class="wpt"><span class="spn">${pn}</span>${ta("Point")}</div>`;
+    else if (it.k === "passage") inner = `<button class="wref" data-read="${i}" title="Open it in the Bible">${esc(refOf(it.v, it.ve))} <small>${esc(verAbbr())}</small></button><div class="wq" data-q="${i}"></div>${ta("Your comment on it (optional)", " wsub")}`;
+    else if (it.k === "quote") inner = `${ta("Quotation")}<input class="wsrc" data-src="${i}" value="${esc(it.src || "")}" placeholder="Source, e.g. Spurgeon" maxlength="160" aria-label="Source">`;
+    else inner = `${it.k !== "note" ? `<span class="wtag">${esc(SERM_TYPE[it.k] || "")}</span>` : ""}${ta(it.k === "note" ? "Note" : SERM_TYPE[it.k] || "")}`;
+    const menu = deskMenu === it.id ? `<div class="wmenu"><span class="hint" style="margin:0 4px 0 0">Make it</span>${PREP_TYPES.filter(([k]) => k !== it.k && k !== "passage").map(([k, l]) => `<button class="btn sm" data-to="${k}" data-i="${i}">${l}</button>`).join("")}
+      <span class="grow"></span><button class="btn sm" data-up="${i}"${i ? "" : " disabled"} aria-label="Move up">↑</button><button class="btn sm" data-down="${i}"${i < s.items.length - 1 ? "" : " disabled"} aria-label="Move down">↓</button><button class="btn sm" data-rm="${i}">Delete</button></div>` : "";
+    return `<div class="wit k-${it.k}${under && it.k !== "point" ? " under" : ""}" data-i="${i}"><span class="wgrip" title="Drag to move">${WICON.grip}</span><div class="wmain">${inner}${menu}</div><button class="wmore${deskMenu === it.id ? " on" : ""}" data-more="${i}" aria-label="Change, move or delete" title="Change, move or delete">⋯</button></div>`;
+  }).join("");
+  const type = PREP_TYPES.some(([k]) => k === DS.type) ? DS.type : "note", study = s.kind === "study";
+  return `<input class="wktitle" id="wtitle" value="${esc(s.title)}" maxlength="140" placeholder="${study ? "Study title" : "Sermon title"}" aria-label="Title">
+    <div class="wkinfo"><input type="date" id="wdate" value="${esc(s.date || "")}" aria-label="Date"><input type="text" id="wplace" value="${esc(s.place || "")}" maxlength="80" placeholder="${study ? "Group or class" : "Church or occasion"}" aria-label="Place">
+      <input type="text" id="wtext" value="${esc((s.text || []).map(r => refOf(r.v, r.ve)).join("; "))}" placeholder="Main text, e.g. John 3:1-21" aria-label="Main passage"></div>
+    <div class="wkits" id="wits">${items || `<p class="hint wempty">Start with a point, a passage or a note below. Select verses in the Bible and tap Sermon to bring them here.</p>`}</div>
+    <div class="wkadd">${radios("wtype", PREP_TYPES, type)}<div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><textarea id="wnew" rows="1" placeholder="${esc(ADD_PH[type])}" aria-label="New entry"></textarea><button class="btn pri" data-w="add">Add</button></div>
+      <p class="hint" style="margin:6px 0 0">Enter adds it. In the outline, Enter starts a new note below, Shift+Enter a new line, and Alt+↑ or ↓ moves an entry. Drag the dots to reorder.</p></div>`;
+}
+function trayHTML(s){
+  const its = inboxS()?.items || [];
+  if (!its.length) return `<p class="hint wtrayhint">Reading on your phone or iPad? Select verses and tap Sermon to save them for later. They'll wait here.</p>`;
+  return `<details class="wtray"${DS.tray ? " open" : ""}><summary>Saved for a sermon (${its.length})</summary>${its.map((it, i) => `<div class="wti" draggable="true" data-ti="${i}"><div class="grow"><b>${it.v ? esc(refOf(it.v, it.ve)) : esc(SERM_TYPE[it.k] || "Note")}</b>${it.x ? `<span>${esc(it.x)}</span>` : ""}${it.v ? `<span class="wtq" data-tq="${i}"></span>` : ""}</div>${s ? `<button class="btn sm" data-take="${i}" title="Add it to the end">Add</button>` : ""}<button class="wbtn" data-trm="${i}" aria-label="Remove it" title="Remove it">${WICON.x}</button></div>`).join("")}</details>`;
+}
+const deskScrollEnd = () => { const b = $("#desk .wkbody"), its = $("#wits"); if (b && its) b.scrollTop = Math.max(0, its.offsetTop + its.offsetHeight - b.clientHeight + 150); };
+function focusItem(i, end){ const ta = $(`#desk textarea[data-x="${i}"]`); if (!ta) return; ta.focus(); const n = end ? ta.value.length : 0; ta.setSelectionRange(n, n); }
+function deskQueueSave(s){ clearTimeout(deskSaveT); deskSaveT = setTimeout(() => { deskSaveT = 0; saveSermon(s); }, 700); }
+function moveItem(s, i, j, focus){ if (i === j || j < 0 || j >= s.items.length + (focus ? 0 : 1)) return; const [x] = s.items.splice(i, 1); s.items.splice(Math.min(j, s.items.length), 0, x); saveSermon(s); deskRender(); if (focus) focusItem(s.items.indexOf(x), true); }
+async function deskAdd(){
+  const s = deskSermon(), ta = $("#wnew"); if (!s || !ta) return;
+  const x = ta.value.trim(), type = DS.type || "note"; if (!x) { ta.focus(); return; }
+  let it = {id: newId("i"), k: type, x, at: Date.now()};
+  if (type === "passage") {
+    const [ref, ...rest] = x.split(/\s+[—–-]\s+/), r = await refRange(ref);
+    if (!r) { toast("That reference isn't one I know. Try “John 3:16” or “Ps 23”."); return; }
+    it = {...it, v: r.v, x: rest.join(" - ")}; if (r.ve) it.ve = r.ve;
+  }
+  if (type === "quote") { const m = x.match(/^([\s\S]*\S)\s+[—–-]\s+([^—–-]+)$/); if (m) { it.x = m[1]; it.src = m[2].trim(); } it.x = it.x.replace(/^[“"]|[”"]$/g, ""); }
+  s.items.push(it); saveSermon(s); deskRender(); deskScrollEnd(); $("#wnew")?.focus();
+}
+// After a change from another device: redraw, unless you're typing here (then when you stop).
+function deskRemote(){ if (!deskOn()) return; const a = document.activeElement; if ($("#desk").contains(a) && a.matches("input,textarea")) { deskDirty = true; return; } deskRender(); }
+
+function deskWire(){
+  const d = $("#desk");
+  d.addEventListener("click", e => {
+    const t = e.target.closest("button, summary"); if (!t || t.disabled) return;
+    const s = deskSermon(), w = t.dataset.w, ds = t.dataset;
+    if (t.tagName === "SUMMARY") { setTimeout(() => { DS.tray = !!d.querySelector(".wtray")?.open; deskSave(); }); return; }
+    if (w === "close") return toggleDesk(false);
+    if (w === "home") { DS.id = ""; deskMenu = null; deskSave(); return deskRender(false); }
+    if (w === "open") { DS.id = ds.id; deskSave(); return deskRender(false); }
+    if (w === "new") { if (!needReady()) return;
+      const n = {id: newId("s"), mine: true, kind: ds.kind, title: "", by: "", place: "", date: todayISO(), text: [], items: [], t: Date.now()};
+      sermons.push(n); sortSermons(); saveSermon(n); DS.id = n.id; deskSave(); deskRender(false); $("#wtitle")?.focus(); return; }
+    if (ds.trm !== undefined) { const ib = inboxS(), i = +ds.trm, [gone] = ib.items.splice(i, 1); saveSermon(ib); deskRender();
+      toast("Removed", () => { ib.items.splice(i, 0, gone); saveSermon(ib); deskRender(); }); return; }
+    if (!s) return;
+    if (w === "add") return deskAdd();
+    if (w === "pulpit") return openPulpit(s);
+    if (w === "print") return printSermon(s);
+    if (w === "rtf") return saveRTF(s);
+    if (w === "copy") { navigator.clipboard?.writeText(sermonText(s)).then(() => toast("Outline copied"), () => toast("Copying isn't allowed here.")); return; }
+    if (ds.take !== undefined) { const ib = inboxS(), [it] = ib.items.splice(+ds.take, 1); s.items.push({...it, id: newId("i")}); saveSermon(ib); saveSermon(s); deskRender(); deskScrollEnd(); return; }
+    if (ds.read !== undefined) return goVk(s.items[+ds.read].v);
+    if (ds.more !== undefined) { const it = s.items[+ds.more]; deskMenu = deskMenu === it.id ? null : it.id; return deskRender(); }
+    if (ds.to) { const it = s.items[+ds.i];
+      if (it.k === "passage") { it.x = [refOf(it.v, it.ve), it.x].filter(Boolean).join(" — "); delete it.v; delete it.ve; }
+      it.k = ds.to; if (it.k !== "quote") delete it.src; deskMenu = null; saveSermon(s); deskRender(); return; }
+    if (ds.up !== undefined || ds.down !== undefined) { const i = +(ds.up ?? ds.down); return moveItem(s, i, ds.up !== undefined ? i - 1 : i + 1); }
+    if (ds.rm !== undefined) { const i = +ds.rm, [gone] = s.items.splice(i, 1); deskMenu = null; saveSermon(s); deskRender();
+      toast("Deleted", () => { s.items.splice(i, 0, gone); saveSermon(s); deskRender(); }); return; }
+  });
+  d.addEventListener("input", e => {
+    const t = e.target, s = deskSermon(); if (t.matches("textarea")) wgrow(t); if (!s) return;
+    if (t.dataset.x !== undefined) s.items[+t.dataset.x].x = t.value;
+    else if (t.dataset.src !== undefined) s.items[+t.dataset.src].src = t.value;
+    else if (t.id === "wtitle") s.title = t.value;
+    else if (t.id === "wplace") s.place = t.value;
+    else return;
+    deskQueueSave(s);
+  });
+  d.addEventListener("change", async e => {
+    const t = e.target, s = deskSermon(); if (!s) return;
+    if (t.name === "wtype") { DS.type = t.value; deskSave(); const n = $("#wnew"); n.placeholder = ADD_PH[t.value]; n.focus(); return; }
+    if (t.id === "wdate") { s.date = t.value || s.date; sortSermons(); saveSermon(s); }
+    if (t.id === "wtext") {
+      const parts = t.value.split(/[;,](?=\s*(?:[1-3]\s*)?[a-z])/i).map(x => x.trim()).filter(Boolean), out = [];
+      for (const q of parts) { const r = await refRange(q); if (r) out.push(r.ve ? r : {v: r.v}); else toast(`“${q}” isn't a reference I know.`); }
+      s.text = out; t.value = out.map(r => refOf(r.v, r.ve)).join("; "); saveSermon(s);
+    }
+  });
+  d.addEventListener("focusout", () => {
+    const s = deskSermon(); if (s && deskSaveT) { clearTimeout(deskSaveT); deskSaveT = 0; saveSermon(s); }
+    if (deskDirty) setTimeout(() => { const a = document.activeElement; if (deskDirty && !(d.contains(a) && a.matches("input,textarea"))) deskRender(); }, 250);
+  });
+  d.addEventListener("keydown", e => {
+    const s = deskSermon(), t = e.target; if (!s) return;
+    if (t.id === "wnew") { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); deskAdd(); } return; }
+    if (t.dataset.x === undefined) return;
+    const i = +t.dataset.x;
+    if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); moveItem(s, i, e.key === "ArrowUp" ? i - 1 : i + 1, true); return; }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); s.items.splice(i + 1, 0, {id: newId("i"), k: "note", x: "", at: Date.now()}); saveSermon(s); deskRender(); focusItem(i + 1); return; }
+    if (e.key === "Backspace" && !t.value && s.items[i].k !== "passage") { e.preventDefault(); s.items.splice(i, 1); saveSermon(s); deskRender(); focusItem(Math.max(0, i - 1), true); }
+  });
+  // Resize from the right edge; drag an entry by its dots to move it.
+  d.addEventListener("pointerdown", e => {
+    const gr = e.target.closest(".wgrip"); if (gr) { gr.closest(".wit").draggable = true; return; }
+    const g = e.target.closest(".wgrab"); if (!g) return;
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const move = ev => { DS.w = ev.clientX; deskLayout(); };
+    const up = () => { g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+      DS.w = parseFloat(document.documentElement.style.getPropertyValue("--deskw")) || 400; deskSave(); deskRelayout(); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+  });
+  d.addEventListener("dragstart", e => {
+    const it = e.target.closest?.(".wit"), ti = e.target.closest?.(".wti");
+    if (it?.draggable) { e.dataTransfer.setData("text/x-wit", it.dataset.i); e.dataTransfer.effectAllowed = "move"; it.classList.add("dragging"); return; }
+    if (ti) { const x = inboxS()?.items[+ti.dataset.ti]; e.dataTransfer.setData("text/x-wti", ti.dataset.ti); e.dataTransfer.setData("text/plain", x?.v ? refOf(x.v, x.ve) : x?.x || ""); e.dataTransfer.effectAllowed = "copyMove"; }
+  });
+  const clearDrag = () => { d.querySelectorAll(".wit[draggable=true]").forEach(x => { x.draggable = false; x.classList.remove("dragging"); }); dropMark(null); };
+  d.addEventListener("dragend", clearDrag);
+  d.addEventListener("pointerup", e => { if (!e.target.closest(".wgrip")) return; setTimeout(() => { if (!d.querySelector(".dragging")) clearDrag(); }, 50); });
+  const dropIndex = y => { const its = [...d.querySelectorAll(".wit")]; for (const el of its) { const r = el.getBoundingClientRect(); if (y < r.top + r.height / 2) return +el.dataset.i; } return its.length; };
+  const dropMark = i => { d.querySelectorAll(".wdrop").forEach(x => x.classList.remove("wdrop")); $("#wits")?.classList.remove("wdropend"); if (i == null) return;
+    const el = d.querySelector(`.wit[data-i="${i}"]`); if (el) el.classList.add("wdrop"); else $("#wits")?.classList.add("wdropend"); };
+  const OK = ["text/x-wit", "text/x-wti", "text/x-ref", "text/x-quote", "text/plain"];
+  d.addEventListener("dragover", e => {
+    if (!OK.some(x => e.dataTransfer.types.includes(x))) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = e.dataTransfer.types.includes("text/x-wit") ? "move" : "copy";
+    if (deskSermon()) dropMark(dropIndex(e.clientY));
+  });
+  d.addEventListener("dragleave", e => { if (!d.contains(e.relatedTarget)) dropMark(null); });
+  d.addEventListener("drop", async e => {
+    const dt = e.dataTransfer; if (!OK.some(x => dt.types.includes(x))) return;
+    e.preventDefault(); const s = deskSermon(), at = s ? dropIndex(e.clientY) : 0; clearDrag();
+    if (!s && !needReady()) return;
+    let it = null;
+    if (dt.types.includes("text/x-wit")) { if (s) { const i = +dt.getData("text/x-wit"); moveItem(s, i, i < at ? at - 1 : at); } return; }
+    if (dt.types.includes("text/x-wti")) { if (!s) return; const ib = inboxS(), i = +dt.getData("text/x-wti"), x = ib?.items[i]; if (!x) return; ib.items.splice(i, 1); saveSermon(ib); it = {...x, id: newId("i")}; }
+    else if (dt.types.includes("text/x-ref")) { const [v, ve] = dt.getData("text/x-ref").split(",").map(Number); it = {id: newId("i"), k: "passage", v, x: "", at: Date.now()}; if (ve && ve !== v) it.ve = ve; }
+    else if (dt.types.includes("text/x-quote")) { const q = JSON.parse(dt.getData("text/x-quote") || "{}"); if (!q.x) return; it = {id: newId("i"), k: "quote", x: q.x, src: q.src || "", at: Date.now()}; }
+    else { const x = dt.getData("text/plain").trim(); if (!x) return; const r = x.length < 40 ? await refRange(x) : null;
+      it = r ? {id: newId("i"), k: "passage", v: r.v, x: "", at: Date.now(), ...(r.ve ? {ve: r.ve} : {})} : {id: newId("i"), k: "note", x: x.slice(0, 4000), at: Date.now()}; }
+    const target = s || ensureInbox();
+    if (s) target.items.splice(at, 0, it); else target.items.push(it);
+    saveSermon(target); deskRender(); if (!s) toast("Saved for a sermon");
+  });
+}
+// From the Bible and the study pane: a verse number, a verse, a commentary paragraph or a note can be dragged in.
+const DRAGGABLE = "#text .vn, #dock .dce > :is(p,blockquote,ul,ol,div), #dock .dce, #dock .dv, #dock .dnote";
+document.addEventListener("pointerdown", e => { if (!deskOn()) return; const el = e.target.closest?.(DRAGGABLE); if (el && !el.draggable) el.draggable = true; }, true);
+document.addEventListener("dragstart", e => {
+  if (!deskOn()) return;
+  const el = e.target.closest?.(DRAGGABLE); if (!el) return;
+  const dt = e.dataTransfer; dt.effectAllowed = "copy";
+  if (el.matches("#text .vn")) { const vk = +el.closest(".vs").dataset.vk; let v = vk, ve = 0;
+    if (sel?.v2 && sel.vk <= vk && vk <= selEnd()) { v = sel.vk; ve = selEnd(); }
+    dt.setData("text/x-ref", `${v},${ve}`); dt.setData("text/plain", refOf(v, ve)); return; }
+  if (el.matches("#dock .dv")) { const vk = vkeyOf(cur.b, cur.c, +el.dataset.v); dt.setData("text/x-ref", `${vk},0`); dt.setData("text/plain", refOf(vk)); return; }
+  const box = el.closest(".dce, .dnote"), h = box.querySelector("h4")?.textContent.trim() || "";
+  // the words you highlighted, else the paragraph you took hold of, else the whole entry
+  const picked = String(getSelection()).trim(), part = el !== box;
+  const body = (picked && box.contains(getSelection().anchorNode) ? picked : part ? el.textContent : [...box.children].filter(n => n.tagName !== "H4").map(n => n.textContent).join(" ")).replace(/\s+/g, " ").trim().slice(0, 3000);
+  const src = box.matches(".dce") ? `${myCmts.find(c => c.id === dockCmt())?.name || "Commentary"}, on ${h}` : `My note on ${h}`;
+  dt.setData("text/x-quote", JSON.stringify({x: body.replace(/^[“"]|[”"]$/g, ""), src})); dt.setData("text/plain", body);
+});
+
+// ---------------------------------------------------------------- out of the workspace: pulpit view, print or PDF, Pages or Word
+async function sermonDoc(s){
+  const out = []; let pn = 0;
+  for (const it of s.items) {
+    if (it.k === "passage") { const vs = []; for (let x = it.v, n = 0; x <= (it.ve || it.v) && n < 400; x++, n++) { const t = await verseText(x); if (t) vs.push([vOf(x), t]); }
+      out.push({k: "passage", ref: refOf(it.v, it.ve), vs, x: it.x || ""}); continue; }
+    if (!String(it.x || "").trim()) continue;
+    out.push(it.k === "point" ? {k: "point", n: ++pn, x: it.x} : {k: it.k, x: it.x, src: it.src || ""});
+  }
+  return out;
+}
+const sermonMeta = s => [kindName(s), niceDate(s.date), s.place].filter(Boolean).join(" · ") + (s.text?.length ? ` · Text: ${s.text.map(r => refOf(r.v, r.ve)).join("; ")}` : "");
+function sermonDocHTML(s, blocks){
+  return `<h1>${esc(sermonName(s))}</h1><p class="pmeta">${esc(sermonMeta(s))}</p>` + blocks.map(b =>
+    b.k === "point" ? `<h2><span>${b.n}.</span> ${esc(b.x)}</h2>`
+    : b.k === "passage" ? `<div class="ppass"><b>${esc(b.ref)} · ${esc(verAbbr())}</b><p>${b.vs.map(([v, t]) => `<sup>${v}</sup>${esc(t)}`).join(" ")}</p>${b.x ? `<p class="pc">${esc(b.x)}</p>` : ""}</div>`
+    : b.k === "quote" ? `<blockquote>“${esc(b.x)}”${b.src ? `<cite>— ${esc(b.src)}</cite>` : ""}</blockquote>`
+    : `<p>${b.k !== "note" ? `<em class="tag">${esc(SERM_TYPE[b.k] || "")}</em>` : ""}${esc(b.x).replace(/\n/g, "<br>")}</p>`).join("");
+}
+async function openPulpit(s){
+  const blocks = await sermonDoc(s);
+  let fs = LS.get("kjvmark.pulpitfs", 30);
+  const el = document.createElement("div"); el.id = "pulpit"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Pulpit view"); el.tabIndex = -1;
+  el.innerHTML = `<div class="pctl"><button class="btn sm" data-pf="-1" aria-label="Smaller text">A−</button><button class="btn sm" data-pf="1" aria-label="Larger text">A+</button><button class="btn sm pri" data-pf="x">Done</button></div><div class="sdoc">${sermonDocHTML(s, blocks)}</div>`;
+  const setFs = () => el.style.setProperty("--pfs", fs + "px"); setFs();
+  document.body.append(el); el.focus();
+  const key = e => { e.stopPropagation(); if (e.key === "Escape") close(); };
+  const close = () => { el.remove(); removeEventListener("keydown", key, true); };
+  addEventListener("keydown", key, true);
+  el.onclick = e => { const b = e.target.closest("[data-pf]"); if (!b) return; if (b.dataset.pf === "x") return close(); fs = Math.min(72, Math.max(16, fs + 2 * b.dataset.pf)); LS.set("kjvmark.pulpitfs", fs); setFs(); };
+}
+async function printSermon(s){
+  const blocks = await sermonDoc(s);
+  $("#printout")?.remove();
+  const el = document.createElement("div"); el.id = "printout"; el.innerHTML = `<div class="sdoc">${sermonDocHTML(s, blocks)}</div>`;
+  document.body.append(el); document.documentElement.classList.add("printing");
+  const done = () => { el.remove(); document.documentElement.classList.remove("printing"); removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  setTimeout(() => { try { print(); } catch { done(); toast("Printing isn't allowed here."); } }, 60);
+}
+const rtfEsc = t => String(t).replace(/[\\{}]/g, m => "\\" + m).replace(/\r?\n/g, "\\line ").replace(/[^\x00-\x7f]/g, c => { const n = c.charCodeAt(0); return `\\u${n > 32767 ? n - 65536 : n}?`; });
+async function saveRTF(s){
+  const blocks = await sermonDoc(s), P = (fmt, t) => `{\\pard${fmt} ${t}\\par}\n`;
+  let r = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\froman Georgia;}{\\f1\\fswiss Helvetica;}}{\\colortbl;\\red90\\green90\\blue90;}\\paperw12240\\paperh15840\\margl1440\\margr1440\\margt1200\\margb1200\\f0\\fs24\n";
+  r += P("\\sa80\\b\\fs40", rtfEsc(sermonName(s))) + P("\\sa320\\f1\\fs18\\cf1", rtfEsc(sermonMeta(s)));
+  for (const b of blocks) {
+    if (b.k === "point") r += P("\\sb280\\sa100\\keepn\\b\\fs30", rtfEsc(`${b.n}. ${b.x}`));
+    else if (b.k === "passage") { r += P("\\li360\\sb60\\sa40\\keepn\\f1\\b\\fs18\\cf1", rtfEsc(`${b.ref} · ${verAbbr()}`)) + P("\\li360\\sa120\\fs23", b.vs.map(([v, t]) => `{\\super ${v}}${rtfEsc(t)}`).join(" ")); if (b.x) r += P("\\li360\\sa140", rtfEsc(b.x)); }
+    else if (b.k === "quote") { r += P("\\li720\\ri360\\sa60\\i", rtfEsc(`“${b.x}”`)); if (b.src) r += P("\\li720\\sa160\\f1\\fs18\\cf1", rtfEsc(`— ${b.src}`)); }
+    else r += P("\\sa140", (b.k !== "note" ? `{\\b ${rtfEsc(SERM_TYPE[b.k] || "")}. }` : "") + rtfEsc(b.x));
+  }
+  r += "}";
+  const name = (sermonName(s).replace(/[\\/:*?"<>|]+/g, "").trim() || kindName(s)) + ".rtf";
+  try { const dl = await window.claude?.use?.("downloads"); if (dl) { await dl.save({filename: name, data: r}); toast(`Saved “${name}”. Open it in Pages, Word or TextEdit.`); return; } }
+  catch (e) { if (e?.code === "user_cancelled" || e?.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([r], {type: "application/rtf"})); a.download = name; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  toast(`Saved “${name}”. Open it in Pages, Word or TextEdit.`);
 }
 
 // ================================================================ reading plans
@@ -3725,6 +4132,7 @@ $("#where").onclick = () => openPicker();
 $("#menub").onclick = () => openMenu();
 $("#dispb").onclick = () => openDisplay();
 $("#dockb").onclick = () => toggleDock();
+$("#deskb").onclick = () => toggleDesk();
 $("#verb").onclick = () => openBibles();
 $("#searchb").onclick = () => openSearch();
 $("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
@@ -3736,7 +4144,12 @@ $("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
     if (readMode() === "pages") { if (Math.abs(dx) > 50 && Math.abs(dy) < 60) turnPage(dx < 0 ? 1 : -1); return; }
     if (Math.abs(dx) > 80 && Math.abs(dy) < 45 && sx > 24 && sx < innerWidth - 24) step(dx < 0 ? 1 : -1); }, {passive: true}); }
 addEventListener("hashchange", fromHash);
-addEventListener("keydown", e => { if ($("#layer").innerHTML || e.target.closest("input,textarea,select")) return;
+addEventListener("keydown", e => { if ($("#layer").innerHTML || e.target.closest("input,textarea,select,[contenteditable]")) return;
+  if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === "/") { e.preventDefault(); return openSearch(); }
+    if ((e.key === "w" || e.key === "W") && deskFits()) return toggleDesk();
+    if (e.key === "p" || e.key === "P") return toggleDock();
+  }
   if (readMode() === "pages") { if (e.key === "ArrowLeft") turnPage(-1); if (e.key === "ArrowRight") turnPage(1); return; }
   if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 // ================================================================ display settings (kept on this device)
@@ -4064,7 +4477,7 @@ function dockLayout(){
 }
 // After the pane opens, closes, collapses or is resized: lay the page out again.
 function dockChanged(){
-  dockLayout(); dockHead();
+  dockLayout(); deskLayout(); dockHead();
   if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); }
   if ($("#pop").innerHTML) placePop(true);
   dockSync();
@@ -4454,7 +4867,7 @@ function openCommentaries(){
     draw(); if (!DK.open) toggleDock(true); DK.tab = "cmt"; dockSave(); dockKey = ""; dockHead(); dockSync();
   };
 }
-addEventListener("resize", () => { if (DK.open) dockChanged(); });
+addEventListener("resize", () => { if (DK.open) dockChanged(); const was = !!document.documentElement.dataset.desk; deskLayout(); if (was !== deskOn()) deskRender(false); });
 let dockScrollRaf = 0;
 addEventListener("scroll", () => { if (!DK.open || DK.min || dockScrollRaf) return; dockScrollRaf = requestAnimationFrame(() => { dockScrollRaf = 0; dockSync(); }); }, {passive: true});
 
@@ -4878,6 +5291,7 @@ async function start(hot){
   if (PAR && !VERS.some(v => v.id === PAR)) PAR = "";
   renderVerLabel(); autoDownload(); loadMyFonts();
   dockLayout(); dockHead(); loadMyCmts().then(() => { dockKey = ""; dockSync(); });
+  deskWire(); deskLayout(); deskRender(false);
   if (OFFLINE) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.storage?.persist?.().catch?.(() => {}); } catch {} }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
