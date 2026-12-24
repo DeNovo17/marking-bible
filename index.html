@@ -1705,8 +1705,13 @@ $("#text").addEventListener("click", e => {
   const pin = e.target.closest(".pin");
   if (pin) { if (pin.dataset.note) openNote(notes.find(n => n.id === pin.dataset.note)); else if (pin.dataset.chain) openChain(+pin.dataset.chain); return; }
   const vn = e.target.closest(".vn"); if (vn) { verseTap(+vn.closest(".vs").dataset.v); return; }
-  if (!getSelection().isCollapsed) return;   // the end of a drag-selection, handled by fromNative
-  const w = e.target.closest(".w"); if (!w) return;
+  const w = e.target.closest(".w");
+  const gs = getSelection();
+  if (!gs.isCollapsed) {   // text is selected: a tap inside it opens the menu for it; a tap elsewhere starts over with that word
+    if (!w || (gs.rangeCount && gs.getRangeAt(0).intersectsNode(w))) { clearTimeout(selTimer); fromNative(true); return; }
+    gs.removeAllRanges();
+  }
+  if (!w) return;
   nativeSel = false;
   const host = w.closest("[data-v]"); const v = +host.dataset.v, i = +w.dataset.i, seg = w.dataset.seg ? 1 : 0, vk = vkeyOf(cur.b, cur.c, v);
   if (pick) {
@@ -1754,15 +1759,17 @@ function verseTap(v){
   selectRange(v, 0, v, lastWord(v), {whole: true});
 }
 // Drag-selecting text (or long-press handles on a phone) selects those words.
+// On a phone the finger can stay "down" for a long-press, and iOS doesn't always say when it lifts, so only a mouse
+// button held down waits; a touch selection opens the menu once the handles stop moving.
 let nativeSel = false, selTimer = 0, pointerDown = false;
-document.addEventListener("pointerdown", () => pointerDown = true, true);
+document.addEventListener("pointerdown", e => pointerDown = e.pointerType === "mouse", true);
 document.addEventListener("pointerup", () => { pointerDown = false; clearTimeout(selTimer); selTimer = setTimeout(fromNative, 60); }, true);
 document.addEventListener("pointercancel", () => pointerDown = false, true);
 document.addEventListener("selectionchange", () => { clearTimeout(selTimer); selTimer = setTimeout(fromNative, 400); });
-function fromNative(){
+function fromNative(force){
   const gs = getSelection();
   if (!gs || gs.isCollapsed || !gs.rangeCount) { if (nativeSel) { nativeSel = false; if ($("#pop").innerHTML) closePop(); } return; }
-  if (pointerDown || (pick && pick.kind !== "list") || $("#layer").innerHTML) return;
+  if ((pointerDown && !force) || (pick && pick.kind !== "list") || $("#layer").innerHTML) return;
   const r = gs.getRangeAt(0), host = $("#text");
   if (!host.contains(r.commonAncestorContainer)) return;
   let ws = [...host.querySelectorAll(".vs .w")].filter(w => r.intersectsNode(w));
