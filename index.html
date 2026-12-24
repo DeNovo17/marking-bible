@@ -539,8 +539,7 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pacts{display:flex;gap:2px;border-top:1px solid var(--line);padding:3px 2px 0}
 .pacts button{flex:1 1 0;background:none;border:0;border-radius:8px;min-height:46px;min-width:46px;padding:2px 2px;font-size:11.5px;font-weight:500;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 .pacts button:hover{background:var(--panel)}
-.pa .pacts{flex-wrap:wrap;row-gap:2px}
-.pa .pacts button{flex:1 0 calc(16.66% - 2px);max-width:calc(25% - 2px)}
+.pa .pacts.p2{border-top:0;padding-top:2px}
 .pacts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:3px;right:calc(50% - 18px);background:var(--accent);color:var(--bg);border-radius:8px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px}
 .pl{padding:10px 14px 6px;width:min(380px,calc(100vw - 16px))}
@@ -1923,7 +1922,7 @@ function openPop(){
       + (keys.length && modes.length > 1 ? `<div class="pmode"><select id="pmode" aria-label="What to mark">${modes.map(([v, l]) => `<option value="${esc(v)}"${v === modeVal ? " selected" : ""}>Mark: ${esc(l)}</option>`).join("")}</select>
           <select id="pscope" aria-label="Where"${applyMode === "word" ? " hidden" : ""}>${SCOPES.map(([v, l]) => `<option value="${v}"${applyScope === v ? " selected" : ""}>${v === "book" ? esc(bookName(cur.b)) + " only" : l}</option>`).join("")}</select></div>` : "")
       + (on.size || conns.length ? `<p class="phint">Marks with × are already here. Tap one to remove it.</p>` : "")
-      + `</div><div class="pacts">${acts.join("")}</div></div>`;
+      + `</div>${acts.length > 5 ? `<div class="pacts">${acts.slice(0, Math.ceil(acts.length / 2)).join("")}</div><div class="pacts p2">${acts.slice(Math.ceil(acts.length / 2)).join("")}</div>` : `<div class="pacts">${acts.join("")}</div>`}</div>`;
   }
   if (long) {
     h += `<div class="pl" role="region" aria-label="Selection"><div class="row" style="gap:6px"><b style="flex:1;font:600 17px var(--tf)">${esc(refOf(sel.vk, multi ? selEnd() : 0))}</b></div>
