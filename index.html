@@ -800,7 +800,11 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 {
 // ================================================================ basics
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s).replace(/\u200B /g, "\u200B").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Words joined by a dash ("said—and") are split into two words when a book loads: the first keeps the dash and ends in an
+// invisible break (U+200B), and the space after it is never shown. unJ takes it out of plain text; joinJ out of built HTML.
+const unJ = t => String(t).replace(/\u200B ?/g, "");
+const joinJ = h => h.replace(/\u200B((?:<\/[a-z]+>)*) /g, "\u200B$1");
 const LS = {get(k, d){try{const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v)}catch{return d}},
             set(k, v){try{localStorage.setItem(k, JSON.stringify(v)); return true}catch{return false}}};
 const PALETTE = [["#7b3fa0","Purple"],["#1f5fbf","Blue"],["#3a9ad9","Sky"],["#138a8a","Teal"],["#2e8b57","Green"],["#e8c21a","Yellow"],
@@ -992,11 +996,55 @@ const bookCache = new Map(), bookDone = new Map();
 const loadBook = (b, ver = VER) => {
   const key = ver + ":" + b;
   if (!bookCache.has(key)) bookCache.set(key, (isUserVer(ver) ? userBook(ver, b) : fetch(`data/${ver}/${b}.json`).then(r => { if (!r.ok) throw new Error("load " + b); return r.json(); }))
-    .then(d => { bookDone.set(key, d); return d; })
+    .then(d => { splitDashes(d, ver, b); bookDone.set(key, d); fixWords(ver, b); return d; })
     .catch(e => { bookCache.delete(key); throw e; }));
   return bookCache.get(key);
 };
 const bookNow = (b, ver) => bookDone.get(ver + ":" + b);
+// ver:vk → [S, E]: for each word of the verse as it came (split at spaces), its first and last word now.
+const wordMaps = new Map();
+function splitDashes(d, ver, b){
+  (d?.c || []).forEach((ch, ci) => (ch || []).forEach(vo => {
+    if (!vo || typeof vo.t !== "string" || !/[—―](?=[^\s\u200B])/.test(vo.t)) return;
+    const S = [], E = [], out = [];
+    for (const w of vo.t.split(" ")) {
+      const parts = w.split(/(?<=[—―])(?=[^\s\u200B])/);
+      S.push(out.length); parts.forEach((p, j) => out.push(j < parts.length - 1 ? p + "\u200B" : p)); E.push(out.length - 1);
+    }
+    vo.t = out.join(" ");
+    const rg = x => { if (Array.isArray(x) && typeof x[0] === "number") { x[0] = S[x[0]] ?? x[0]; if (typeof x[1] === "number") x[1] = E[x[1]] ?? x[1]; } };
+    for (const k of ["g", "f", "j"]) if (Array.isArray(vo[k])) vo[k].forEach(rg);
+    if (Array.isArray(vo.n)) vo.n.forEach(x => { if (Array.isArray(x) && typeof x[0] === "number") x[0] = E[x[0]] ?? x[0]; });
+    wordMaps.set(ver + ":" + vkeyOf(b, ci + 1, vo.v), [S, E]);
+  }));
+}
+// Your marks, connections, notes and list items saved before that split are moved onto the new word positions once;
+// "w: 2" says an item is on the new positions (only items in a verse that was split carry it).
+const wmap = (ver, vk) => wordMaps.get(ver + ":" + vk);
+function moveWords(ver, x, ends){   // ends: [[vkField, field, "S"|"E"], ...]; returns true if it moved anything
+  if (!x || x.w === 2) return false;
+  let hit = false;
+  for (const [vf, f, which] of ends) { const m = typeof x[vf] === "number" && typeof x[f] === "number" ? wmap(ver, x[vf]) : null; if (!m) continue; const n = (which === "S" ? m[0] : m[1])[x[f]]; if (n != null) x[f] = n; hit = true; }
+  if (hit) x.w = 2; return hit;
+}
+const NOTE_ENDS = [["v", "s", "S"], ["v", "e", "E"], ["ve", "ee", "E"]];
+function fixWords(ver, b){
+  if (!wordMaps.size) return;
+  const id = bkid(b, ver), inB = vk => typeof vk === "number" && bOf(vk) === b;
+  if ((marks[id] || []).some(m => inB(m.v) && moveWords(ver, m, [["v", "s", "S"], ["v", "e", "E"]])) ) saveBook("marks", id);
+  let lk = false; for (const l of links[id] || []) { if (l.w === 2) continue; const t = {...l.a, w: 0}, u = {...l.b, w: 0}; const a = moveWords(ver, t, [["v", "s", "S"], ["v", "e", "E"]]), z = moveWords(ver, u, [["v", "s", "S"], ["v", "e", "E"]]);
+    if (a || z) { l.a.s = t.s; l.a.e = t.e; l.b.s = u.s; l.b.e = u.e; l.w = 2; lk = true; } }
+  if (lk) saveBook("links", id);
+  for (const n of notes) {
+    if (trOf(n) !== ver) continue; let ch = false;
+    if (!n.list && inB(n.v)) ch = moveWords(ver, n, NOTE_ENDS);
+    for (const it of n.list?.items || []) if (!it.h && inB(it.v)) ch = moveWords(ver, it, NOTE_ENDS) || ch;
+    if (ch) saveItem("notes", n);
+  }
+}
+const fixAllWords = () => { for (const k of bookDone.keys()) { const i = k.lastIndexOf(":"); fixWords(k.slice(0, i), +k.slice(i + 1)); } };
+// a new item in a split verse is on the new positions already
+function stampWords(ver, x, ends){ if (x && x.w !== 2 && ends.some(([vf]) => typeof x[vf] === "number" && wmap(ver, x[vf]))) x.w = 2; }
 // marks and connections sit on word positions, which differ between versions, so each version keeps its own
 const bkid = (b, ver = VER) => "b" + b + (ver === "kjv" ? "" : "_" + ver);
 const trOf = x => x?.tr || "kjv";
@@ -1056,6 +1104,7 @@ function queued(path, fn){
   });
 }
 function saveItem(coll, obj){
+  if (coll === "notes" && wordMaps.size && obj) { const ver = trOf(obj); if (!obj.list) stampWords(ver, obj, [["v"], ["ve"]]); for (const it of obj.list?.items || []) if (!it.h) stampWords(ver, it, [["v"], ["ve"]]); }
   if (coll === "notes" && DK.open && DK.tab === "notes") { dockKey = ""; setTimeout(dockSync); }
   if (store.mode === "db") { const body = JSON.parse(JSON.stringify(obj)); delete body.id; queued(coll + obj.id, () => store.base.collection(coll).doc(obj.id).set(body)); }
   else saveLocal();
@@ -1067,6 +1116,8 @@ function dropItem(coll, id){
 }
 function saveBook(coll, b){
   const id = typeof b === "string" ? b : bkid(b), map = coll === "marks" ? marks : links, items = map[id] || [];
+  if (wordMaps.size) { const ver = id.includes("_") ? id.split("_")[1] : "kjv";
+    for (const x of items) { if (coll === "marks") stampWords(ver, x, [["v"]]); else if (x?.a && x?.b && x.w !== 2 && (wmap(ver, x.a.v) || wmap(ver, x.b.v))) x.w = 2; } }
   if (store.mode === "db") { const ref = store.base.collection(coll).doc(id); queued(coll + id, () => items.length ? ref.set({items}) : ref.delete()); }
   else saveLocal();
 }
@@ -1085,7 +1136,7 @@ function useLocal(){
   sermons = (Array.isArray(d.sermons) ? d.sermons : []).filter(x => Array.isArray(x?.items)); sortSermons();
   prayers = (Array.isArray(d.prayers) ? d.prayers : []).filter(okPrayer);
   setStatus("Your work is saved in this browser only. Export a backup from Menu → Marking key.");
-  sortKeys(); sortTopics(); renderAll();
+  sortKeys(); sortTopics(); fixAllWords(); renderAll();
 }
 const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
 async function initStore(){
@@ -1101,6 +1152,7 @@ async function initStore(){
   const fail = e => { clearTimeout(slow); setStatus("Your saved marks couldn't be loaded" + (e?.code === "revoked" ? "." : ". Reload the page to try again.")); };
   const after = (name, snap) => {
     if (!snap.metadata.fromCache) got[name] = true;
+    if (name === "marks" || name === "links" || name === "notes") fixAllWords();
     if (!store.ready && ["keys", "marks", "links", "notes", "topics", "mem", "plans", "sermons"].every(n => got[n])) { store.ready = true; clearTimeout(slow); setStatus(""); }
     if (store.ready) renderAll();
   };
@@ -1277,6 +1329,7 @@ function verseHTML(b, c, vo){
     h += wrapMarked(per[i], inner, new Set((per[i - 1] || []).map(x => x.k)), new Set((per[j + 1] || []).map(x => x.k))) + (j < words.length - 1 ? " " : "");
     i = j + 1;
   }
+  h = joinJ(h);
   if (store.ready && topicsFor(vk).length) h += " " + pinHTML("chain", `data-chain="${vk}"`, "In your topics");
   return `<span class="vs" data-vk="${vk}" data-v="${vo.v}" id="v${vo.v}"><sup class="vn"${vo.v === 1 ? ` data-ch="${c}"` : ""} role="button" tabindex="0" aria-label="Select verse ${vo.v}">${vo.v}</sup>${h}</span>`;
 }
@@ -1302,7 +1355,7 @@ function buildListMarks(){
 function parVerseHTML(o){
   const words = o.t.split(" "), j = new Set();
   for (const [s, e, k] of o.f || []) if (k === "j") for (let i = s; i <= e; i++) j.add(i);
-  return words.map((w, i) => j.has(i) ? `<span class="j">${esc(w)}</span>` : esc(w)).join(" ");
+  return joinJ(words.map((w, i) => j.has(i) ? `<span class="j">${esc(w)}</span>` : esc(w)).join(" "));
 }
 // Section headings (the BSB's), shown in the KJV, the BSB and imported Bibles; Display → Verses can hide them.
 let HEADS = null, headsP = null;
@@ -1908,7 +1961,7 @@ function selText(){
     const ws = (sel.seg ? vo.s : vo.t).split(" ");
     out.push(ws.slice(v === sel.v ? sel.s : 0, (v === (sel.v2 || sel.v) ? (sel.v2 ? sel.e2 : sel.e) : ws.length - 1) + 1).join(" "));
   }
-  return out.join(" ");
+  return unJ(out.join(" "));
 }
 function openPop(){
   const vo = verseObj(sel.v); if (!vo) return;
@@ -2151,7 +2204,7 @@ function ruleText(r){
 }
 
 // ================================================================ connections (compare / contrast lines)
-function endText(end){ const vo = (chapterData?.c[cOf(end.v) - 1] || []).find(x => x.v === vOf(end.v)); return vo ? vo.t.split(" ").slice(end.s, end.e + 1).join(" ").replace(/[.,;:!?]+$/, "") : ""; }
+function endText(end){ const vo = (chapterData?.c[cOf(end.v) - 1] || []).find(x => x.v === vOf(end.v)); return vo ? unJ(vo.t.split(" ").slice(end.s, end.e + 1).join(" ")).replace(/[.,;:!?]+$/, "") : ""; }
 const linkSummary = l => `“${endText(l.a)}” and “${endText(l.b)}”`;
 let lastLink = LS.get("kjvmark.link", {color: "#1f5fbf", shape: "circle", line: "solid"});
 function openLinkEditor(d){
@@ -2295,7 +2348,7 @@ function itemFromRange(v1, s1, v2, e2){
   const vk1 = vkeyOf(cur.b, cur.c, v1), it = {v: vk1, s: s1, e: v1 === v2 ? e2 : lastWord(v1)};
   if (v2 !== v1) { it.ve = vkeyOf(cur.b, cur.c, v2); it.ee = e2; }
   const words = []; for (let v = v1; v <= v2; v++) { const ws = (verseObj(v)?.t || "").split(" "); words.push(...ws.slice(v === v1 ? s1 : 0, (v === v2 ? e2 : ws.length - 1) + 1)); }
-  it.label = words.join(" ").replace(/^[(]/, "").replace(/[.,;:!?)]+$/, "");
+  it.label = unJ(words.join(" ")).replace(/^[(]/, "").replace(/[.,;:!?)]+$/, "");
   return it;
 }
 function saveList(n){
@@ -2871,7 +2924,7 @@ function showResults(box, hits, title){
   let shown = 0;
   const more = () => {
     const chunk = hits.slice(shown, shown + 200); shown += chunk.length;
-    box.querySelector("#rl").insertAdjacentHTML("beforeend", chunk.map(hh => `<button class="res" data-go="${hh.vk}"><b>${esc(refOf(hh.vk))}</b><span>${hh.vo.t.split(" ").map((w, i) => hh.on?.[i] ? `<mark>${esc(w)}</mark>` : esc(w)).join(" ")}</span></button>`).join(""));
+    box.querySelector("#rl").insertAdjacentHTML("beforeend", chunk.map(hh => `<button class="res" data-go="${hh.vk}"><b>${esc(refOf(hh.vk))}</b><span>${joinJ(hh.vo.t.split(" ").map((w, i) => hh.on?.[i] ? `<mark>${esc(w)}</mark>` : esc(w)).join(" "))}</span></button>`).join(""));
     box.querySelector("#rm").hidden = shown >= hits.length;
   };
   box.innerHTML = `<p class="lab">${title}</p><div id="rl"></div><button class="btn sm" id="rm" hidden>Show more</button>`;
@@ -3718,7 +3771,7 @@ async function printSermon(s){
   addEventListener("afterprint", done);
   setTimeout(() => { try { print(); } catch { done(); toast("Printing isn't allowed here."); } }, 60);
 }
-const rtfEsc = t => String(t).replace(/[\\{}]/g, m => "\\" + m).replace(/\r?\n/g, "\\line ").replace(/[^\x00-\x7f]/g, c => { const n = c.charCodeAt(0); return `\\u${n > 32767 ? n - 65536 : n}?`; });
+const rtfEsc = t => unJ(t).replace(/[\\{}]/g, m => "\\" + m).replace(/\r?\n/g, "\\line ").replace(/[^\x00-\x7f]/g, c => { const n = c.charCodeAt(0); return `\\u${n > 32767 ? n - 65536 : n}?`; });
 async function saveRTF(s){
   const blocks = await sermonDoc(s), P = (fmt, t) => `{\\pard${fmt} ${t}\\par}\n`;
   let r = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\froman Georgia;}{\\f1\\fswiss Helvetica;}}{\\colortbl;\\red90\\green90\\blue90;}\\paperw12240\\paperh15840\\margl1440\\margr1440\\margt1200\\margb1200\\f0\\fs24\n";
@@ -4701,7 +4754,7 @@ async function dockRender(){
     body.innerHTML = here.map(n => {
       const v = bOf(n.v) === b && cOf(n.v) === c ? vOf(n.v) : 1, ve = n.ve && bOf(n.ve) === b && cOf(n.ve) === c ? vOf(n.ve) : n.ve ? 999 : v;
       let q = "";
-      if (!n.list && trOf(n) === VER && !n.ve) { const vo = vs.find(x => x.v === v); if (vo && n.s != null) q = vo.t.split(" ").slice(n.s, (n.e ?? n.s) + 1).join(" "); }
+      if (!n.list && trOf(n) === VER && !n.ve) { const vo = vs.find(x => x.v === v); if (vo && n.s != null) q = unJ(vo.t.split(" ").slice(n.s, (n.e ?? n.s) + 1).join(" ")); }
       const t = n.list ? `List · ${n.list.title || "Untitled"} (${(n.list.items || []).length})` : String(n.text || "").slice(0, 400) + (String(n.text || "").length > 400 ? "…" : "");
       return `<div class="dnote" data-dnote="${esc(n.id)}" data-v="${v}" data-ve="${ve}"><h4>${esc(refOf(n.v, n.ve))}${trOf(n) !== VER ? ` · ${esc(verAbbr(trOf(n)))}` : ""}</h4>${q ? `<p class="q">“${esc(q.replace(/^[“"‘(]+|[”"’),.;:!?]+$/g, ""))}”</p>` : ""}<p>${esc(t) || '<span class="hint">(empty)</span>'}</p></div>`;
     }).join("");
