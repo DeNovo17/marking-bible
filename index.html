@@ -4937,6 +4937,8 @@ function cleanHTML(html){
 }
 const textHTML = t => String(t).replace(/\r/g, "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
   .map(p => "<p>" + esc(p).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<i>$2</i>").replace(/\n/g, "<br>") + "</p>").join("");
+// e-Sword's comments: RTF in older files, HTML (with <ref>John 3:16</ref> tags) in newer ones
+const eswHTML = x => /^\s*\{\\rtf|\\par\b|\\pard\b/.test(x) ? rtfHTML(x) : /<[a-z][\w-]*[\s>\/]/i.test(x) ? cleanHTML(x) : rtfHTML(x);
 // e-Sword keeps its comments as RTF: keep the words, paragraphs, bold and italics.
 function rtfHTML(rtf){
   let out = "", depth = 0, skip = [], b = false, i = false, uc = 1, pend = 0;
@@ -4999,14 +5001,14 @@ async function parseCommentary(file){
           .map(r => [MYBIBLE_BOOKS.indexOf(r[0]) + 1, r[1], r[2] || 0, r[3] || r[1], r[4] || r[2] || 0, cleanHTML(r[5] || "")]);
       } else if (tables.has("verses") && cols("verses").has("chapterbegin")) {   // e-Sword's older .cmtx: Books, Chapters, Verses
         if (tables.has("details")) { const r = db.exec("SELECT * FROM details LIMIT 1")[0]; if (r) { const o = Object.fromEntries(r.columns.map((c, i) => [c.toLowerCase(), r.values[0][i]])); const d = String(o.description || "").trim(); meta.name = o.title || (d && d.length <= 80 ? d : o.abbreviation) || name; if (d.length > 80) meta.about = esc(d); } }
-        if (tables.has("books")) rows.push(...all("SELECT Book, Comments FROM Books").map(r => [r[0], 1, 0, 1, 0, rtfHTML(String(r[1] || ""))]));
-        if (tables.has("chapters")) rows.push(...all("SELECT Book, Chapter, Comments FROM Chapters").map(r => [r[0], r[1], 0, r[1], 0, rtfHTML(String(r[2] || ""))]));
-        rows.push(...all("SELECT Book, ChapterBegin, VerseBegin, ChapterEnd, VerseEnd, Comments FROM Verses").map(r => [r[0], r[1], r[2] || 0, r[3] || r[1], r[4] || r[2] || 0, rtfHTML(String(r[5] || ""))]));
+        if (tables.has("books")) rows.push(...all("SELECT Book, Comments FROM Books").map(r => [r[0], 1, 0, 1, 0, eswHTML(String(r[1] || ""))]));
+        if (tables.has("chapters")) rows.push(...all("SELECT Book, Chapter, Comments FROM Chapters").map(r => [r[0], r[1], 0, r[1], 0, eswHTML(String(r[2] || ""))]));
+        rows.push(...all("SELECT Book, ChapterBegin, VerseBegin, ChapterEnd, VerseEnd, Comments FROM Verses").map(r => [r[0], r[1], r[2] || 0, r[3] || r[1], r[4] || r[2] || 0, eswHTML(String(r[5] || ""))]));
       } else if (tables.has("versecommentary") || tables.has("chaptercommentary") || tables.has("bookcommentary")) {   // e-Sword
-        if (tables.has("details")) { const r = db.exec("SELECT * FROM details LIMIT 1")[0]; if (r) { const o = Object.fromEntries(r.columns.map((c, i) => [c.toLowerCase(), r.values[0][i]])); meta.name = o.title || o.abbreviation || name; meta.about = o.description ? rtfHTML(String(o.description)) : ""; } }
-        if (tables.has("bookcommentary")) rows.push(...all("SELECT Book, Comments FROM BookCommentary").map(r => [r[0], 1, 0, 1, 0, rtfHTML(String(r[1] || ""))]));
-        if (tables.has("chaptercommentary")) rows.push(...all("SELECT Book, Chapter, Comments FROM ChapterCommentary").map(r => [r[0], r[1], 0, r[1], 0, rtfHTML(String(r[2] || ""))]));
-        if (tables.has("versecommentary")) rows.push(...all("SELECT Book, ChapterBegin, VerseBegin, ChapterEnd, VerseEnd, Comments FROM VerseCommentary").map(r => [r[0], r[1], r[2] || 0, r[3] || r[1], r[4] || r[2] || 0, rtfHTML(String(r[5] || ""))]));
+        if (tables.has("details")) { const r = db.exec("SELECT * FROM details LIMIT 1")[0]; if (r) { const o = Object.fromEntries(r.columns.map((c, i) => [c.toLowerCase(), r.values[0][i]])); meta.name = o.title || o.abbreviation || name; const ab = String(o.description || o.information || ""); meta.about = ab && !/^\s*(<p>)?\s*CMTS\s*(<\/p>)?\s*$/i.test(ab) ? eswHTML(ab) : ""; } }
+        if (tables.has("bookcommentary")) rows.push(...all("SELECT Book, Comments FROM BookCommentary").map(r => [r[0], 1, 0, 1, 0, eswHTML(String(r[1] || ""))]));
+        if (tables.has("chaptercommentary")) rows.push(...all("SELECT Book, Chapter, Comments FROM ChapterCommentary").map(r => [r[0], r[1], 0, r[1], 0, eswHTML(String(r[2] || ""))]));
+        if (tables.has("versecommentary")) rows.push(...all("SELECT Book, ChapterBegin, VerseBegin, ChapterEnd, VerseEnd, Comments FROM VerseCommentary").map(r => [r[0], r[1], r[2] || 0, r[3] || r[1], r[4] || r[2] || 0, eswHTML(String(r[5] || ""))]));
       } else throw new Error("This database isn't a commentary I can read.");
       return {...meta, rows};
     } catch (e) { throw /not a database|encrypted|malformed/i.test(e.message) ? new Error("This file is locked or damaged, so it can't be read.") : e; }
