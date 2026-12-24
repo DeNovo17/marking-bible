@@ -405,6 +405,8 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 #histbar[hidden]{display:none}
 #histbar button{pointer-events:auto;display:flex;align-items:center;gap:4px;max-width:46vw;min-height:40px;padding:6px 14px 6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;box-shadow:0 3px 14px #0002;opacity:.94}
 #histbar #hfwd{padding:6px 10px 6px 14px}
+#histbar #hback{opacity:1;border-color:var(--accent);font-weight:600;max-width:62vw}
+#histbar:has(#hserm,#hsearch) #hback{max-width:28vw}
 #histbar #hserm{margin:0 auto;padding:6px 14px;max-width:44vw}
 #histbar:has(#hserm) > i,#histbar:has(#hsearch) > i{flex:1}
 #histbar #hsearch{margin:0 auto;padding:6px 14px;max-width:52vw}
@@ -579,8 +581,10 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 header,#bnav,#histbar{transition:transform .22s ease,opacity .22s ease}
 :root.bare header{transform:translateY(-105%);opacity:0;pointer-events:none}
 :root.bare #bnav{transform:translateY(105%);opacity:0;pointer-events:none}
-:root.bare #histbar,:root.bare #status{opacity:0;pointer-events:none!important}
-:root.bare #histbar *{pointer-events:none!important}
+:root.bare #histbar:not(:has(#hback)),:root.bare #status{opacity:0;pointer-events:none!important}
+:root.bare #histbar:not(:has(#hback)) *{pointer-events:none!important}
+:root.bare #histbar:has(#hback) > :not(#hback){opacity:0;pointer-events:none!important}
+:root.bare #histbar{transform:none!important}
 
 /* ---- the bar at the bottom: previous chapter, the parallel pane, next chapter */
 body{--bnavh:calc(58px + env(safe-area-inset-bottom,0px))}
@@ -1571,6 +1575,17 @@ function readingSpot(){
   else for (const x of document.querySelectorAll("#text .vs")) { const r = x.getClientRects()[0]; if (r && r.top >= top - 4) { v = +x.dataset.v; break; } }
   return vkeyOf(cur.b, cur.c, v > 1 ? v : 0);
 }
+// The verse you last touched, so Back returns to the verse a reference was followed from (if it's still on screen).
+let lastTap = null;
+document.addEventListener("pointerdown", e => { const vs = e.target.closest?.("#text .vs"); if (vs && chapterData) lastTap = {vk: vkeyOf(cur.b, cur.c, +vs.dataset.v), t: Date.now()}; }, {capture: true, passive: true});
+function jumpOrigin(){
+  if (lastTap && Date.now() - lastTap.t < 600000 && bOf(lastTap.vk) === cur.b && cOf(lastTap.vk) === cur.c) {
+    const el = document.getElementById("v" + vOf(lastTap.vk)), r = el?.getBoundingClientRect();
+    if (r && r.bottom > 0 && r.top < innerHeight && (readMode() !== "pages" || [...el.getClientRects()].some(q => q.left >= 0 && q.left < innerWidth))) return lastTap.vk;
+  }
+  return readingSpot();
+}
+const onScreen = v => { const el = document.getElementById("v" + v); if (!el) return false; const r = el.getBoundingClientRect(); return r.bottom > $("header").getBoundingClientRect().bottom && r.top < innerHeight - 60 && (readMode() !== "pages" || [...el.getClientRects()].some(q => q.left >= 0 && q.left < innerWidth)); };
 function saveHist(){ if (hist.length > 60) { hi -= hist.length - 60; hist = hist.slice(-60); } LS.set("kjvmark.hist", hist); LS.set("kjvmark.hi", hi); renderHistBar(); }
 function histJump(b, c, v){
   const to = vkeyOf(b, c, v || 0);
@@ -1578,8 +1593,10 @@ function histJump(b, c, v){
     if (!(hi >= 0 && bOf(hist[hi]) === b && cOf(hist[hi]) === c)) { hist = hist.slice(0, hi + 1); hist.push(to); hi = hist.length - 1; }
     saveHist(); return;
   }
-  if (cur.b === b && cur.c === c) return;   // a verse in the chapter you're in isn't a jump
-  if (hi >= 0) hist[hi] = readingSpot(); else { hist = [readingSpot()]; hi = 0; }
+  if (cur.b === b && cur.c === c && (!v || onScreen(v))) return;   // a verse you can already see isn't a jump; one further along this chapter is
+  const from = jumpOrigin();
+  if (from === to) return;
+  if (hi >= 0) hist[hi] = from; else { hist = [from]; hi = 0; }
   hist = hist.slice(0, hi + 1); hist.push(to); hi++; saveHist();
 }
 function histGo(d){
@@ -1587,6 +1604,7 @@ function histGo(d){
   hist[hi] = readingSpot(); hi = n; saveHist();
   const vk = hist[hi]; if ($("#pop").innerHTML) closePop();
   if (readMode() === "pages") pageAfterLoad = 0;
+  if (!vOf(vk) && bOf(vk) === cur.b && cOf(vk) === cur.c) { if (readMode() === "pages") showPage(0); else window.scrollTo(0, 0); return; }
   go(bOf(vk), cOf(vk), vOf(vk), null, {hist: true, quiet: true});
 }
 const shortRef = vk => { const b = bOf(vk), nm = innerWidth < 430 && bookName(b).length > 9 ? bk(b)[2] : (b === 19 ? "Psalm" : bookName(b)); return `${nm} ${cOf(vk)}${vOf(vk) ? ":" + vOf(vk) : ""}`; };
@@ -1594,7 +1612,7 @@ function renderHistBar(){
   const bar = $("#histbar"); if (!bar) return;
   const back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
   const live = store.ready ? liveSermon() : null;
-  bar.innerHTML = (back ? `<button id="hback" aria-label="Back to ${esc(refOf(back))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>${esc(shortRef(back))}</span></button>` : "<i></i>")
+  bar.innerHTML = (back ? `<button id="hback" aria-label="Back to ${esc(refOf(back))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>${live || (searchBack && lastSearch) ? "" : "Back to "}${esc(shortRef(back))}</span></button>` : "<i></i>")
     + (live ? `<button id="hserm" aria-label="Back to your sermon notes"><span class="dot"></span><span>${esc(sermonName(live))}</span></button>`
        : searchBack && lastSearch ? `<button id="hsearch" aria-label="Back to the search results"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span>“${esc(lastSearch.raw)}” results</span></button>` : "")
     + (fwd ? `<button id="hfwd" aria-label="Forward to ${esc(refOf(fwd))}"><span>${esc(shortRef(fwd))}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : "<i></i>");
