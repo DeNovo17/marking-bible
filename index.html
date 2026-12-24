@@ -297,6 +297,7 @@ mark{background:light-dark(#c79a3b55,#c79a3b66);color:inherit;border-radius:2px}
 .grid.ch{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0004}
 .toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:36px}
+.sronly{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #pickbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bar);color:var(--barink);padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px}
 #pickbar:empty{display:none}
 .lbar{flex:1;min-width:0;display:grid;gap:6px}
@@ -955,8 +956,10 @@ const ICON = {
   chain: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
 };
 let toastTimer;
+// Pop-up notices are off unless turned on in Display → Text; a screen reader still hears them.
 function toast(msg, undo){
   const box = $("#toastbox");
+  if (LS.get("kjvmark.notices", false) !== true) { box.innerHTML = `<div class="sronly" role="status">${esc(msg)}</div>`; clearTimeout(toastTimer); toastTimer = setTimeout(() => box.innerHTML = "", 3000); return; }
   box.innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? '<button id="undo">Undo</button>' : ""}</div>`;
   if (undo) $("#undo").onclick = () => { box.innerHTML = ""; undo(); };
   clearTimeout(toastTimer); toastTimer = setTimeout(() => box.innerHTML = "", undo ? 7000 : 3500);
@@ -4422,7 +4425,9 @@ function openDisplay(openRow){
       <p class="lab" style="margin-top:12px">Paragraphs begin</p>${radios("dpstart", [["space", "With a space above"], ["indent", "Indented, like a book"]], D.pstart)}
       <p class="lab" style="margin-top:12px">Alignment</p>${radios("dtalign", [["left", "Left"], ["justify", "Justified"]], D.talign)}
       <p class="lab" style="margin-top:12px">Side margins</p>${radios("dpad", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]], D.pad)}
-      <p class="lab" style="margin-top:12px">Chapter title</p>${radios("dttl", [["large", "Large"], ["small", "Small"]], D.ttl)}</div>
+      <p class="lab" style="margin-top:12px">Chapter title</p>${radios("dttl", [["large", "Large"], ["small", "Small"]], D.ttl)}
+      <p class="lab" style="margin-top:12px">Pop-up notices</p>${radios("dnotice", [["off", "Off"], ["on", "On, with Undo"]], LS.get("kjvmark.notices", false) === true ? "on" : "off")}
+      <p class="hint">Short messages at the bottom of the screen, such as “Mark removed” with a button to undo it.</p></div>
     <div class="sec"><p class="lab">Section headings</p>${radios("dheads", [["on", "Show"], ["off", "Hide"]], D.heads === "off" ? "off" : "on")}
       <p class="lab" style="margin-top:12px">Size</p>${radios("dhz", [["small", "Small"], ["normal", "Normal"], ["large", "Large"]], D.hz)}
       <p class="lab" style="margin-top:12px">Style</p>${radios("dhst", [["serif", "In the text's font"], ["caps", "Small capitals"], ["plain", "Text color"]], D.hst)}
@@ -4487,6 +4492,7 @@ function openDisplay(openRow){
       dvnwrap: "vnwrap", dvnw: "vnw", dvnshape: "vnshape", dvngap: "vngap", dchnum: "chnum", drefbk: "refbk", drefsep: "refsep", drefline: "refline", dpref: "pref", dntm: "ntm",
       dhz: "hz", dhst: "hst", dhal: "hal", dtalign: "talign", dpstart: "pstart", dpad: "pad", dttl: "ttl"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
+    if (t.name === "dnotice") { LS.set("kjvmark.notices", t.value === "on"); if (t.value === "on") toast("Notices are on."); return; }
     if (t.name === "dtheme") {
       const old = Object.fromEntries(COLOR_ROWS.map(r => [r[0], D[r[0]]])), had = COLOR_ROWS.some(r => hexOk(D[r[0]]));
       D.theme = t.value; COLOR_ROWS.forEach(r => D[r[0]] = ""); applyDisplay(); redraw();
