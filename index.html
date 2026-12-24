@@ -223,6 +223,46 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .chip:hover{border-color:var(--soft)}
 .sample{font:500 18px var(--tf);padding:0 .15em}
+.cmtrow{padding:8px 0;border-bottom:1px solid var(--line)}
+/* Maps */
+.dtext p{margin:0 0 8px;line-height:1.6}.dtext .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
+.dtext .dsee{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.dchips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;font:500 13px/1.3 Inter,sans-serif;min-height:34px}
+#maps{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;outline:0}
+#maps .mhd{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#maps .mhd > b{font:700 22px/1 "Crimson Pro",Georgia,serif;margin-right:4px}
+#maps .mhd .x{margin-left:auto}
+#maps .mtabs{flex-wrap:nowrap}
+#maps .mbody{flex:1;display:flex;min-height:0}
+#maps .mview{position:relative;flex:1;min-width:0;background:#cfe3ee}
+#maps #msvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#maps .mside{width:340px;flex:none;overflow:auto;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px));border-left:1px solid var(--line)}
+@media (max-width:760px){#maps .mbody{flex-direction:column}#maps .mview{flex:0 0 52%}#maps .mside{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}}
+#maps .mzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#maps .mzoom button{width:40px;height:40px;border-radius:10px;border:1px solid #0002;background:#fffe;color:#223;font:600 20px/1 Inter,sans-serif;box-shadow:0 2px 8px #0002}
+#maps .mload{position:absolute;inset:auto 0 45% 0;text-align:center}
+.msea{fill:#cfe3ee}.mland{fill:#efe6d2;stroke:#a89f88;stroke-width:.4px;vector-effect:non-scaling-stroke}
+.mlake{fill:#cfe3ee;stroke:#8fb0c4;stroke-width:.6px;vector-effect:non-scaling-stroke}
+.mriver{fill:none;stroke:#86aac2;stroke-width:1px;vector-effect:non-scaling-stroke}
+.mborder{fill:none;stroke:#b6a4b4;stroke-width:.8px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.mdot{fill:#7a6f60;opacity:.55}.mdot.c3,.mdot.c2{opacity:.8}
+.mhot{fill:#b0262e;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.msel{fill:#1f5fbf;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+.mlab text{font-family:Inter,sans-serif;fill:#3a3328;paint-order:stroke;stroke:#f4eee0;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mlab text.mtl{font-weight:700;fill:#1d1a14}
+#maps .mcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--panel)}
+#maps .mname{font:700 21px/1.2 "Crimson Pro",Georgia,serif}
+#maps .msub{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut,#777);margin:8px 0 2px}
+#maps .mcard p{margin:0 0 4px;line-height:1.6}
+#maps .mrowp{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;color:var(--ink);min-height:44px}
+#maps .mrowp.on{background:var(--panel)}
+#maps .mrowp b{font-weight:600}
+#maps .mcred{font-size:11.5px;margin-top:14px}
+#maps .mymap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+#maps .mymap.on{background:var(--panel)}
+#maps .mymap .mname{font:600 16px/1.3 Inter,sans-serif;text-align:left}
+#maps .mymap select{max-width:140px}
+
 .gcrow{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--bg)}
 .gcrow > summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px;cursor:pointer;list-style:none}
 .gcrow > summary::-webkit-details-marker{display:none}
@@ -1865,6 +1905,7 @@ function doAct(a){
   if (a === "sermon") return addSelToSermon();
   if (a === "compare") return openCompare(sel.vk, sel.v2 ? selEnd() : 0);
   if (a === "refs") return openRefs(sel.vk);
+  if (a === "map") { const i = +($("#pop [data-act=map]")?.dataset.place ?? -1); closePop(); return openMaps({place: i, tab: "ch"}); }
   if (a === "copy") { const t = `${selText()} (${refOf(sel.vk, sel.v2 ? selEnd() : 0)} ${verAbbr()})`;
     navigator.clipboard?.writeText(t).then(() => toast("Copied"), () => toast("Copying isn't allowed here. Select the text and copy it instead.")); return; }
   if (a === "mkkey") return openEditor();
@@ -1873,6 +1914,7 @@ function doAct(a){
 
 // ================================================================ the quick popover: actions above the word, Strong's below
 const PICON = {
+  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   mark: '<path d="M15.5 4.5l4 4L10 18H6v-4z"/><path d="M13 7l4 4M4 21h16"/>',
   note: '<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h6"/>',
   connect: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M7.5 13.5C9 8 15 8 16.5 13.5"/>',
@@ -2006,6 +2048,9 @@ function openPop(){
     if (on.size) acts.unshift(btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
     else if (conns.length === 1) acts.unshift(`<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
+    if (!MAPP) loadMaps().catch(() => {});
+    const placeHere = single && !sel.seg ? placeForWord(sel.vk, (vo.t.split(" ")[sel.s] || "")) : -1;
+    if (placeHere >= 0) acts.push(`<button data-act="map" data-place="${placeHere}"><svg viewBox="0 0 24 24">${PICON.map}</svg>Map</button>`);
     if (deskSermon() || liveSermon()) acts.splice(hasMark ? 1 : 0, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
@@ -3054,6 +3099,9 @@ async function openRefs(vk){
   if (hd) { let par = null;
     for (let k = vk; k >= b * 1000000 + 1000; k--) { const hs = hd[k]; if (!hs) { if (k % 1000 === 0) k -= 0; continue; } const r = hs.find(x => x[0] === "r"); if (r) par = {r: r[1], at: k}; if (hs.some(x => x[0] === "s")) break; }
     if (par) h += `<p class="lab" style="margin-top:14px">Parallel passages</p><p class="hint" style="margin:0 0 4px">For the section beginning at ${esc(refOf(par.at))}</p><p class="tskb">${refsHTML(par.r.replace(/^\(|\)$/g, ""))}</p>`; }
+  const dt = await dictTopicsFor(vk).catch(() => []);
+  if (dt.length) { const by = new Map(); for (const x of dt) (by.get(x.name) || by.set(x.name, []).get(x.name)).push(x);
+    for (const [nm, l] of by) h += `<p class="lab" style="margin-top:14px">${esc(nm)}</p><div class="dchips">${l.map(x => `<button data-dtopic="${esc(x.id)}" data-di="${x.i}">${esc(tcase(x.topic))}</button>`).join("")}</div>`; }
   if (!panelAlive(p)) return;
   p.querySelector("#xrb").innerHTML = h + `<p class="lab" style="margin-top:14px">Treasury of Scripture Knowledge</p><div class="tskb" id="tsk"><p class="hint">Loading…</p></div>`
     + `<p class="hint" style="margin-top:18px;font-size:12.5px">Quotations and echoes: the Berean Standard Bible's notes; “Old in New” from the Berean Translation Bible project (CC BY-SA 4.0); cross references from OpenBible.info (CC BY), kept where the passages share wording; and well-known allusions added by hand.</p>`;
@@ -3061,7 +3109,8 @@ async function openRefs(vk){
     const es = await cmtBook("tsk", b), e = es.find(x => (x[0] < c || (x[0] === c && (x[1] || 0) <= v)) && ((x[2] || x[0]) > c || ((x[2] || x[0]) === c && (x[3] || x[1] || 999) >= v)));
     if (panelAlive(p)) { p.querySelector("#tsk").innerHTML = e ? e[4] : '<p class="hint">Nothing listed for this verse.</p>'; linkApoc(p.querySelector("#tsk")); } }
   catch { if (panelAlive(p)) p.querySelector("#tsk").innerHTML = '<p class="hint">The Treasury couldn\'t load. Check your connection.</p>'; }
-  p.onclick = e => { const t = e.target.closest("[data-go], [data-ref]"); if (!t) return; const k = +(t.dataset.go || t.dataset.ref); if (!k) return; closePanel(); goVk(k); };
+  p.onclick = e => { const d = e.target.closest("[data-dtopic]"); if (d) { openDicts({id: d.dataset.dtopic, i: +d.dataset.di}); return; }
+    const t = e.target.closest("[data-go], [data-ref]"); if (!t) return; const k = +(t.dataset.go || t.dataset.ref); if (!k) return; closePanel(); goVk(k); };
 }
 
 // ================================================================ book & chapter picker
@@ -3089,6 +3138,7 @@ function openPicker(book){
 
 // ================================================================ menu (left drawer)
 const MICON = {
+  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   key: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
   notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
   topics: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -3112,7 +3162,9 @@ function openMenu(){
       ${row("book", "book", "Books & chapters", esc(bookName(cur.b) + " " + cur.c))}
       ${row("search", "search", "Search", "Words or a reference")}
       ${row("bibles", "bibles", "Bibles", esc(verInfo(VER).name) + (PAR && PAR !== VER ? " + " + esc(verAbbr(PAR)) : ""))}
-      ${row("cmt", "cmt", "Commentaries", myCmts.length ? `${myCmts.length} · read beside the text` : "Read beside the text")}
+      ${row("cmt", "cmt", "Commentaries", shelfCmts().length ? `${shelfCmts().length} in your list · ${myCmts.filter(m => m.src === "web").length} to choose from` : "Read beside the text")}
+      ${row("maps", "map", "Maps", "Places in this chapter · your own maps")}
+      ${row("dict", "lex", "Dictionaries & topics", "Import a topical index or Bible dictionary")}
       ${row("lex", "lex", "Lexicons", "Strong's" + LEXICONS.filter(l => lexOpt()[l.id]).map(l => " · " + l.short).join(""))}
       <hr>
       ${row("key", "key", "Marking key", store.ready ? `${keys.length} mark${keys.length === 1 ? "" : "s"} · backup` : "")}
@@ -3125,7 +3177,7 @@ function openMenu(){
     </nav>`, true);
   p.classList.add("drawer");
   p.onclick = e => { const t = e.target.closest("[data-m]"); if (!t) return; const m = t.dataset.m;
-    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
+    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "maps") openMaps(); else if (m === "dict") openDicts(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
     else if (m === "notes" || m === "topics" || m === "memory") openStudy(m);
     else if (m === "plan") openPlans(); else if (m === "sermon") openSermons(); else if (m === "pray") openPrayers(); else if (m === "today") { closePanel(); goPiece(td.next || td.pieces[0]); } };
 }
@@ -4419,8 +4471,8 @@ const colorNow = k => { const r = COLOR_ROWS.find(x => x[0] === k); return probe
 let myFonts = [];   // [{id, name}]
 // One database on the device for your own fonts and commentaries.
 let idbP = null;
-const fontDB = () => idbP ||= new Promise((res, rej) => { const r = indexedDB.open("kjvmark", 3);
-  r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains("fonts")) db.createObjectStore("fonts", {keyPath: "id"}); if (!db.objectStoreNames.contains("cmts")) db.createObjectStore("cmts", {keyPath: "id"}); if (!db.objectStoreNames.contains("cmtx")) db.createObjectStore("cmtx", {keyPath: "k"}); if (!db.objectStoreNames.contains("bibles")) db.createObjectStore("bibles", {keyPath: "id"}); if (!db.objectStoreNames.contains("biblex")) db.createObjectStore("biblex", {keyPath: "k"}); };
+const fontDB = () => idbP ||= new Promise((res, rej) => { const r = indexedDB.open("kjvmark", 5);
+  r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains("fonts")) db.createObjectStore("fonts", {keyPath: "id"}); if (!db.objectStoreNames.contains("cmts")) db.createObjectStore("cmts", {keyPath: "id"}); if (!db.objectStoreNames.contains("cmtx")) db.createObjectStore("cmtx", {keyPath: "k"}); if (!db.objectStoreNames.contains("bibles")) db.createObjectStore("bibles", {keyPath: "id"}); if (!db.objectStoreNames.contains("biblex")) db.createObjectStore("biblex", {keyPath: "k"}); if (!db.objectStoreNames.contains("maps")) db.createObjectStore("maps", {keyPath: "id"}); if (!db.objectStoreNames.contains("dicts")) db.createObjectStore("dicts", {keyPath: "id"}); };
   r.onsuccess = () => res(r.result); r.onerror = () => { idbP = null; rej(r.error); }; });
 const fontTx = async (mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction("fonts", mode), q = fn(tx.objectStore("fonts")); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
 async function addFontFace(f){ const face = new FontFace("U-" + f.id, f.data); await face.load(); document.fonts.add(face); FONTS["u" + f.id] = [f.name, "", `"U-${f.id}",Georgia,serif`]; }
@@ -4710,6 +4762,7 @@ function dockWire(d){
   });
   d.addEventListener("change", e => {
     if (e.target.id === "dver") { DK.ver = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
+    if (e.target.id === "dcmt" && e.target.value === "__more") { e.target.value = dockCmt(); openCommentaries(); return; }
     if (e.target.id === "dcmt") { DK.cmt = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
   });
   const body = d.querySelector(".dbody");
@@ -4739,7 +4792,7 @@ function dockVerse(){
   const vk = readingSpot(); return vk && bOf(vk) === cur.b && cOf(vk) === cur.c ? vOf(vk) || 1 : 1;
 }
 const dockVer = () => VERS.some(v => v.id === DK.ver && v.id !== VER && !v.apoc) ? DK.ver : (VERS.find(v => v.id === PAR && v.id !== VER) || VERS.find(v => v.id !== VER && !v.apoc) || VERS[0]).id;
-const dockCmt = () => myCmts.some(c => c.id === DK.cmt) ? DK.cmt : myCmts[0]?.id || "";
+const dockCmt = () => shelfCmts().some(c => c.id === DK.cmt) ? DK.cmt : shelfCmts()[0]?.id || "";
 let dockRaf = 0;
 function dockSync(){
   if (!DK.open || DK.min || !chapterData) return;
@@ -4785,7 +4838,7 @@ async function dockRender(){
   } else {
     const id = dockCmt();
     sub.hidden = false;
-    sub.innerHTML = (myCmts.length ? `<select id="dcmt" aria-label="Commentary in the study pane">${myCmts.map(m => `<option value="${esc(m.id)}"${m.id === id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select>` : `<span class="hint" style="flex:1">No commentaries yet</span>`) + `<button class="btn sm" data-dk="cmtadd">${myCmts.length ? "Manage" : "Add one"}</button>`;
+    sub.innerHTML = (shelfCmts().length ? `<select id="dcmt" aria-label="Commentary in the study pane">${shelfCmts().map(m => `<option value="${esc(m.id)}"${m.id === id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}<option value="__more">＋ Add more commentaries…</option></select>` : `<span class="hint" style="flex:1">No commentaries yet</span>`) + `<button class="btn sm" data-dk="cmtadd">${myCmts.length ? "Manage" : "Add one"}</button>`;
     if (!id) { body.innerHTML = '<p class="dempty">Add a commentary to read it beside the text. You can import your own: a MySword or MyBible commentary, an unlocked e-Sword file, or a simple spreadsheet or text file with a reference before each comment.</p>'; return; }
     body.innerHTML = '<p class="dempty">Loading…</p>';
     if (b > 66) { body.innerHTML = `<p class="dempty">${esc(myCmts.find(m => m.id === id)?.name || "This commentary")} has nothing on the Apocrypha.</p>`; return; }
@@ -4809,6 +4862,19 @@ const idbTx = async (store, mode, fn) => { const db = await fontDB(); return new
 const cmtCache = new Map();
 // Built in (public domain, fetched a book at a time, src "web") first, then your own.
 let webCmts = null;
+// The built-in commentaries in your list (the study pane offers these and your imported ones); the rest wait under "Add more".
+const CMT_START = ["mhcc", "mhc", "jfb", "tsk"];
+const cmtOn = () => { const l = LS.get("kjvmark.cmton", null); return Array.isArray(l) ? l : CMT_START; };
+const shelfCmts = () => myCmts.filter(m => m.src !== "web" || cmtOn().includes(m.id));
+// What a built-in commentary covers, from the books it has (the first four cover the whole Bible).
+function cmtCover(m){
+  const bs = m.books; if (!bs || bs.length >= 60) return "Whole Bible";
+  if (bs.length === 1 && bs[0] === 19) return "Psalms";
+  if (bs.every(b => b <= 39)) return "Old Testament";
+  if (bs.filter(b => b < 40 || b > 44).length <= 1 && bs.filter(b => b >= 40 && b <= 44).length >= 4) return bs.includes(44) ? "Gospels and Acts" : "Gospels";
+  if (bs.every(b => b >= 40)) return "New Testament";
+  return "Selected books";
+}
 async function loadMyCmts(){
   if (!webCmts) webCmts = await fetch("data/commentaries.json").then(r => r.ok ? r.json() : []).then(l => l.map(c => ({...c, src: "web"}))).catch(() => null);
   let mine = []; try { mine = (await idbTx("cmts", "readonly", st => st.getAll()) || []).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
@@ -5030,13 +5096,314 @@ function openLexicons(){
     else { const id = dl.dataset.lexdl; if (id !== "gram" && !lexOpt()[id]) { LS.set("kjvmark.lex", {...lexOpt(), [id]: true}); const c = p.querySelector(`[data-lexopt="${id}"]`); if (c) c.checked = true; } }
   });
 }
+// ================================================================ maps
+// Places: OpenBible.info's Bible Geocoding Data (CC BY 4.0). Map: Natural Earth (public domain). Built by tools/make_maps.py.
+// MAPP.p: [[name, x, y, type, conf 0-3, note], ...]; MAPP.v: {verse key: [place, ...]}; map units: x east, y south.
+let MAPB = null, MAPP = null, mapsP = null;
+const loadMaps = () => mapsP ||= Promise.all([getJSON("data/maps/base.json"), getJSON("data/maps/places.json")]).then(([b, p]) => {
+  MAPB = b; MAPP = p; p.n = new Array(p.p.length).fill(0); p.at = new Map();
+  for (const [k, l] of Object.entries(p.v)) for (const i of l) { p.n[i]++; (p.at.get(i) || p.at.set(i, []).get(i)).push(+k); }
+  for (const l of p.at.values()) l.sort((a, b) => a - b);
+}).catch(e => { mapsP = null; throw e; });
+const CONF = ["Location uncertain", "Possible location", "Likely location", "Location known"];
+const pName = i => MAPP.p[i][0].replace(/\s\d+$/, "");   // "Bethel 2" → "Bethel" (the data numbers places that share a name)
+const mapXY = (lon, lat) => [(lon - MAPB.lon0) * MAPB.cx * MAPB.k, (MAPB.lat0 - lat) * MAPB.k];
+// places named in a chapter, or a verse: place → [verse keys]
+function placesIn(b, c, v){
+  const out = new Map(); if (!MAPP) return out;
+  const lo = vkeyOf(b, c, v || 0), hi = vkeyOf(b, c, v || 999);
+  for (const [k, l] of Object.entries(MAPP.v)) { const n = +k; if (n >= lo && n <= hi) for (const i of l) (out.get(i) || out.set(i, []).get(i)).push(n); }
+  for (const l of out.values()) l.sort((a, b) => a - b);
+  return out;
+}
+// a place named by this word of the verse (for the word's menu)
+function placeForWord(vk, word){
+  if (!MAPP || !word) return -1;
+  const w = norm(word); if (w.length < 3) return -1;
+  for (const i of MAPP.v[vk] || []) { const nm = MAPP.p[i][0].split(/[\s(,]/)[0]; if (norm(nm) === w || norm(nm) + "s" === w) return i; }
+  return -1;
+}
+// Your own maps: pictures kept on this device ({id, name, blob, b: book or 0, t}).
+const myMapsTx = async (mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction("maps", mode), q = fn(tx.objectStore("maps")); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
+const myMaps = async () => { try { return ((await myMapsTx("readonly", st => st.getAll())) || []).sort((a, b) => a.name.localeCompare(b.name)); } catch { return []; } };
+
+async function openMaps(opt = {}){
+  $("#maps")?.remove();
+  const el = document.createElement("div"); el.id = "maps"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Maps"); el.tabIndex = -1;
+  el.innerHTML = `<div class="mhd"><b>Maps</b><div class="seg mtabs">${radios("mtab", [["ch", "This chapter"], ["all", "All places"], ["mine", "Your maps"]], opt.tab || "ch")}</div><button class="x" data-mx aria-label="Close">×</button></div>
+    <div class="mbody"><div class="mview"><svg id="msvg" aria-label="Map"></svg><img id="mimg" alt="" hidden><div class="mzoom"><button data-z="1" aria-label="Zoom in">+</button><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div><p class="mload hint">Loading the map…</p></div>
+    <div class="mside"></div></div>`;
+  document.body.append(el); el.focus();
+  const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  const close = () => { el.remove(); removeEventListener("keydown", key, true); if (imgURL) URL.revokeObjectURL(imgURL); };
+  addEventListener("keydown", key, true);
+  const svg = el.querySelector("#msvg"), side = el.querySelector(".mside"), view = el.querySelector(".mview");
+  let tab = opt.tab || "ch", sel = opt.place ?? -1, q = "", vb = null, imgURL = "", img = null, here = new Map();
+  try { await loadMaps(); } catch { el.querySelector(".mload").textContent = "The map couldn't load. Check your connection and try again."; return; }
+  el.querySelector(".mload").remove();
+  svg.setAttribute("viewBox", `0 0 ${MAPB.w} ${MAPB.h}`);
+  svg.innerHTML = `<rect class="msea" x="-9999" y="-9999" width="${MAPB.w + 19998}" height="${MAPB.h + 19998}"/><path class="mland" d="${MAPB.land}"/><path class="mlake" d="${MAPB.lakes}"/><path class="mriver" d="${MAPB.rivers}"/><path class="mborder" d="${MAPB.borders}"/><g class="mpl"></g><g class="mlab"></g>`;
+  const pl = svg.querySelector(".mpl"), lab = svg.querySelector(".mlab");
+  const px = () => vb.w / (svg.clientWidth || 1);   // map units per screen pixel
+  const setVB = () => { svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); draw(); };
+  const fitTo = (pts, pad = 60) => {
+    const W = svg.clientWidth || 600, H = svg.clientHeight || 400;
+    let [x0, y0, x1, y1] = pts.length ? [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))] : [0, 0, 0, 0];
+    if (!pts.length) { [x0, y0] = mapXY(33.9, 33.5); [x1, y1] = mapXY(36.9, 29.6); }
+    const minW = 1.4 * MAPB.k; if (x1 - x0 < minW) { const m = (x0 + x1) / 2; x0 = m - minW / 2; x1 = m + minW / 2; }
+    if (y1 - y0 < minW * .8) { const m = (y0 + y1) / 2; y0 = m - minW * .4; y1 = m + minW * .4; }
+    const s = Math.max((x1 - x0) / Math.max(1, W - 2 * pad), (y1 - y0) / Math.max(1, H - 2 * pad));
+    vb = {w: W * s, h: H * s}; vb.x = (x0 + x1) / 2 - vb.w / 2; vb.y = (y0 + y1) / 2 - vb.h / 2; setVB();
+  };
+  const zoomAt = (f, cx, cy) => {   // cx, cy in map units
+    const w = Math.min(MAPB.w * 1.6, Math.max(MAPB.k * .08, vb.w * f)), r = w / vb.w;
+    vb = {x: cx - (cx - vb.x) * r, y: cy - (cy - vb.y) * r, w, h: vb.h * r}; setVB();
+  };
+  const toMap = (sx, sy) => { const r = svg.getBoundingClientRect(); return [vb.x + (sx - r.left) * vb.w / r.width, vb.y + (sy - r.top) * vb.h / r.height]; };
+  // places and labels for the current view
+  function draw(){
+    if (tab === "mine") return;
+    const u = px(), P = MAPP.p, inView = i => P[i][1] > vb.x - 20 * u && P[i][1] < vb.x + vb.w + 20 * u && P[i][2] > vb.y - 20 * u && P[i][2] < vb.y + vb.h + 20 * u;
+    const hot = tab === "ch" ? here : new Map();
+    let dots = "", order = [];
+    for (let i = 0; i < P.length; i++) {
+      if (!inView(i)) continue;
+      const big = hot.has(i), isSel = i === sel;
+      const r = (isSel ? 7 : big ? 5.5 : tab === "all" ? 3.2 : 2.2) * u;
+      dots += `<circle cx="${P[i][1]}" cy="${P[i][2]}" r="${r}" class="${isSel ? "msel" : big ? "mhot" : "mdot c" + P[i][4]}"/>`;
+      order.push([isSel ? 1e9 : big ? 1e8 + MAPP.n[i] : MAPP.n[i], i]);
+    }
+    pl.innerHTML = dots;
+    // labels: the chosen place, this chapter's places, then the most mentioned, wherever they fit
+    order.sort((a, b) => b[0] - a[0]);
+    const boxes = [], fs = 13 * u; let txt = "";
+    let minN = u > MAPB.k / 40 ? 40 : u > MAPB.k / 120 ? 12 : u > MAPB.k / 300 ? 4 : 0;
+    if (hot.size) minN = Math.max(minN * 3, u > MAPB.k / 120 ? 30 : 8);   // the chapter's places first: fewer other names
+    // the chapter's dots are obstacles for every label
+    for (const i of hot.keys()) if (inView(i)) boxes.push([P[i][1] - 6 * u, P[i][2] - 6 * u, P[i][1] + 6 * u, P[i][2] + 6 * u]);
+    const hits = bx => boxes.some(b => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3]));
+    for (const [pri, i] of order) {
+      if (pri < 1e8 && MAPP.n[i] < minN) continue;
+      const nm = pName(i), w = nm.length * fs * .56, X = P[i][1], Y = P[i][2], big = pri >= 1e8;
+      // right, left, above, below the dot (the chapter's own places try them all, the rest only the right)
+      const spots = [[X + 8 * u, Y + fs * .35], [X - 8 * u - w, Y + fs * .35], [X - w / 2, Y - 9 * u], [X - w / 2, Y + fs + 7 * u]].slice(0, big ? 4 : 1);
+      let at = null;
+      for (const [x, y] of spots) { const bx = [x - 2 * u, y - fs, x + w + 2 * u, y + 3 * u]; if (!hits(bx)) { at = [x, y, bx]; break; } }
+      if (!at) { if (!big) continue; const [x, y] = spots[0]; at = [x, y, [x - 2 * u, y - fs, x + w + 2 * u, y + 3 * u]]; }
+      boxes.push(at[2]);
+      txt += `<text x="${at[0]}" y="${at[1]}" font-size="${fs}" class="${big ? "mtl" : ""}">${esc(nm)}</text>`;
+      if (boxes.length > 160) break;
+    }
+    lab.innerHTML = txt;
+  }
+  // the list beside (or under) the map
+  function listHTML(){
+    const P = MAPP.p, refs = (l, max = 12) => l.slice(0, max).map(k => `<button class="link" data-go="${k}">${esc(refOf(k))}</button>`).join(", ") + (l.length > max ? ` <span class="hint">and ${l.length - max} more</span>` : "");
+    let h = "";
+    if (sel >= 0) {
+      const p = P[sel], inCh = here.get(sel) || [], all = MAPP.at.get(sel) || [];
+      h += `<div class="mcard"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b class="mname">${esc(pName(sel))}</b><button class="mini" data-unsel aria-label="Close">×</button></div>
+        <p class="hint" style="margin:2px 0 6px">${esc(p[3].replace(/^./, c => c.toUpperCase()))} · ${CONF[p[4]]}${p[5] ? ` · ${esc(p[5])}` : ""}</p>
+        ${inCh.length && tab === "ch" ? `<p class="msub">In ${esc(bookName(cur.b))} ${cur.c}</p><p>${refs(inCh, 30)}</p>` : ""}
+        <p class="msub">Mentioned in ${all.length} verse${all.length === 1 ? "" : "s"}</p><p>${refs(all, sel === opt.place && opt.all ? 400 : 16)}${all.length > 16 && !(sel === opt.place && opt.all) ? ` <button class="link" data-allrefs>Show all</button>` : ""}</p></div>`;
+    }
+    if (tab === "ch") {
+      const l = [...here.entries()].sort((a, b) => a[1][0] - b[1][0]);
+      h += `<p class="lab" style="margin:10px 0 4px">Places in ${esc(bookName(cur.b))} ${cur.c}</p>` + (l.length ? l.map(([i, vs]) => `<button class="mrowp${i === sel ? " on" : ""}" data-pl="${i}"><b>${esc(pName(i))}</b><span class="hint">${vs.map(k => "v. " + vOf(k)).slice(0, 6).join(", ")}${vs.length > 6 ? "…" : ""}${P[i][4] < 2 ? " · " + CONF[P[i][4]].toLowerCase() : ""}</span></button>`).join("") : `<p class="hint">No places are named in this chapter. Try All places.</p>`);
+      h += `<div class="mymaps-here"></div>`;
+    }
+    if (tab === "all") {
+      const ql = norm(q), l = ql ? P.map((p, i) => [i, p]).filter(([, p]) => norm(p[0]).startsWith(ql) || norm(p[0]).includes(ql)).sort((a, b) => MAPP.n[b[0]] - MAPP.n[a[0]]).slice(0, 60) : [];
+      h += `<input type="search" id="mq" placeholder="Find a place, e.g. Bethel" value="${esc(q)}" autocomplete="off" style="margin-top:8px">`
+        + (ql ? (l.length ? l.map(([i, p]) => `<button class="mrowp${i === sel ? " on" : ""}" data-pl="${i}"><b>${esc(pName(i))}</b><span class="hint">${esc(p[3])} · ${MAPP.n[i]} verse${MAPP.n[i] === 1 ? "" : "s"}${p[4] < 2 ? " · " + CONF[p[4]].toLowerCase() : ""}${p[5] ? " · " + esc(p[5]) : ""}</span></button>`).join("") : `<p class="hint">No place by that name.</p>`)
+          : `<p class="hint">${P.length.toLocaleString()} places. Search, or tap a dot on the map. Zoom in to see more names.</p>`);
+    }
+    h += `<p class="hint mcred">Places: <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY 4.0). Map: Natural Earth. Many ancient sites are uncertain; the dot is the best-supported location.</p>`;
+    return h;
+  }
+  async function mineHTML(){
+    const l = await myMaps();
+    const bookSel = m => `<select data-mbook="${esc(m.id)}" aria-label="Show it with a book">${[[0, "Any book"], ...BOOKS.map(b => [b[0], b[1]])].map(([v, n]) => `<option value="${v}"${(m.b || 0) === v ? " selected" : ""}>${v ? "With " + esc(n) : "Any book"}</option>`).join("")}</select>`;
+    return `<div class="sec" style="border:0;padding-top:6px"><label class="btn pri" style="display:inline-flex;align-items:center;cursor:pointer">Import a map<input type="file" id="mfile" accept="image/*" multiple hidden></label>
+      <p class="hint">A picture of a map: from a study Bible, an atlas or a scan (JPG, PNG, GIF, WebP or SVG). It stays on this device. Choose a book to have it offered when you read that book.</p></div>`
+      + (l.length ? l.map(m => `<div class="mymap${img?.id === m.id ? " on" : ""}"><button class="link mname" data-mopen="${esc(m.id)}">${esc(m.name)}</button><div class="row" style="gap:6px;flex-wrap:nowrap">${bookSel(m)}<button class="mini" data-mren="${esc(m.id)}" aria-label="Rename" title="Rename">✎</button><button class="mini" data-mdel="${esc(m.id)}" aria-label="Delete ${esc(m.name)}" title="Delete">${TRASH}</button></div></div>`).join("") : `<p class="hint">No maps of your own yet.</p>`);
+  }
+  async function showImg(m){
+    if (imgURL) URL.revokeObjectURL(imgURL);
+    imgURL = URL.createObjectURL(m.blob); img = m;
+    const im = new Image(); im.src = imgURL; await im.decode().catch(() => {});
+    const w = im.naturalWidth || 1000, h = im.naturalHeight || 800;
+    svg.innerHTML = `<rect class="msea" x="-99999" y="-99999" width="199999" height="199999" style="fill:var(--panel)"/><image href="${imgURL}" x="0" y="0" width="${w}" height="${h}"/>`;
+    MAPB_IMG = {w, h}; fitImg();
+  }
+  let MAPB_IMG = null;
+  const fitImg = () => { const W = svg.clientWidth || 600, H = svg.clientHeight || 400, s = Math.max(MAPB_IMG.w / W, MAPB_IMG.h / H); vb = {w: W * s, h: H * s}; vb.x = MAPB_IMG.w / 2 - vb.w / 2; vb.y = MAPB_IMG.h / 2 - vb.h / 2; svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); };
+  async function render(refit){
+    if (tab === "mine") {
+      side.innerHTML = await mineHTML();
+      if (!img) { const l = await myMaps(); if (l.length) return showImg(l[0]).then(() => { side.querySelector(`[data-mopen="${l[0].id}"]`)?.closest(".mymap")?.classList.add("on"); }); svg.innerHTML = ""; }
+      return;
+    }
+    if (svg.querySelector("image") || !svg.querySelector(".mland")) { img = null; svg.innerHTML = `<rect class="msea" x="-9999" y="-9999" width="${MAPB.w + 19998}" height="${MAPB.h + 19998}"/><path class="mland" d="${MAPB.land}"/><path class="mlake" d="${MAPB.lakes}"/><path class="mriver" d="${MAPB.rivers}"/><path class="mborder" d="${MAPB.borders}"/><g class="mpl"></g><g class="mlab"></g>`; }
+    here = placesIn(cur.b, cur.c);
+    side.innerHTML = listHTML();
+    if (tab === "ch") { const l = (await myMaps()).filter(m => m.b === cur.b); const box = side.querySelector(".mymaps-here"); if (box && l.length) box.innerHTML = `<p class="lab" style="margin:12px 0 4px">Your maps for ${esc(bookName(cur.b))}</p>` + l.map(m => `<button class="mrowp" data-mjump="${esc(m.id)}"><b>${esc(m.name)}</b></button>`).join(""); }
+    const mq = side.querySelector("#mq"); if (mq) { mq.oninput = () => { q = mq.value; const pos = mq.selectionStart; side.innerHTML = listHTML(); const n = side.querySelector("#mq"); n.focus(); n.setSelectionRange(pos, pos); n.oninput = mq.oninput; }; }
+    if (refit || !vb) {
+      if (sel >= 0) { const p = MAPP.p[sel]; fitTo([[p[1], p[2]], ...(tab === "ch" ? [...here.keys()].map(i => [MAPP.p[i][1], MAPP.p[i][2]]) : [])].slice(0, tab === "ch" && here.size < 12 ? 99 : 1)); }
+      else fitTo(tab === "ch" ? [...here.keys()].map(i => [MAPP.p[i][1], MAPP.p[i][2]]) : []);
+    } else draw();
+  }
+  const pick = (i, center) => { sel = i; side.innerHTML = listHTML(); const mq = side.querySelector("#mq"); if (mq) mq.oninput = () => { q = mq.value; render(); };
+    if (center && i >= 0) { const p = MAPP.p[i]; if (vb.w > MAPB.k * 4) { const w = MAPB.k * 2.2, r = w / vb.w; vb = {x: p[1] - w / 2, y: p[2] - vb.h * r / 2, w, h: vb.h * r}; } else { vb.x = p[1] - vb.w / 2; vb.y = p[2] - vb.h / 2; } setVB(); } else draw(); side.scrollTop = 0; };
+  // pan, pinch and wheel
+  const pts = new Map(); let moved = 0, start = null;
+  svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; start = {vb: {...vb}, pts: new Map([...pts].map(([k, v]) => [k, [...v]]))}; });
+  svg.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId) || !start) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = svg.getBoundingClientRect(), k = start.vb.w / r.width;
+    const cur2 = [...pts.values()], st = [...start.pts.values()];
+    if (cur2.length === 1 && st.length === 1) { const dx = cur2[0][0] - st[0][0], dy = cur2[0][1] - st[0][1]; moved = Math.max(moved, Math.hypot(dx, dy)); vb = {...start.vb, x: start.vb.x - dx * k, y: start.vb.y - dy * k}; }
+    else if (cur2.length >= 2 && st.length >= 2) {
+      const d0 = Math.hypot(st[0][0] - st[1][0], st[0][1] - st[1][1]), d1 = Math.hypot(cur2[0][0] - cur2[1][0], cur2[0][1] - cur2[1][1]); moved = 99;
+      const f = d0 / Math.max(1, d1), m0 = [(st[0][0] + st[1][0]) / 2, (st[0][1] + st[1][1]) / 2], m1 = [(cur2[0][0] + cur2[1][0]) / 2, (cur2[0][1] + cur2[1][1]) / 2];
+      const w = Math.min(MAPB.w * 1.6, Math.max(MAPB.k * .08, start.vb.w * f)), rr = w / start.vb.w;
+      const ax = start.vb.x + (m0[0] - r.left) * k, ay = start.vb.y + (m0[1] - r.top) * k;
+      vb = {w, h: start.vb.h * rr, x: ax - (m1[0] - r.left) * k * rr, y: ay - (m1[1] - r.top) * k * rr};
+    }
+    svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    if (!svg._raf) svg._raf = requestAnimationFrame(() => { svg._raf = 0; draw(); });
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (!pts.size && moved < 6 && tab !== "mine" && start) {   // a tap: the nearest place within reach
+      const [mx, my] = toMap(e.clientX, e.clientY), u = px(); let best = -1, bd = 22 * u;
+      for (let i = 0; i < MAPP.p.length; i++) { const d = Math.hypot(MAPP.p[i][1] - mx, MAPP.p[i][2] - my) - (here.has(i) ? 6 * u : 0); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) pick(best, false);
+    }
+    start = pts.size ? {vb: {...vb}, pts: new Map([...pts].map(([k, v]) => [k, [...v]]))} : null;
+  };
+  svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  svg.addEventListener("wheel", e => { e.preventDefault(); const [mx, my] = toMap(e.clientX, e.clientY); zoomAt(Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0025)), mx, my); }, {passive: false});
+  el.addEventListener("click", async e => {
+    const t = e.target;
+    if (t.closest("[data-mx]")) return close();
+    const z = t.closest("[data-z]"); if (z) { const v = +z.dataset.z; if (!v) { tab === "mine" ? (MAPB_IMG && fitImg()) : render(true); return; } const f = v > 0 ? .6 : 1.65; if (tab === "mine") { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, w = vb.w * f; vb = {x: cx - w / 2, y: cy - vb.h * f / 2, w, h: vb.h * f}; svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); } else zoomAt(f, vb.x + vb.w / 2, vb.y + vb.h / 2); return; }
+    const go = t.closest("[data-go]"); if (go) { close(); goVk(+go.dataset.go); return; }
+    const p = t.closest("[data-pl]"); if (p) return pick(+p.dataset.pl, true);
+    if (t.closest("[data-unsel]")) return pick(-1);
+    if (t.closest("[data-allrefs]")) { opt.place = sel; opt.all = true; side.innerHTML = listHTML(); return; }
+    const mj = t.closest("[data-mjump]"); if (mj) { tab = "mine"; el.querySelector('input[name=mtab][value=mine]').checked = true; const m = (await myMaps()).find(x => x.id === mj.dataset.mjump); if (m) await showImg(m); return render(); }
+    const mo = t.closest("[data-mopen]"); if (mo) { const m = (await myMaps()).find(x => x.id === mo.dataset.mopen); if (m) { await showImg(m); side.querySelectorAll(".mymap").forEach(r => r.classList.toggle("on", r.contains(mo))); } return; }
+    const mr = t.closest("[data-mren]"); if (mr) { const m = (await myMaps()).find(x => x.id === mr.dataset.mren); const n = m && prompt("Name of this map", m.name); if (n && n.trim()) { m.name = n.trim().slice(0, 80); await myMapsTx("readwrite", st => st.put(m)); render(); } return; }
+    const md = t.closest("[data-mdel]"); if (md) { const m = (await myMaps()).find(x => x.id === md.dataset.mdel); if (m && confirm(`Delete “${m.name}” from this device?`)) { await myMapsTx("readwrite", st => st.delete(m.id)); if (img?.id === m.id) { img = null; svg.innerHTML = ""; } render(); } return; }
+  });
+  el.addEventListener("change", async e => {
+    const t = e.target;
+    if (t.name === "mtab") { tab = t.value; if (tab !== "mine") { vb = null; } return render(true); }
+    if (t.dataset.mbook) { const m = (await myMaps()).find(x => x.id === t.dataset.mbook); if (m) { m.b = +t.value; await myMapsTx("readwrite", st => st.put(m)); } return; }
+    if (t.id === "mfile") { const fs = [...t.files]; t.value = ""; let last = null;
+      for (const f of fs) { if (!/^image\//.test(f.type)) { toast(`${f.name} isn't a picture.`); continue; } last = {id: newId("m"), name: f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[._-]+/g, " ").trim().slice(0, 80) || "Map", blob: f, b: cur.b, t: Date.now()};
+        try { await myMapsTx("readwrite", st => st.put(last)); } catch { toast("That map couldn't be kept on this device."); last = null; } }
+      if (last) { await showImg(last); } return render(); }
+  });
+  addEventListener("resize", () => { if (el.isConnected && vb) { if (tab === "mine") { if (MAPB_IMG) fitImg(); } else draw(); } });
+  render(true);
+}
+
+// ================================================================ dictionaries and topical indexes you import
+// Kept on this device: {id, name, about, t: [[topic, html], ...], ix: {verse key: [topic index, ...]}} in the "dicts" store.
+const dictsTx = async (mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction("dicts", mode), q = fn(tx.objectStore("dicts")); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
+let dictList = null;   // [{id, name, about, n}] without the entries
+const dictCache = new Map();
+async function loadDicts(){ if (dictList) return dictList; try { dictList = ((await dictsTx("readonly", st => st.getAll())) || []).map(d => ({id: d.id, name: d.name, about: d.about, n: d.t.length})).sort((a, b) => a.name.localeCompare(b.name)); } catch { dictList = []; } return dictList; }
+async function getDict(id){ if (dictCache.has(id)) return dictCache.get(id); const d = await dictsTx("readonly", st => st.get(id)); if (d) { dictCache.clear(); dictCache.set(id, d); } return d; }
+// e-Sword writes references as "Exo_4:14"; its abbreviations differ from the usual in places ("Jud" is Jude).
+const ESW = "Gen Exo Lev Num Deu Jos Jdg Rut 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezr Neh Est Job Psa Pro Ecc Son Isa Jer Lam Eze Dan Hos Joe Amo Oba Jon Mic Nah Hab Zep Hag Zec Mal Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Php Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jas 1Pe 2Pe 1Jo 2Jo 3Jo Jud Rev".split(" ");
+const ESWB = Object.fromEntries([...ESW.map((a, i) => [a, i + 1]), ["Rth", 8], ["Phi", 50], ["Jam", 59], ["Sol", 22], ["Sng", 22], ["Eccl", 21]]);
+// Link the references in imported HTML: "Exo_4:14", "John 3:16", "Ro 5:8-10" (text only, not inside tags)
+function linkRefsHTML(h){
+  return h.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part
+    .replace(/\b([1-3]?[A-Z][a-z]{1,3})_(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?/g, (m, a, c, v) => { const b = ESWB[a]; return b && bk(b) ? `<span class="xr" data-ref="${vkeyOf(b, +c, +v)}">${(D.refbk === "short" ? bk(b)[2] : bookName(b))} ${c}:${v}${m.match(/-\d+$/)?.[0] || ""}</span>` : m; })
+    .replace(/(^|[^\w>])((?:[1-3]\s?)?[A-Z][a-z]{1,13}\.?\s\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?)/g, (m, pre, ref) => { const r = parseRef(ref.replace(/\.(?=\s)/, "")); return r?.v ? `${pre}<span class="xr" data-ref="${vkeyOf(r.b, r.c, r.v)}">${ref}</span>` : m; })).join("");
+}
+const tcase = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s(\-,/])([a-z])/g, (m, a, c) => a + c.toUpperCase()) : t;
+async function importDict(file){
+  if (!file) return null;
+  if (file.size > 300 * 1024 * 1024) { toast("That file is too big (over 300 MB)."); return null; }
+  let SQL; try { SQL = await loadSql(); } catch { toast("The file reader couldn't load. Check your connection."); return null; }
+  let db; try { db = new SQL.Database(new Uint8Array(await file.arrayBuffer())); } catch { toast("That isn't a dictionary file this app can read."); return null; }
+  const tables = new Set((db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values || []).map(r => String(r[0]).toLowerCase()));
+  const all = q => db.exec(q)[0]?.values || [];
+  let name = file.name.replace(/\.(dctx|dcti|dct\.mybible|mybible|dictionary\.sqlite3|sqlite3?)$/i, "").replace(/[._]+/g, " ").trim(), about = "", rows = [];
+  try {
+    if (tables.has("details")) { const r = db.exec("SELECT * FROM details LIMIT 1")[0]; if (r) { const o = Object.fromEntries(r.columns.map((c, i) => [c.toLowerCase(), r.values[0][i]])); name = String(o.description || o.title || name).trim() || name; about = String(o.abbreviation || ""); } }
+    if (tables.has("info")) { for (const [k, v] of all("SELECT name, value FROM info")) if (String(k).toLowerCase() === "description" && v) name = String(v).trim(); }
+    if (tables.has("dictionary")) {
+      const cols = (db.exec("SELECT * FROM dictionary LIMIT 1")[0]?.columns || []).map(c => c.toLowerCase());
+      const tc = ["topic", "word", "title"].find(c => cols.includes(c)), dc = ["definition", "data", "text", "content"].find(c => cols.includes(c));
+      if (!tc || !dc) throw new Error("no columns");
+      rows = all(`SELECT "${tc}", "${dc}" FROM dictionary`).map(([t, d]) => { const s = String(d || ""); return [String(t || "").trim(), /^\s*[{\\]/.test(s) && /\\par|\\pard|\\b\d?|\\cf/.test(s) ? rtfHTML(s) : s]; });
+    } else throw new Error("no dictionary");
+  } catch { db.close(); toast("That file isn't a dictionary or topical index this app can read. Locked e-Sword files can't be read."); return null; }
+  db.close();
+  rows = rows.filter(r => r[0] && r[1]).map(([t, h]) => [t, linkRefsHTML(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|\son\w+="[^"]*"/gi, ""))]);
+  if (!rows.length) { toast("No topics were found in that file."); return null; }
+  rows.sort((a, b) => a[0].localeCompare(b[0], undefined, {sensitivity: "base"}));
+  const ix = {};
+  rows.forEach(([, h], i) => { for (const m of h.matchAll(/data-ref="(\d+)"/g)) { const l = (ix[m[1]] ||= []); if (l.at(-1) !== i) l.push(i); } });
+  const d = {id: newId("d"), name: name.slice(0, 80), about, t: rows, ix};
+  try { await dictsTx("readwrite", st => st.put(d)); } catch { toast("It couldn't be kept on this device (not enough room?)."); return null; }
+  dictList = null; await loadDicts();
+  toast(`Added ${d.name}: ${rows.length.toLocaleString()} topics.`);
+  return d;
+}
+// topics in your dictionaries that list this verse: [{id, name, i, topic}]
+async function dictTopicsFor(vk){
+  const out = [];
+  for (const m of await loadDicts()) { const d = await getDict(m.id); for (const i of d?.ix?.[vk] || []) out.push({id: m.id, name: m.name, i, topic: d.t[i][0]}); }
+  return out;
+}
+async function openDicts(open){
+  await loadDicts();
+  let cur2 = open?.id ? await getDict(open.id) : null, q = "", topic = open?.i ?? -1;
+  const p = openPanel(`<div id="dctb"></div>`, true);
+  const listPage = () => `${head("Dictionaries & topics")}${dictList.length ? dictList.map(m => `<div class="cmtrow row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button class="link" style="text-align:left" data-dopen="${esc(m.id)}"><b>${esc(m.name)}</b><div class="hint">${m.n.toLocaleString()} topics</div></button><button class="mini" data-ddel="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div>`).join("") : `<p class="hint">None yet. Import a topical index (like a chain reference) or a Bible dictionary you have.</p>`}
+    <div class="sec"><label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import a dictionary<input type="file" id="dfile" accept=".dctx,.dcti,.mybible,.sqlite3,.SQLite3" hidden></label>
+    <ul class="hint" style="margin:8px 0 0;padding-left:18px;line-height:1.5"><li>e-Sword dictionaries and topical indexes (<b>.dctx</b>, <b>.dcti</b>) that aren't locked. If yours came as an installer (<b>.exe</b>), the file is inside it.</li><li>MySword dictionaries (<b>.dct.mybible</b>) and MyBible ones (<b>.dictionary.SQLite3</b>)</li></ul>
+    <p class="hint">They stay on this device. The verses each topic lists also show in a verse's Refs.</p></div>`;
+  const dictPage = () => {
+    const ql = q.trim().toLowerCase(), l = cur2.t.map((x, i) => [i, x[0]]).filter(([, t]) => !ql || t.toLowerCase().includes(ql));
+    const starts = ql ? l.filter(([, t]) => t.toLowerCase().startsWith(ql)) : [], rest = ql ? l.filter(([, t]) => !t.toLowerCase().startsWith(ql)) : l;
+    return `${head(esc(cur2.name))}<p><button class="link" data-dhome>← All dictionaries</button></p><input type="search" id="dq" placeholder="Find a topic" value="${esc(q)}" autocomplete="off">
+      <div class="dlist">${[...starts, ...rest].slice(0, 400).map(([i, t]) => `<button class="mrowp" data-dt="${i}">${esc(tcase(t))}</button>`).join("") || '<p class="hint">No topic by that name.</p>'}${l.length > 400 ? `<p class="hint">Type to narrow the list (${l.length.toLocaleString()} topics).</p>` : ""}</div>`;
+  };
+  // "--SEE Spiritual Love LOVE": a topic named in capitals becomes a link to it
+  const seeLinks = h => { const names = cur2._names ||= new Map(cur2.t.map((x, i) => [x[0].toUpperCase(), i]));
+    return h.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part.replace(/\b[A-Z][A-Z'\-]+(?:[ ,]+[A-Z][A-Z'\-]+)*\b/g, m => { const i = names.get(m) ?? names.get(m.replace(/,\s*/g, ", ")); return i != null && m.length > 2 && i !== topic ? `<span class="dsee" data-dt="${i}">${esc(tcase(m))}</span>` : m; })).join(""); };
+  const topicPage = () => `${head(esc(tcase(cur2.t[topic][0])))}<p class="hint" style="margin-top:-4px"><button class="link" data-dback>← ${esc(cur2.name)}</button></p><div class="dtext">${seeLinks(cur2.t[topic][1])}</div>`;
+  const draw = () => { const box = p.querySelector("#dctb"); box.innerHTML = !cur2 ? listPage() : topic >= 0 ? topicPage() : dictPage(); const dq = box.querySelector("#dq"); if (dq) dq.oninput = () => { q = dq.value; box.querySelector(".dlist").outerHTML = dictPage().match(/<div class="dlist">[\s\S]*$/)[0]; }; p.scrollTop = 0; };
+  draw();
+  p.addEventListener("click", async e => {
+    const t = e.target;
+    const r = t.closest("[data-ref]"); if (r) { closePanel(); goVk(+r.dataset.ref); return; }
+    const o = t.closest("[data-dopen]"); if (o) { cur2 = await getDict(o.dataset.dopen); q = ""; topic = -1; return draw(); }
+    const dt = t.closest("[data-dt]"); if (dt) { topic = +dt.dataset.dt; return draw(); }
+    if (t.closest("[data-dback]")) { topic = -1; return draw(); }
+    if (t.closest("[data-dhome]")) { cur2 = null; return draw(); }
+    const del = t.closest("[data-ddel]"); if (del) { const m = dictList.find(x => x.id === del.dataset.ddel); if (m && confirm(`Remove ${m.name} from this device?`)) { await dictsTx("readwrite", st => st.delete(m.id)); dictCache.delete(m.id); dictList = null; await loadDicts(); draw(); } return; }
+  });
+  p.addEventListener("change", async e => { if (e.target.id !== "dfile") return; const f = e.target.files[0]; e.target.value = ""; const d = await importDict(f); if (d && panelAlive(p)) { cur2 = d; q = ""; topic = -1; draw(); } });
+}
+
 function openCommentaries(){
   const p = openPanel(head("Commentaries") + `<div id="cmtl"></div>
-    <div class="sec"><label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import a commentary<input type="file" id="cmtfile" accept=".mybible,.sqlite3,.SQLite3,.cmti,.json,.csv,.tsv,.txt,.md" hidden></label>
-    <p class="hint">Opens one kept on this device:</p>
+    <div class="sec"><label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import a commentary or study notes<input type="file" id="cmtfile" accept=".mybible,.sqlite3,.SQLite3,.cmti,.json,.csv,.tsv,.txt,.md" hidden></label>
+    <p class="hint">Study Bible notes come in the same files as commentaries, so they're added here too. Opens one kept on this device:</p>
     <ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.5">
       <li>MySword commentaries (<b>.cmt.mybible</b>) and MyBible ones (<b>.commentaries.SQLite3</b>)</li>
-      <li>e-Sword commentaries you made or that aren't locked (<b>.cmti</b>). Locked e-Sword files can't be read.</li>
+      <li>e-Sword commentaries you made or that aren't locked (<b>.cmti</b>). Locked e-Sword files can't be read. If yours came as an installer (<b>.exe</b>), it has to be unpacked first.</li>
+      <li>Dictionaries and topical indexes (like the Thompson Chain) go in <button class="link" data-todict>Dictionaries &amp; topics</button></li>
       <li>A spreadsheet saved as <b>CSV</b>: a reference in the first column (John 3:16), the comment in the second</li>
       <li>A <b>text</b> or Markdown file: put each reference on its own line, with the comment under it</li>
       <li><b>JSON</b>: {"name": "...", "entries": [{"ref": "John 3:16", "text": "..."}]}</li>
@@ -5045,12 +5412,22 @@ function openCommentaries(){
   const draw = () => {
     const l = p.querySelector("#cmtl");
     const web = myCmts.filter(m => m.src === "web"), mine = myCmts.filter(m => m.src !== "web");
-    l.innerHTML = (web.length ? `<div class="sec"><p class="lab">Built in</p>${web.map(m => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(m.name)}</b><div class="hint">${esc(m.year || "")} · ${esc(m.about || "")}</div><div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn sm pri" data-cmtread="${esc(m.id)}">Read</button>${OFFLINE ? `<button class="btn sm" data-cmtdl="${esc(m.id)}">Download for offline · ${Math.max(1, Math.round(m.size / 1e6))} MB</button>` : ""}</div></div>`).join("")}<p class="hint">Public domain. Each book loads as you read it.${OFFLINE ? " Download one to read it with no connection." : ""}</p></div>` : "")
+    const on = cmtOn(), mineWeb = on.map(id => web.find(m => m.id === id)).filter(Boolean), rest = web.filter(m => !on.includes(m.id));
+    const mb = m => Math.max(1, Math.round(m.size / 1e6)) + " MB";
+    const GROUPS = ["Whole Bible", "Old Testament", "New Testament", "Gospels and Acts", "Gospels", "Psalms"];
+    const groups = [...new Set([...GROUPS, ...rest.map(cmtCover)])].map(g => [g, rest.filter(m => cmtCover(m) === g)]).filter(([, l]) => l.length);
+    l.innerHTML = (mineWeb.length ? `<div class="sec"><p class="lab">In your list</p>${mineWeb.map(m => `<div class="cmtrow"><b>${esc(m.name)}</b><div class="hint">${esc(cmtCover(m))} · ${esc(m.year || "")} · ${esc(m.about || "")}</div><div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn sm pri" data-cmtread="${esc(m.id)}">Read</button>${OFFLINE ? `<button class="btn sm" data-cmtdl="${esc(m.id)}">Download for offline · ${mb(m)}</button>` : ""}<button class="btn sm" data-cmtoff="${esc(m.id)}">Take off the list</button></div></div>`).join("")}<p class="hint">Public domain. Each book loads as you read it.${OFFLINE ? " Download one to read it with no connection." : ""}</p></div>` : "")
+      + (groups.length ? `<div class="sec"><p class="lab">Add more</p><p class="hint" style="margin-top:0">Free, public-domain commentaries. Add one to read it in the study pane.</p>${groups.map(([g, list]) => `<p class="sublab">${esc(g)}</p>${list.map(m => `<div class="cmtrow"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(m.name)}</b><div class="hint">${esc(m.year || "")} · ${esc(m.about || "")}</div></div><button class="btn sm" data-cmton="${esc(m.id)}" style="flex:none">Add · ${mb(m)}</button></div></div>`).join("")}`).join("")}</div>` : "")
       + `<div class="sec"><p class="lab">Your own</p>${mine.length ? mine.map(m => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><div style="min-width:0"><b>${esc(m.name)}</b><div class="hint">${(m.n || 0).toLocaleString()} comments</div></div><div class="row" style="gap:6px;flex:none"><button class="btn sm pri" data-cmtread="${esc(m.id)}">Read</button><button class="mini" data-cmtrm="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div></div>`).join("") : '<p class="hint">None imported yet.</p>'}</div>`;
     if (OFFLINE) web.forEach(async m => { const b = l.querySelector(`[data-cmtdl="${m.id}"]`); if (b && await caches.has("cmt-" + m.id) && (await (await caches.open("cmt-" + m.id)).keys()).length >= (m.parts || []).length) { b.textContent = "On this device"; b.disabled = true; } });
   };
   draw();
   p.addEventListener("click", async e => {
+    if (e.target.closest("[data-todict]")) return openDicts();
+    const add = e.target.closest("[data-cmton]")?.dataset.cmton;
+    if (add) { LS.set("kjvmark.cmton", [...cmtOn().filter(x => x !== add), add]); DK.cmt = add; dockSave(); dockKey = ""; draw(); dockHead(); if (DK.open) dockSync(); return; }
+    const off = e.target.closest("[data-cmtoff]")?.dataset.cmtoff;
+    if (off) { LS.set("kjvmark.cmton", cmtOn().filter(x => x !== off)); if (OFFLINE) caches.delete("cmt-" + off).catch(() => {}); dockKey = ""; draw(); dockHead(); if (DK.open) dockSync(); return; }
     const rd = e.target.closest("[data-cmtread]");
     if (rd) { DK.cmt = rd.dataset.cmtread; DK.tab = "cmt"; DK.open = true; DK.min = false; dockSave(); dockKey = ""; closePanel(); dockChanged(); return; }
     const dl = e.target.closest("[data-cmtdl]");
