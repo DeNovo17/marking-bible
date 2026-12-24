@@ -701,6 +701,8 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 #dock .dce.on{background:light-dark(#c79a3b1f,#c79a3b2e)}
 #dock .dce h4{margin:0 0 4px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent)}
 #dock .dce p{margin:0 0 6px}
+.hang{position:relative;padding-left:1.5em}.hang.h2{padding-left:2.1em}.hang.h3{padding-left:2.7em}
+.hang>.mk{position:absolute;left:0;top:0}
 #dock .dce blockquote{margin:4px 0 6px 10px;padding-left:10px;border-left:3px solid var(--line)}
 #dock .dce img{max-width:100%}
 #dock .dnote{padding:8px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line)}
@@ -4849,11 +4851,18 @@ async function dockRender(){
     body.innerHTML = here.map(([c1, v1, c2, v2, html]) => {
       const a = c1 < c ? 1 : v1 || 0, z = (c2 || c1) > c ? 999 : v2 || v1 || (v1 ? v1 : 0);
       const label = !v1 && !v2 && c1 === (c2 || c1) ? `${bookName(b)} ${c1}` : cmtRef(b, c1, v1, c2, v2);
-      return `<div class="dce" data-v="${a}" data-ve="${z || a}"><h4>${esc(label)}</h4>${html}</div>`;
+      return `<div class="dce" data-v="${a}" data-ve="${z || a}"><h4>${esc(label)}</h4>${listHang(html)}</div>`;
     }).join("");
     linkApoc(body);
   }
 }
+// A paragraph that starts with a bullet or a number ("•", "1.", "a)", "IV.") hangs: the marker sits at the left
+// and its wrapped lines line up with the words after it, as a list should.
+const LIST_MARK = /<p>((?:<(?:b|i|u|strong|em)>)*)\s*([•·▪◦‣●○■□➢➤✓✔–—-]|\(?\d{1,3}[.)]|\(?[a-z][.)]|\(?(?:[IVX]{1,5}|[ivx]{1,5})[.)])(?:\s|&nbsp;)+/g;
+const listHang = h => h.replace(LIST_MARK, (m, tags, mk) => {
+  const w = mk.length <= 2 ? 1 : mk.length <= 3 ? 2 : 3;
+  return `<p class="hang h${w}"><span class="mk">${tags}${mk}${tags.replace(/<(\w+)>/g, "</$1>").split(/(?=<\/)/).reverse().join("")}</span>${tags}`;
+});
 const cmtRef = (b, c1, v1, c2, v2) => `${bookName(b)} ${c1}${v1 ? ":" + v1 : ""}${c2 && c2 !== c1 ? `–${c2}${v2 ? ":" + v2 : ""}` : v2 && v2 !== v1 ? "–" + v2 : ""}`;
 
 // ---------------------------------------------------------------- commentaries kept on this device
@@ -5394,7 +5403,7 @@ async function openDicts(open){
   // "--SEE Spiritual Love LOVE": a topic named in capitals becomes a link to it
   const seeLinks = h => { const names = cur2._names ||= new Map(cur2.t.map((x, i) => [x[0].toUpperCase(), i]));
     return h.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part.replace(/\b[A-Z][A-Z'\-]+(?:[ ,]+[A-Z][A-Z'\-]+)*\b/g, m => { const i = names.get(m) ?? names.get(m.replace(/,\s*/g, ", ")); return i != null && m.length > 2 && i !== topic ? `<span class="dsee" data-dt="${i}">${esc(tcase(m))}</span>` : m; })).join(""); };
-  const topicPage = () => `${head(esc(tcase(cur2.t[topic][0])))}<p class="hint" style="margin-top:-4px"><button class="link" data-dback>← ${esc(cur2.name)}</button></p><div class="dtext">${seeLinks(cur2.t[topic][1])}</div>`;
+  const topicPage = () => `${head(esc(tcase(cur2.t[topic][0])))}<p class="hint" style="margin-top:-4px"><button class="link" data-dback>← ${esc(cur2.name)}</button></p><div class="dtext">${listHang(seeLinks(cur2.t[topic][1]))}</div>`;
   const draw = () => { const box = p.querySelector("#dctb"); box.innerHTML = !cur2 ? listPage() : topic >= 0 ? topicPage() : dictPage(); const dq = box.querySelector("#dq"); if (dq) dq.oninput = () => { q = dq.value; box.querySelector(".dlist").outerHTML = dictPage().match(/<div class="dlist">[\s\S]*$/)[0]; }; p.scrollTop = 0; };
   draw();
   p.addEventListener("click", async e => {
