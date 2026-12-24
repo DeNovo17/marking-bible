@@ -156,6 +156,18 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .litem.hd input{font:700 17px Inter,sans-serif;color:var(--hc,inherit)}
 .lsw{flex:none;width:30px;height:30px;min-height:30px;border-radius:50%;border:2px solid var(--page,#fff);box-shadow:0 0 0 1.5px var(--line);padding:0;cursor:pointer}
 .litem .mini{min-width:32px;min-height:32px}
+.litem{position:relative;background:var(--bg)}
+.litem button.n{background:none;cursor:pointer;line-height:1.3}
+.litem button.n:disabled{cursor:default;opacity:1}
+.litem .lgrip{flex:none;width:22px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--soft);cursor:grab;touch-action:none;margin-right:-4px}
+.litem .lgrip svg{width:16px;height:16px;fill:currentColor}
+.litem.ldrag{z-index:2;box-shadow:0 6px 18px #0003;border-radius:8px;opacity:.95}
+.litem.ldropb::before,#li.ldropend::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent)}
+.litem.ldropb::before{top:-2px}
+#li{position:relative}
+#li.ldropend::after{bottom:-2px}
+.litem .laddh{flex:none;white-space:nowrap;padding:0 10px}
+.lmv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 10px 30px;border-bottom:1px solid var(--line)}
 .litem .ref{font-size:12px;white-space:nowrap}
 .pin{display:inline-block;cursor:pointer;color:var(--accent);vertical-align:.35em;padding:0 .12em;line-height:1}
 .pin svg{width:.62em;height:.62em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -293,6 +305,10 @@ mark{background:light-dark(#c79a3b55,#c79a3b66);color:inherit;border-radius:2px}
 .lbc{background:#ffffff26;border-radius:10px;padding:1px 8px;font-size:13px;white-space:nowrap}
 .lbh{font-size:13px;opacity:.85;line-height:1.35}
 .lbb{display:flex;gap:8px}
+.lbu{display:flex;align-items:center;gap:8px;font-size:13px}
+.lbu span{opacity:.85;white-space:nowrap}
+.lbu select{flex:1;min-width:0;min-height:34px;padding:2px 8px;font-size:14px;background:#ffffff1f;color:inherit;border:1px solid #ffffff4d;border-radius:8px}
+.lbu select option{color:#000}
 .lbb button{flex:1}
 #ldone{background:#fff !important;color:var(--bar) !important;font-weight:600;border-color:#fff !important}
 body:has(#pickbar:not(:empty)) .toast{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 150px)}
@@ -2215,20 +2231,38 @@ function listText(n){
   const nums = listNums(n);
   return [n.list.title, ...(n.list.items || []).map((it, i) => it.h ? "\n" + it.h : `${nums[i]}. ${it.label || ""} (${refOf(it.v, it.ve)})`), n.text ? "\n" + n.text : ""].join("\n").trim();
 }
+// Where a new item goes: the end of the section under a heading ("top": before the first heading; none: the end of the list).
+function listInsertAt(n, under){
+  const its = n.list.items; if (under == null) return its.length;
+  let i = under === "top" ? -1 : its.indexOf(under); if (under !== "top" && i < 0) return its.length;
+  i++; while (i < its.length && !its[i].h) i++; return i;
+}
+// The choices for "Adding under" and "Move under": [value, label], value "top" or a heading's index.
+function listSections(n){
+  const its = n.list.items, out = [];
+  if (its.length && !its[0].h) out.push(["top", "Before the first heading"]);
+  its.forEach((it, i) => { if (it.h) out.push([String(i), it.h]); });
+  return out;
+}
 // Show the list being built in the bar at the bottom.
 function listBar(){
   const n = notes.find(x => x.id === pick?.id); if (!n) return;
-  const c = listItems(n).length;
-  $("#pickbar").innerHTML = `<div class="lbar"><div class="lbt"><span class="lbn">Adding to “${esc(n.list.title)}”</span><b class="lbc">${c} item${c === 1 ? "" : "s"}</b></div>
+  const c = listItems(n).length, secs = listSections(n);
+  if (pick.under && pick.under !== "top" && !n.list.items.includes(pick.under)) pick.under = null;
+  const lastH = [...n.list.items].reverse().find(x => x.h);
+  const sel0 = pick.under === "top" ? "top" : String(n.list.items.indexOf(pick.under || lastH));
+  const under = secs.some(([v]) => v !== "top") ? `<label class="lbu"><span>Adding under</span><select id="lunder" aria-label="Heading the next items go under">${secs.map(([v, l]) => `<option value="${v}"${v === sel0 ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : "";
+  $("#pickbar").innerHTML = `<div class="lbar"><div class="lbt"><span class="lbn">Adding to “${esc(n.list.title)}”</span><b class="lbc">${c} item${c === 1 ? "" : "s"}</b></div>${under}
     <div class="lbh">Tap the next word to add it. Drag across words for a phrase, or tap a verse number for the whole verse.</div>
     <div class="lbb"><button id="lhead">+ Heading</button><button id="lview">See list</button><button id="ldone">Done</button></div></div>`;
   $("#lview").onclick = () => openList(n);
   $("#lhead").onclick = () => addHeading(n);
+  const u = $("#lunder"); if (u) u.onchange = () => { pick.under = u.value === "top" ? "top" : n.list.items[+u.value]; listBar(); };
   $("#ldone").onclick = () => { setPick(null); openList(n); };
 }
-function startListMode(n){
+function startListMode(n, under){
   getSelection().removeAllRanges();
-  setPick({kind: "list", id: n.id}, ""); listBar();
+  setPick({kind: "list", id: n.id, under: under || null}, ""); listBar();
 }
 function itemFromRange(v1, s1, v2, e2){
   const vk1 = vkeyOf(cur.b, cur.c, v1), it = {v: vk1, s: s1, e: v1 === v2 ? e2 : lastWord(v1)};
@@ -2253,7 +2287,7 @@ function listTap(v1, s1, v2, e2){
     return;
   }
   const it = itemFromRange(v1, s1, v2, e2);
-  n.list.items.push(it); saveList(n); renderText(); listBar();
+  n.list.items.splice(listInsertAt(n, pick.under), 0, it); saveList(n); renderText(); listBar();
   const num = listNums(n)[n.list.items.indexOf(it)];
   document.querySelectorAll(`.lnum[data-list="${CSS.escape(n.id)}"][data-ix="${n.list.items.indexOf(it)}"]`).forEach(x => x.classList.add("pop"));
   toast(`Added ${num}. ${it.label.length > 26 ? it.label.slice(0, 26) + "…" : it.label}`, () => { n.list.items = n.list.items.filter(x => x !== it); saveList(n); renderText(); listBar(); });
@@ -2278,7 +2312,7 @@ function addHeading(n){
   p.querySelector("#hf").onsubmit = e => { e.preventDefault(); const h = inp.value.trim() || inp.placeholder, pos = p.querySelector("#hpos")?.value || "end";
     const hc = p.querySelector("input[name=hcol]:checked")?.value, hd = hc ? {h, color: hc} : {h};
     if (pos === "end") n.list.items.push(hd); else n.list.items.splice(+pos, 0, hd);
-    saveList(n); renderText(); closePanelKeep(); if (pick?.kind === "list") listBar(); else openList(n); };
+    saveList(n); renderText(); closePanelKeep(); if (pick?.kind === "list") { pick.under = hd; listBar(); } else openList(n); };
 }
 function openListStart(){
   if (!needReady()) return;
@@ -2308,21 +2342,46 @@ function openListStart(){
     saveList(n); getSelection().removeAllRanges(); closePanel(); renderText(); startListMode(n);
   };
 }
-function openList(n){
-  const nums = listNums(n), cols = listColors(n), hasH = (n.list.items || []).some(it => it.h);
+function openList(n, moving, keepY){
+  const nums = listNums(n), cols = listColors(n), hasH = (n.list.items || []).some(it => it.h), secs = listSections(n);
+  const grip = `<span class="lgrip" title="Drag to move" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></span>`;
   const rows = (n.list.items || []).map((it, i) => it.h
-    ? `<div class="litem hd" style="--hc:${cols[i]}"><button class="lsw" data-hc="${i}" style="background:${cols[i]}" aria-label="Number color for ${esc(it.h)}" title="Number color"></button><input type="text" value="${esc(it.h)}" data-hd="${i}" maxlength="50" aria-label="Heading">${ctl(i)}</div>`
-    : `<div class="litem"><span class="n" style="color:${cols[i]}">${nums[i]}</span><textarea rows="1" data-lb="${i}" maxlength="400" aria-label="Item ${nums[i]}">${esc(it.label || "")}</textarea><button class="link ref" data-go="${i}">${esc(refOf(it.v, it.ve).replace(/^.* (\d)/, "$1"))}</button>${ctl(i)}</div>`).join("");
-  function ctl(i){ const L = n.list.items.length; return `<button class="mini" data-up="${i}" aria-label="Move up"${i === 0 ? " disabled" : ""}>↑</button><button class="mini" data-down="${i}" aria-label="Move down"${i === L - 1 ? " disabled" : ""}>↓</button><button class="mini" data-rm="${i}" aria-label="Remove">×</button>`; }
+    ? `<div class="litem hd" data-i="${i}" style="--hc:${cols[i]}">${grip}<button class="lsw" data-hc="${i}" style="background:${cols[i]}" aria-label="Number color for ${esc(it.h)}" title="Number color"></button><input type="text" value="${esc(it.h)}" data-hd="${i}" maxlength="50" aria-label="Heading"><button class="btn sm laddh" data-addh="${i}" title="Add items under this heading">+ Add here</button>${ctl(i)}</div>`
+    : `<div class="litem" data-i="${i}">${grip}<button class="n" data-mv="${i}" style="color:${cols[i]}" aria-label="Item ${nums[i]}: move it under a heading" title="Move it under a heading"${secs.length > 1 ? "" : " disabled"}>${nums[i]}</button><textarea rows="1" data-lb="${i}" maxlength="400" aria-label="Item ${nums[i]}">${esc(it.label || "")}</textarea><button class="link ref" data-go="${i}">${esc(refOf(it.v, it.ve).replace(/^.* (\d)/, "$1"))}</button>${ctl(i)}</div>`
+      + (moving === it ? `<div class="lmv"><span class="hint" style="margin:0">Move under</span>${secs.map(([v, l]) => `<button class="btn sm" data-mvto="${v}" data-mvi="${i}">${esc(l)}</button>`).join("")}</div>` : "")).join("");
+  function ctl(i){ return `<button class="mini" data-rm="${i}" aria-label="Remove">×</button>`; }
   const p = openPanel(head("List") + `<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="lsw" data-hc="list" style="background:${safeColor(n.list.color)}" aria-label="Main number color" title="Main number color"></button><input type="text" id="lt" value="${esc(n.list.title)}" maxlength="80" style="font:700 20px var(--tf);flex:1" aria-label="List title"></div>
     <p class="ref" style="margin:6px 0 10px">${esc(listRange(n))} · ${listItems(n).length} item${listItems(n).length === 1 ? "" : "s"}</p>
     <div id="li">${rows || '<p class="hint">No items yet. Tap “Add more”, then tap words in the text.</p>'}</div>
+    ${rows ? `<p class="hint" style="margin:6px 0 0">Drag the dots to move an item${hasH ? ", or tap its number to move it under another heading. “+ Add here” adds new items under a heading" : ""}.</p>` : ""}
     ${hasH ? `<label class="row" style="gap:8px;margin-top:10px;font-size:15px"><input type="checkbox" id="lcount"${n.list.count === true ? "" : " checked"} style="width:20px;height:20px"> Start numbering over at each heading</label>` : ""}
     <div class="row" style="margin:12px 0"><button class="btn pri" id="lmore">Add more</button><button class="btn sm" id="lh">+ Heading</button><button class="btn sm" id="lcopy">Copy</button></div>
     <div class="sec"><label class="lab" for="lnote">Notes on this list</label><textarea id="lnote" placeholder="What do you notice?" style="min-height:90px">${esc(n.text || "")}</textarea></div>
     <div class="row" style="margin:8px 0"><span style="flex:1"></span><button class="btn sm" id="ldel">Delete list</button></div>`, true);
+  if (keepY != null) p.scrollTop = keepY;
+  const again = mv => openList(n, mv, p.scrollTop);
   const fit = el => { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; };
   p.querySelectorAll("textarea[data-lb]").forEach(fit);
+  // Drag an item (or a heading) by its dots.
+  p.addEventListener("pointerdown", e => {
+    const g = e.target.closest(".lgrip"); if (!g) return;
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const row = g.closest(".litem"), from = +row.dataset.i, box = p.querySelector("#li"), rows = [...box.querySelectorAll(".litem")], y0 = e.clientY;
+    let to = from, scrollT = 0, lastY = y0; const s0 = p.scrollTop;
+    const follow = () => row.style.transform = `translateY(${lastY - y0 + p.scrollTop - s0}px)`;
+    row.classList.add("ldrag");
+    const where = y => { to = rows.length; for (const r of rows) { const b = r.getBoundingClientRect(); if (r !== row && y < b.top + b.height / 2) { to = +r.dataset.i; break; } }
+      if (to === rows.length) to = n.list.items.length;
+      rows.forEach(r => r.classList.toggle("ldropb", +r.dataset.i === to && to !== from && to !== from + 1)); box.classList.toggle("ldropend", to === n.list.items.length && from !== n.list.items.length - 1); };
+    const edge = () => { const pr = p.getBoundingClientRect(), d = lastY < pr.top + 60 ? -12 : lastY > pr.bottom - 60 ? 12 : 0; if (d) { p.scrollTop += d; follow(); where(lastY); } scrollT = requestAnimationFrame(edge); };
+    const move = ev => { lastY = ev.clientY; follow(); where(ev.clientY); };
+    const up = () => { g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); cancelAnimationFrame(scrollT);
+      const items = n.list.items;
+      if (to !== from && to !== from + 1) { const [x] = items.splice(from, 1); items.splice(to > from ? to - 1 : to, 0, x); saveList(n); renderText(); }
+      again(null); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    scrollT = requestAnimationFrame(edge);
+  });
   p.addEventListener("input", e => { if (e.target.dataset.lb) fit(e.target); });
   p.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.lb) { e.preventDefault(); e.target.blur(); } });
   p.addEventListener("change", e => {
@@ -2336,10 +2395,15 @@ function openList(n){
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t || t.disabled) return;
     const items = n.list.items;
-    const mv = (i, j) => { [items[i], items[j]] = [items[j], items[i]]; saveList(n); renderText(); openList(n); };
-    if (t.dataset.up) return mv(+t.dataset.up, +t.dataset.up - 1);
-    if (t.dataset.down) return mv(+t.dataset.down, +t.dataset.down + 1);
-    if (t.dataset.rm) { const i = +t.dataset.rm, [gone] = items.splice(i, 1); saveList(n); renderText(); openList(n);
+    if (t.dataset.mv) { const it = items[+t.dataset.mv]; return again(moving === it ? null : it); }
+    if (t.dataset.mvto) { const [it] = items.splice(+t.dataset.mvi, 1), under = t.dataset.mvto === "top" ? "top" : items[+t.dataset.mvto - (+t.dataset.mvto > +t.dataset.mvi ? 1 : 0)];
+      items.splice(listInsertAt(n, under), 0, it); saveList(n); renderText(); again(null);
+      toast(`Moved under ${under === "top" ? "the top of the list" : `“${under.h}”`}`); return; }
+    if (t.dataset.addh) { const h = items[+t.dataset.addh]; let i = +t.dataset.addh + 1; while (i < items.length && !items[i].h) i++;
+      const last = items.slice(+t.dataset.addh + 1, i).filter(x => !x.h).at(-1) || listItems(n).at(-1);
+      closePanel(); const enter = () => startListMode(n, h);
+      if (last && (bOf(last.v) !== cur.b || cOf(last.v) !== cur.c)) goVk(last.ve || last.v, enter); else enter(); return; }
+    if (t.dataset.rm) { const i = +t.dataset.rm, [gone] = items.splice(i, 1); saveList(n); renderText(); again(null);
       toast("Item removed", () => { items.splice(i, 0, gone); saveList(n); renderText(); if ($("#lt")) openList(n); }); return; }
     if (t.dataset.go) { const it = items[+t.dataset.go]; closePanel(); goVk(it.v); return; }
     if (t.dataset.hc) return pickListColor(n, t.dataset.hc === "list" ? -1 : +t.dataset.hc, () => openList(n));
