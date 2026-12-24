@@ -180,6 +180,9 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .sy.szs{width:.58em;height:.58em}.sy.szl{width:1.15em;height:1.15em;vertical-align:-.2em}
 .behind .sy.szs{width:1.1em;height:1.1em}.behind .sy.szl{width:2.1em;height:2.1em}
 svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+/* Display → Colors → Your marks: Hide. The text reads plain; the marks are kept. */
+:root[data-marks=off] main .mk{background:none!important;border:0!important;border-image:none!important;padding:0!important;box-shadow:none!important;text-decoration:none!important;color:inherit!important;font-weight:inherit!important}
+:root[data-marks=off] main .mk > .sy,:root[data-marks=off] main .mk > :is(.above,.below,.behind),:root[data-marks=off] main svg.links{display:none!important}
 svg.links g{opacity:.22;transition:opacity .2s}
 svg.links g.on{opacity:1}
 svg.links g.on path{stroke-width:2.6}
@@ -4222,6 +4225,7 @@ addEventListener("keydown", e => { if ($("#layer").innerHTML || e.target.closest
     if (e.key === "/") { e.preventDefault(); return openSearch(); }
     if ((e.key === "w" || e.key === "W") && deskFits()) return toggleDesk();
     if (e.key === "p" || e.key === "P") return toggleDock();
+    if (e.key === "m" || e.key === "M") { D.marks = D.marks === "off" ? "on" : "off"; LS.set("kjvmark.disp", D); applyDisplay(); return; }
   }
   if (readMode() === "pages") { if (e.key === "ArrowLeft") turnPage(-1); if (e.key === "ArrowRight") turnPage(1); return; }
   if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
@@ -4248,7 +4252,7 @@ const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2
   vnz: 100, vnf: "auto", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain", vnital: "off", vnund: "off", vnold: "off", vnwrap: "none",   // verse numbers
   reffont: "auto", refital: "off", refbold: "off", refcaps: "off", hfont: "auto", hital: "off", hund: "off",
   refline: "dotted", refbk: "full", refsep: ":", pref: "small", ntm: "dagger",                          // references
-  hlk: 100, symk: 100,                                                                                  // marks
+  hlk: 100, symk: 100, marks: "on",                                                                                  // marks
   hz: "normal", hst: "serif", hal: "left", talign: "left", pstart: "space", pad: "normal", ttl: "large",  // headings and the page
   page: "", ink: "", bar: "", barink: "", title: "", accent: "", vnc: "", redc: "", ital: ""};
 const STYLE_KEYS = ["hlk", "symk", "vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap", "reffont", "refital", "refbold", "refcaps", "hfont", "hital", "hund", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
@@ -4293,6 +4297,7 @@ function applyDisplay(){
     ["hz", ["small", "normal", "large"]], ["hst", ["serif", "caps", "plain"]], ["hal", ["left", "center"]], ["talign", ["left", "justify"]], ["pstart", ["space", "indent"]], ["pad", ["narrow", "normal", "wide"]], ["ttl", ["large", "small"]]])
     r.dataset[k] = pick(k, ok);
   D.vnz = Math.min(170, Math.max(60, +D.vnz || 100)); st.setProperty("--vnz", D.vnz / 100);
+  r.dataset.marks = D.marks === "off" ? "off" : "on";
   D.hlk = Math.min(180, Math.max(40, +D.hlk || 100)); D.symk = Math.min(100, Math.max(15, +D.symk || 100)); st.setProperty("--symk", D.symk / 100);
   if (r.dataset.mode !== readMode()) modeChanged();
   const setv = (n, v) => v ? st.setProperty(n, v) : st.removeProperty(n);
@@ -4341,7 +4346,7 @@ let myThemes = LS.get("kjvmark.mythemes", []), dispTab = "theme", hlkT = 0;
 const dispSamp = {};   // per tab, the sample last shown
 const TAB_SAMPLE = {theme: "look", colors: "look", text: "font", verses: "vn", refs: "refs"};
 // which sample each control shows
-const SAMP_OF = {dhlk: "marks", dsymk: "marks", dtheme: "look", tname: "look", tsave: "look", dmode: "mode", dfont: "font", fontfile: "font", dfs: "size", fsm: "size", fsp: "size", dlh: "lines", dmw: "width",
+const SAMP_OF = {dmarks: "marks", dhlk: "marks", dsymk: "marks", dtheme: "look", tname: "look", tsave: "look", dmode: "mode", dfont: "font", fontfile: "font", dfs: "size", fsm: "size", fsp: "size", dlh: "lines", dmw: "width",
   dlayout: "para", dpstart: "para", dtalign: "para", dpad: "margins", dttl: "title", dheads: "heads", dhz: "heads", dhst: "heads", dhal: "heads", hfont: "heads", hital: "heads", hund: "heads",
   dvn: "vn", dvnz: "vn", vnf: "vn", dvnw: "vn", dvnshape: "vn", dvngap: "vn", dchnum: "vn", vnital: "vn", vnund: "vn", vnold: "vn", dvnwrap: "vn", dred: "red",
   drefbk: "refs", drefsep: "refs", drefline: "refs", reffont: "refs", refital: "refs", refbold: "refs", refcaps: "refs", dpref: "paral", dquotes: "quotes", dntm: "notes"};
@@ -4379,6 +4384,7 @@ function previewHTML(k){
     const bh = keys.find(x => symsOf(x).some(e => e.pos === "behind")) || {id: "s2", color: "#c62828", styles: ["hl"], syms: [{sym: "heart", pos: "behind", ss: "solid"}]};
     const sy = keys.find(x => x !== bh && symsOf(x).length && !symsOf(x).some(e => e.pos === "behind")) || {id: "s3", color: "#2f5d8a", styles: ["ul"], syms: [{sym: "tri", pos: "after", ss: "solid"}]};
     const M = (k, w) => wrapMarked([{k}], `<span>${w}</span>`);
+    if (D.marks === "off") return page(`<div class="txt"><p>${V(16, "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish.")}</p></div>`, "· marks hidden");
     return page(`<div class="txt"><p>${V(16, `For ${M(bh, "God")} so ${M(hl, "loved")} the world, that he gave his only begotten ${M(sy, "Son")}, that whosoever believeth in him should not perish.`)}</p></div>`, keys.length ? "· with your own marks" : "");
   }
   if (k === "red") return page(`<div class="txt"><p>${V(35, 'And Jesus said unto them, <span class="j">I am the bread of life: he that cometh to me shall never hunger.</span>')}</p></div>`);
@@ -4406,6 +4412,8 @@ function openDisplay(openRow){
     <div class="sec"><button class="btn sm" id="dreset">Reset everything</button><p class="hint">These settings are kept on this device.</p></div>`;
   if (T === "colors") h += `<div class="sec" style="border:0;padding-top:6px"><p class="hint" style="margin-top:0">Tap a color to change it. Your marks keep their own colors.</p>${rows}
       <div id="dwarn"></div><div class="row" style="margin-top:12px"><button class="btn sm" id="cclear">Clear my colors</button></div></div>
+    <div class="sec"><p class="lab">Your marks</p>${radios("dmarks", [["on", "Show"], ["off", "Hide"]], D.marks === "off" ? "off" : "on")}
+      <p class="hint">Hide them to read the text plain. They're kept, and come back when you show them. The M key switches them too.</p></div>
     <div class="sec"><p class="lab">Strength of your marks</p>
       <p class="hint" style="margin:0 0 4px">Highlights</p><div class="row"><span class="hint" style="margin:0">Lighter</span><input type="range" id="dhlk" min="40" max="180" step="10" value="${D.hlk}" style="flex:1" aria-label="Highlight strength"><span class="hint" style="margin:0">Stronger</span></div>
       <p class="hint" style="margin:10px 0 4px">Symbols behind a word</p><div class="row"><span class="hint" style="margin:0">Faint</span><input type="range" id="dsymk" min="15" max="100" step="5" value="${D.symk}" style="flex:1" aria-label="Strength of symbols behind words"><span class="hint" style="margin:0">Full</span></div>
@@ -4488,7 +4496,7 @@ function openDisplay(openRow){
     if (t.name === "dmode") { D.mode = t.value; applyDisplay(); const y = p.scrollTop; openDisplay(); const np = $(".panel"); if (np) np.scrollTop = y; return; }
     if (t.id === "fontfile") { importFont(t.files[0]).then(ok => { if (ok && $(".dprev")) redraw(); }); return; }
     if (t.dataset.dset) { set(t.dataset.dset, t.value); return; }
-    const map = {dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes",
+    const map = {dmarks: "marks", dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes",
       dvnwrap: "vnwrap", dvnw: "vnw", dvnshape: "vnshape", dvngap: "vngap", dchnum: "chnum", drefbk: "refbk", drefsep: "refsep", drefline: "refline", dpref: "pref", dntm: "ntm",
       dhz: "hz", dhst: "hst", dhal: "hal", dtalign: "talign", dpstart: "pstart", dpad: "pad", dttl: "ttl"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
