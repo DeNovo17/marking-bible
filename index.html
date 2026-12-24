@@ -31,7 +31,7 @@
 :root[data-theme=night]{color-scheme:dark;--bg:#0f1722;--ink:#dfe6ee;--soft:#94a3b5;--line:#253345;--panel:#16212f;--bar:#0a111b;--accent:#8fb6e8;--red:#ff8a8a}
 :root[data-theme=paper]{color-scheme:light;--bg:#f4f4f1;--ink:#26282b;--soft:#6c6f74;--line:#dfdfda;--panel:#eaeae5;--bar:#2b3640;--accent:#2f5d8a}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px}
+html{scroll-padding-top:84px;overflow-x:hidden;overflow-x:clip}
 body{margin:0;background:var(--page,var(--bg));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -532,19 +532,15 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 @media (max-width:430px){header button{min-width:40px}#where{font-size:17px}}
 .pa,.pl{position:absolute;z-index:24;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0000002e}
 .pa{padding:4px 6px 4px;max-width:calc(100vw - 16px)}
-.pchips{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 6px;max-width:min(460px,calc(100vw - 30px));scrollbar-width:thin;overscroll-behavior-x:contain}
+.pchips{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 6px;max-width:min(460px,calc(100vw - 30px));scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 .pchip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;padding:2px 10px;display:inline-flex;align-items:center}
 .pchip:hover{border-color:var(--soft)}
 .pchip .sample{font-size:16px}
 .pacts{display:flex;gap:2px;border-top:1px solid var(--line);padding:3px 2px 0}
 .pacts button{flex:1 1 0;background:none;border:0;border-radius:8px;min-height:46px;min-width:46px;padding:2px 2px;font-size:11.5px;font-weight:500;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 .pacts button:hover{background:var(--panel)}
-.pa > .pacts:first-child{border-top:0;flex-wrap:wrap;row-gap:2px}
-.pa > .pacts:first-child button{flex:1 0 calc(16.66% - 2px);max-width:calc(25% - 2px)}
-.pacts .pmarkb{color:var(--accent);font-weight:600}
-.pacts .pmarkb[aria-expanded=true]{background:var(--chip,light-dark(#2a4f8f1a,#8fb3ea26))}
-.pa .pmark{border-top:1px solid var(--line);margin-top:4px}
-.pa .pmark .pchips{padding-top:10px}
+.pa .pacts{flex-wrap:wrap;row-gap:2px}
+.pa .pacts button{flex:1 0 calc(16.66% - 2px);max-width:calc(25% - 2px)}
 .pacts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:3px;right:calc(50% - 18px);background:var(--accent);color:var(--bg);border-radius:8px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px}
 .pl{padding:10px 14px 6px;width:min(380px,calc(100vw - 16px))}
@@ -1904,30 +1900,30 @@ function openPop(){
       for (let i = sel.s; i <= sel.e; i++) for (const x of per[i] || []) if (x.k.link && !conns.includes(x.k.link)) conns.push(x.k.link);
     }
     const chip = k => `<button class="pchip${on.has(k.id) ? " on" : ""}" ${on.has(k.id) ? `data-off="${esc(k.id)}" aria-pressed="true" title="Tap to remove ${esc(k.name || "mark")} here"` : `data-apply="${esc(k.id)}" title="${esc(k.name || "Mark")}"`}>${sampleHTML(k, k.name || "Mark")}</button>`;
-    const ordered = [...keys.filter(k => on.has(k.id)), ...keys.filter(k => !on.has(k.id))];
+    const rec = LS.get("kjvmark.recent", []), rank = k => { const i = rec.indexOf(k.id); return i < 0 ? 1e6 + keys.indexOf(k) : i; };
+    const ordered = [...keys.filter(k => on.has(k.id)), ...keys.filter(k => !on.has(k.id)).sort((a, b) => rank(a) - rank(b))];
     const btn = (a, label) => `<button data-act="${a}"><svg viewBox="0 0 24 24">${PICON[a]}</svg>${label}</button>`;
     const acts = single ? [btn("note", "Note"), btn("connect", "Connect"), btn("phrase", "Phrase"), btn("topic", "Topic"), btn("memorize", "Memorize")]
       : multi ? [btn("note", "Note"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")]
       : [btn("note", "Note"), btn("connect", "Connect"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")];
     const hasMark = on.size || conns.length;
-    acts.unshift(`<button data-act="mark" aria-expanded="false" class="pmarkb"><svg viewBox="0 0 24 24">${PICON.mark}</svg>Mark</button>`);
-    if (on.size) acts.splice(1, 0, btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
-    else if (conns.length === 1) acts.splice(1, 0, `<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
+    if (on.size) acts.unshift(btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
+    else if (conns.length === 1) acts.unshift(`<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
-    if (deskSermon() || liveSermon()) acts.splice(hasMark ? 2 : 1, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
+    if (deskSermon() || liveSermon()) acts.splice(hasMark ? 1 : 0, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
     if (single && eng) modes.push(["eng", `Every “${eng}”`]);
     if (single) for (const n of nums) modes.push(["str:" + n, `Every ${n}${STRONGS?.[n]?.[2] ? " (" + STRONGS[n][2] + ")" : ""}`]);
     if (!modes.some(([v]) => v === (applyMode === "str" ? "str:" + applyNum : applyMode))) applyMode = "word";
     const modeVal = applyMode === "str" ? "str:" + applyNum : applyMode;
-    h += `<div class="pa" role="toolbar" aria-label="Study or mark ${what}"><div class="pacts">${acts.join("")}</div><div class="pmark" hidden>`
+    h += `<div class="pa" role="toolbar" aria-label="Mark ${what}"><div class="pmark">`
       + (keys.length ? `<div class="pchips">${ordered.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}<button class="pchip ghost" data-act="editkey" aria-label="Edit your marking key">＋</button></div>`
         : `<div class="pchips"><button class="pchip" data-act="mkkey">Set up your marking key</button></div>`)
       + (keys.length && modes.length > 1 ? `<div class="pmode"><select id="pmode" aria-label="What to mark">${modes.map(([v, l]) => `<option value="${esc(v)}"${v === modeVal ? " selected" : ""}>Mark: ${esc(l)}</option>`).join("")}</select>
           <select id="pscope" aria-label="Where"${applyMode === "word" ? " hidden" : ""}>${SCOPES.map(([v, l]) => `<option value="${v}"${applyScope === v ? " selected" : ""}>${v === "book" ? esc(bookName(cur.b)) + " only" : l}</option>`).join("")}</select></div>` : "")
       + (on.size || conns.length ? `<p class="phint">Marks with × are already here. Tap one to remove it.</p>` : "")
-      + `</div></div>`;
+      + `</div><div class="pacts">${acts.join("")}</div></div>`;
   }
   if (long) {
     h += `<div class="pl" role="region" aria-label="Selection"><div class="row" style="gap:6px"><b style="flex:1;font:600 17px var(--tf)">${esc(refOf(sel.vk, multi ? selEnd() : 0))}</b></div>
@@ -1969,13 +1965,14 @@ function openPop(){
     if (t.dataset.off) return eraseSel(t.dataset.off);
     if (t.dataset.unlink) { getSelection().removeAllRanges(); return unLink(t.dataset.unlink); }
     if (t.dataset.apply) { if (multi) return applyRange(t.dataset.apply); getSelection().removeAllRanges(); return applyKey(t.dataset.apply, words); }
-    if (t.dataset.act === "mark") { const m = pop.querySelector(".pmark"); m.hidden = !m.hidden; t.setAttribute("aria-expanded", !m.hidden); placePop(true); return; }
     if (t.dataset.act) doAct(t.dataset.act);
   };
 }
+// The marks you used last come first in a word's menu.
+const useRecent = id => LS.set("kjvmark.recent", [id, ...LS.get("kjvmark.recent", []).filter(x => x !== id)].slice(0, 30));
 function applyRange(id){
   if (!needReady()) return;
-  const k = keys.find(x => x.id === id); if (!k) return;
+  const k = keys.find(x => x.id === id); if (!k) return; useRecent(id);
   const b = cur.b, bid = bkid(b), list = (marks[bid] ||= []), added = [];
   for (let v = sel.v; v <= sel.v2; v++) {
     if (!verseObj(v)) continue;
@@ -2021,7 +2018,7 @@ function lexHTML(n, sd){
 }
 function applyKey(id, words){
   if (!needReady()) return;
-  const k = keys.find(x => x.id === id); if (!k) return;
+  const k = keys.find(x => x.id === id); if (!k) return; useRecent(id);
   const b = cur.b;
   if (applyMode === "word") {
     const bid = bkid(b), list = (marks[bid] ||= []);
