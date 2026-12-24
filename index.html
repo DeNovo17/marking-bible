@@ -163,7 +163,7 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .sy{width:.8em;height:.8em;vertical-align:-.05em;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .above,.below{position:absolute;left:50%;top:-.95em;transform:translateX(-50%);line-height:1;pointer-events:none;white-space:nowrap}
 .below{top:1.12em}
-.behind{position:absolute;inset:-.15em 0;display:flex;align-items:center;justify-content:center;z-index:-1;pointer-events:none;opacity:.4;overflow:visible}
+.behind{position:absolute;inset:-.15em 0;display:flex;align-items:center;justify-content:center;z-index:-1;pointer-events:none;opacity:var(--symk,1);overflow:visible}
 .behind .sy{width:1.55em;height:1.55em;stroke-width:1.8;flex:none}
 .sy.szs{width:.58em;height:.58em}.sy.szl{width:1.15em;height:1.15em;vertical-align:-.2em}
 .behind .sy.szs{width:1.1em;height:1.1em}.behind .sy.szl{width:2.1em;height:2.1em}
@@ -523,6 +523,12 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pacts{display:flex;gap:2px;border-top:1px solid var(--line);padding:3px 2px 0}
 .pacts button{flex:1 1 0;background:none;border:0;border-radius:8px;min-height:46px;min-width:46px;padding:2px 2px;font-size:11.5px;font-weight:500;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 .pacts button:hover{background:var(--panel)}
+.pa > .pacts:first-child{border-top:0;flex-wrap:wrap;row-gap:2px}
+.pa > .pacts:first-child button{flex:1 0 calc(16.66% - 2px);max-width:calc(25% - 2px)}
+.pacts .pmarkb{color:var(--accent);font-weight:600}
+.pacts .pmarkb[aria-expanded=true]{background:var(--chip,light-dark(#2a4f8f1a,#8fb3ea26))}
+.pa .pmark{border-top:1px solid var(--line);margin-top:4px}
+.pa .pmark .pchips{padding-top:10px}
 .pacts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:3px;right:calc(50% - 18px);background:var(--accent);color:var(--bg);border-radius:8px;font-size:10px;line-height:15px;min-width:15px;padding:0 3px}
 .pl{padding:10px 14px 6px;width:min(380px,calc(100vw - 16px))}
@@ -1137,6 +1143,7 @@ const zigURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="h
 const waveURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="12" height="5"><path d="M0 2.5Q3 -.3 6 2.5T12 2.5" fill="none" stroke="${c}" stroke-width="1.4"/></svg>`)}')`;
 const cloudURL = c => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M8 8A4 4 0 0 1 16 8M8 16A4 4 0 0 0 16 16M8 8A4 4 0 0 0 8 16M16 8A4 4 0 0 1 16 16M8 8A3.2 3.2 0 0 0 3.6 3.6M16 8A3.2 3.2 0 0 1 20.4 3.6M8 16A3.2 3.2 0 0 1 3.6 20.4M16 16A3.2 3.2 0 0 0 20.4 20.4" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`)}')`;
 const svgURL = (c, w, hgt, d, dash = "") => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"${dash}/></svg>`)}')`;
+const HLK = () => typeof D === "undefined" ? 1 : Math.min(1.8, Math.max(.4, (+D.hlk || 100) / 100));
 function styleFor(ks){
   const st = {}, sh = [], img = [], under = [], top = [];   // img: [image, position, size, repeat]; under/top: layers that sit below the highlights
   const all = ks.flatMap(({k}) => stylesOf(k));
@@ -1150,14 +1157,14 @@ function styleFor(ks){
     const mainC = c;
     for (const s of stylesOf(k)) {
       const c = STYLE_GROUP[s] === "frame" && isHex(k.oc) ? k.oc.toLowerCase() : mainC;
-      const a = pale ? .72 : .34;   // pale shades need more strength to show
-      if (s === "hl") under.push(band(alpha(c, a), 0, 1));
-      else if (s === "hlsoft") under.push(band(alpha(c, pale ? .45 : .18), 0, 1));
-      else if (s === "hlstrong") under.push(band(alpha(c, pale ? 1 : .6), 0, 1));
+      const a = (pale ? .72 : .34) * HLK();   // pale shades need more strength to show; Display → Colors can strengthen or soften them
+      if (s === "hl") under.push(band(alpha(c, Math.min(1, a)), 0, 1));
+      else if (s === "hlsoft") under.push(band(alpha(c, Math.min(1, (pale ? .45 : .18) * HLK())), 0, 1));
+      else if (s === "hlstrong") under.push(band(alpha(c, Math.min(1, (pale ? 1 : .6) * HLK())), 0, 1));
       else if (s === "half") under.push(band(alpha(c, Math.min(1, a + .2)), .57, .3));
       else if (s === "halftop") under.push(band(alpha(c, Math.min(1, a + .2)), .19, .4));
       else if (s === "hlmid") under.push(band(alpha(c, Math.min(1, a + .2)), .41, .36));
-      else if (s === "hlround") { under.push(band(alpha(c, a), 0, 1)); round = true; }
+      else if (s === "hlround") { under.push(band(alpha(c, Math.min(1, a)), 0, 1)); round = true; }
       else if (s === "hlfade") under.push([`linear-gradient(90deg,${alpha(c, Math.min(1, a + .25))},${alpha(c, 0)})`, `0 ${pt}em`, `100% calc(100% - ${pt + pb}em)`, "no-repeat"]);
       else if (s === "ul") img.push(line(c, "100%", 2));
       else if (s === "thick") img.push(line(c, "100%", 4));
@@ -1190,7 +1197,7 @@ function styleFor(ks){
       else if (s === "text") { st.color = c; st["font-weight"] = "700"; }
       else if (s === "tcolor") st.color = c;
     }
-    if (isHex(k.fill)) under.push(band(alpha(k.fill.toLowerCase(), lum(k.fill) > .62 ? .75 : .42), 0, 1));
+    if (isHex(k.fill)) under.push(band(alpha(k.fill.toLowerCase(), Math.min(1, (lum(k.fill) > .62 ? .75 : .42) * HLK())), 0, 1));
   }
   const layers = [...top, ...img, ...under];   // first listed is drawn on top
   if (pt) st["padding-top"] = pt + "em";
@@ -1758,6 +1765,7 @@ function doAct(a){
 
 // ================================================================ the quick popover: actions above the word, Strong's below
 const PICON = {
+  mark: '<path d="M15.5 4.5l4 4L10 18H6v-4z"/><path d="M13 7l4 4M4 21h16"/>',
   note: '<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h6"/>',
   connect: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M7.5 13.5C9 8 15 8 16.5 13.5"/>',
   phrase: '<path d="M3 7v10M21 7v10M7 12h10"/><path d="M14 9l3 3-3 3"/>',
@@ -1885,22 +1893,25 @@ function openPop(){
     const acts = single ? [btn("note", "Note"), btn("connect", "Connect"), btn("phrase", "Phrase"), btn("topic", "Topic"), btn("memorize", "Memorize")]
       : multi ? [btn("note", "Note"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")]
       : [btn("note", "Note"), btn("connect", "Connect"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")];
-    if (on.size) acts.splice(single ? 4 : acts.length - 1, single ? 1 : 0, btn("erase", "Erase"));
+    const hasMark = on.size || conns.length;
+    acts.unshift(`<button data-act="mark" aria-expanded="false" class="pmarkb"><svg viewBox="0 0 24 24">${PICON.mark}</svg>Mark</button>`);
+    if (on.size) acts.splice(1, 0, btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
+    else if (conns.length === 1) acts.splice(1, 0, `<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
-    if (deskSermon() || liveSermon()) acts.unshift(btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
+    if (deskSermon() || liveSermon()) acts.splice(hasMark ? 2 : 1, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
     if (single && eng) modes.push(["eng", `Every “${eng}”`]);
     if (single) for (const n of nums) modes.push(["str:" + n, `Every ${n}${STRONGS?.[n]?.[2] ? " (" + STRONGS[n][2] + ")" : ""}`]);
     if (!modes.some(([v]) => v === (applyMode === "str" ? "str:" + applyNum : applyMode))) applyMode = "word";
     const modeVal = applyMode === "str" ? "str:" + applyNum : applyMode;
-    h += `<div class="pa" role="toolbar" aria-label="Mark ${what}">`
+    h += `<div class="pa" role="toolbar" aria-label="Study or mark ${what}"><div class="pacts">${acts.join("")}</div><div class="pmark" hidden>`
       + (keys.length ? `<div class="pchips">${ordered.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}<button class="pchip ghost" data-act="editkey" aria-label="Edit your marking key">＋</button></div>`
         : `<div class="pchips"><button class="pchip" data-act="mkkey">Set up your marking key</button></div>`)
       + (keys.length && modes.length > 1 ? `<div class="pmode"><select id="pmode" aria-label="What to mark">${modes.map(([v, l]) => `<option value="${esc(v)}"${v === modeVal ? " selected" : ""}>Mark: ${esc(l)}</option>`).join("")}</select>
           <select id="pscope" aria-label="Where"${applyMode === "word" ? " hidden" : ""}>${SCOPES.map(([v, l]) => `<option value="${v}"${applyScope === v ? " selected" : ""}>${v === "book" ? esc(bookName(cur.b)) + " only" : l}</option>`).join("")}</select></div>` : "")
-      + (on.size || conns.length ? `<p class="phint">Marks with × are already here. Tap one to remove it${on.size > 1 ? ", or Erase to clear them all" : ""}.</p>` : "")
-      + `<div class="pacts">${acts.join("")}</div></div>`;
+      + (on.size || conns.length ? `<p class="phint">Marks with × are already here. Tap one to remove it.</p>` : "")
+      + `</div></div>`;
   }
   if (long) {
     h += `<div class="pl" role="region" aria-label="Selection"><div class="row" style="gap:6px"><b style="flex:1;font:600 17px var(--tf)">${esc(refOf(sel.vk, multi ? selEnd() : 0))}</b></div>
@@ -1942,6 +1953,7 @@ function openPop(){
     if (t.dataset.off) return eraseSel(t.dataset.off);
     if (t.dataset.unlink) { getSelection().removeAllRanges(); return unLink(t.dataset.unlink); }
     if (t.dataset.apply) { if (multi) return applyRange(t.dataset.apply); getSelection().removeAllRanges(); return applyKey(t.dataset.apply, words); }
+    if (t.dataset.act === "mark") { const m = pop.querySelector(".pmark"); m.hidden = !m.hidden; t.setAttribute("aria-expanded", !m.hidden); placePop(true); return; }
     if (t.dataset.act) doAct(t.dataset.act);
   };
 }
@@ -1956,7 +1968,6 @@ function applyRange(id){
   }
   if (!added.length) { toast("Already marked."); return; }
   saveBook("marks", b);
-  toast(`Marked ${refOf(sel.vk, selEnd())} with ${k.name || "mark"}`, () => { marks[bid] = (marks[bid] || []).filter(x => !added.includes(x)); saveBook("marks", b); renderText(); });
   getSelection().removeAllRanges(); closePanel(); renderText();
 }
 // A tap on empty space (no word, button, link or panel) hides or shows the bars, leaving only the text.
@@ -2001,7 +2012,6 @@ function applyKey(id, words){
     const m = {k: k.id, v: sel.vk, s: sel.s, e: sel.e};
     if (list.some(x => x.k === m.k && x.v === m.v && x.s === m.s && x.e === m.e)) { toast("Already marked."); return; }
     list.push(m); saveBook("marks", b);
-    toast(`Marked with ${k.name || "mark"}`, () => { marks[bid] = (marks[bid] || []).filter(x => x !== m); saveBook("marks", b); renderText(); });
   } else {
     const r = applyMode === "eng" ? {t: "w", v: norm(words[sel.s])} : {t: "s", v: applyNum};
     r.sc = applyScope === "book" ? "b" + b : applyScope;
@@ -4175,9 +4185,10 @@ const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2
   vnz: 100, vnf: "auto", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain", vnital: "off", vnund: "off", vnold: "off", vnwrap: "none",   // verse numbers
   reffont: "auto", refital: "off", refbold: "off", refcaps: "off", hfont: "auto", hital: "off", hund: "off",
   refline: "dotted", refbk: "full", refsep: ":", pref: "small", ntm: "dagger",                          // references
+  hlk: 100, symk: 100,                                                                                  // marks
   hz: "normal", hst: "serif", hal: "left", talign: "left", pstart: "space", pad: "normal", ttl: "large",  // headings and the page
   page: "", ink: "", bar: "", barink: "", title: "", accent: "", vnc: "", redc: "", ital: ""};
-const STYLE_KEYS = ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap", "reffont", "refital", "refbold", "refcaps", "hfont", "hital", "hund", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
+const STYLE_KEYS = ["hlk", "symk", "vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap", "reffont", "refital", "refbold", "refcaps", "hfont", "hital", "hund", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
 const LOOK = ["theme", "font", ...COLOR_ROWS.map(r => r[0]), ...STYLE_KEYS];   // what a saved theme remembers
 let D = {...DDEF, fs: LS.get("kjvmark.fs", 21), ...LS.get("kjvmark.disp", {})};
 if (D.vnc === "soft") D.vnc = "#9a9a9a";
@@ -4219,6 +4230,7 @@ function applyDisplay(){
     ["hz", ["small", "normal", "large"]], ["hst", ["serif", "caps", "plain"]], ["hal", ["left", "center"]], ["talign", ["left", "justify"]], ["pstart", ["space", "indent"]], ["pad", ["narrow", "normal", "wide"]], ["ttl", ["large", "small"]]])
     r.dataset[k] = pick(k, ok);
   D.vnz = Math.min(170, Math.max(60, +D.vnz || 100)); st.setProperty("--vnz", D.vnz / 100);
+  D.hlk = Math.min(180, Math.max(40, +D.hlk || 100)); D.symk = Math.min(100, Math.max(15, +D.symk || 100)); st.setProperty("--symk", D.symk / 100);
   if (r.dataset.mode !== readMode()) modeChanged();
   const setv = (n, v) => v ? st.setProperty(n, v) : st.removeProperty(n);
   for (const [k, , v] of COLOR_ROWS) setv(v, hexOk(D[k]) ? D[k] : "");
@@ -4261,16 +4273,16 @@ async function removeFont(id){
   if (D.font === "u" + id) { D.font = DDEF.font; applyDisplay(); renderText(); }
   if (gone) toast(`Removed “${gone.name}”`);
 }
-let myThemes = LS.get("kjvmark.mythemes", []), dispTab = "theme";
+let myThemes = LS.get("kjvmark.mythemes", []), dispTab = "theme", hlkT = 0;
 // ---------------------------------------------------------------- the preview: a sample of whatever you're changing
 const dispSamp = {};   // per tab, the sample last shown
 const TAB_SAMPLE = {theme: "look", colors: "look", text: "font", verses: "vn", refs: "refs"};
 // which sample each control shows
-const SAMP_OF = {dtheme: "look", tname: "look", tsave: "look", dmode: "mode", dfont: "font", fontfile: "font", dfs: "size", fsm: "size", fsp: "size", dlh: "lines", dmw: "width",
+const SAMP_OF = {dhlk: "marks", dsymk: "marks", dtheme: "look", tname: "look", tsave: "look", dmode: "mode", dfont: "font", fontfile: "font", dfs: "size", fsm: "size", fsp: "size", dlh: "lines", dmw: "width",
   dlayout: "para", dpstart: "para", dtalign: "para", dpad: "margins", dttl: "title", dheads: "heads", dhz: "heads", dhst: "heads", dhal: "heads", hfont: "heads", hital: "heads", hund: "heads",
   dvn: "vn", dvnz: "vn", vnf: "vn", dvnw: "vn", dvnshape: "vn", dvngap: "vn", dchnum: "vn", vnital: "vn", vnund: "vn", vnold: "vn", dvnwrap: "vn", dred: "red",
   drefbk: "refs", drefsep: "refs", drefline: "refs", reffont: "refs", refital: "refs", refbold: "refs", refcaps: "refs", dpref: "paral", dquotes: "quotes", dntm: "notes"};
-const SAMP_NAME = {look: "Theme and colors", mode: "Reading", font: "Font", size: "Text size", lines: "Line spacing", width: "Text width", para: "Paragraphs", margins: "Side margins", title: "Chapter title",
+const SAMP_NAME = {marks: "Your marks", look: "Theme and colors", mode: "Reading", font: "Font", size: "Text size", lines: "Line spacing", width: "Text width", para: "Paragraphs", margins: "Side margins", title: "Chapter title",
   heads: "Section headings", vn: "Verse numbers", red: "Words of Christ", refs: "References", paral: "Parallel passages", quotes: "Quotation marks", notes: "Note marks"};
 function previewHTML(k){
   const V = (n, html, ch) => `<span class="vs"><sup class="vn"${ch ? ` data-ch="${ch}"` : ""}>${n}</sup>${html}</span>`;
@@ -4298,6 +4310,14 @@ function previewHTML(k){
     D.heads === "off" ? "· headings are hidden" : "");
   if (k === "vn") return page(`<div class="txt"><p>${V(1, "In the beginning was the Word, and the Word was with God, and the Word was God.", 1)} ${V(2, "The same was in the beginning with God.")} ${V(3, "All things were made by him.")} ${V(14, "And the Word was made flesh, and dwelt among us.")}</p></div>`,
     D.vn === "none" ? "· verse numbers are hidden" : D.chnum === "drop" ? "· the large number is the chapter" : "");
+  if (k === "marks") {
+    // your own marks if you have them (a highlight first, and one with a symbol behind the word), else samples
+    const hl = keys.find(x => stylesOf(x).some(s => s.startsWith("hl"))) || {id: "s1", color: "#e8c21a", styles: ["hl"]};
+    const bh = keys.find(x => symsOf(x).some(e => e.pos === "behind")) || {id: "s2", color: "#c62828", styles: ["hl"], syms: [{sym: "heart", pos: "behind", ss: "solid"}]};
+    const sy = keys.find(x => x !== bh && symsOf(x).length && !symsOf(x).some(e => e.pos === "behind")) || {id: "s3", color: "#2f5d8a", styles: ["ul"], syms: [{sym: "tri", pos: "after", ss: "solid"}]};
+    const M = (k, w) => wrapMarked([{k}], `<span>${w}</span>`);
+    return page(`<div class="txt"><p>${V(16, `For ${M(bh, "God")} so ${M(hl, "loved")} the world, that he gave his only begotten ${M(sy, "Son")}, that whosoever believeth in him should not perish.`)}</p></div>`, keys.length ? "· with your own marks" : "");
+  }
   if (k === "red") return page(`<div class="txt"><p>${V(35, 'And Jesus said unto them, <span class="j">I am the bread of life: he that cometh to me shall never hunger.</span>')}</p></div>`);
   if (k === "refs") return page(`<div class="txt"><h3 class="sh sh-s">The Temptation of Jesus</h3><p class="shr">(${X(41001012, 41001013)}; ${X(42004001, 42004013)})</p><p>${V(4, "It is written,<sup class=\"nt\" data-l=\"a\">†</sup> Man shall not live by bread alone.<sup class=\"qx\">OT</sup>")}</p></div><div class="tskb"><p><b>Cross references:</b> ${X(5008003)}; ${X(42004004)}</p></div>`, "· in the text and in cross references");
   if (k === "paral") return page(`<div class="txt"><h3 class="sh sh-s">The Temptation of Jesus</h3><p class="shr">(${X(41001012, 41001013)}; ${X(42004001, 42004013)})</p><p>${V(1, "Then was Jesus led up of the Spirit into the wilderness to be tempted of the devil.", 4)}</p></div>`, D.pref === "off" ? "· hidden" : "");
@@ -4322,7 +4342,12 @@ function openDisplay(openRow){
       <div class="row"><input type="text" id="tname" maxlength="30" placeholder="e.g. Evening" style="flex:1"><button class="btn sm" id="tsave">Save</button></div></div>
     <div class="sec"><button class="btn sm" id="dreset">Reset everything</button><p class="hint">These settings are kept on this device.</p></div>`;
   if (T === "colors") h += `<div class="sec" style="border:0;padding-top:6px"><p class="hint" style="margin-top:0">Tap a color to change it. Your marks keep their own colors.</p>${rows}
-      <div id="dwarn"></div><div class="row" style="margin-top:12px"><button class="btn sm" id="cclear">Clear my colors</button></div></div>`;
+      <div id="dwarn"></div><div class="row" style="margin-top:12px"><button class="btn sm" id="cclear">Clear my colors</button></div></div>
+    <div class="sec"><p class="lab">Strength of your marks</p>
+      <p class="hint" style="margin:0 0 4px">Highlights</p><div class="row"><span class="hint" style="margin:0">Lighter</span><input type="range" id="dhlk" min="40" max="180" step="10" value="${D.hlk}" style="flex:1" aria-label="Highlight strength"><span class="hint" style="margin:0">Stronger</span></div>
+      <p class="hint" style="margin:10px 0 4px">Symbols behind a word</p><div class="row"><span class="hint" style="margin:0">Faint</span><input type="range" id="dsymk" min="15" max="100" step="5" value="${D.symk}" style="flex:1" aria-label="Strength of symbols behind words"><span class="hint" style="margin:0">Full</span></div>
+      <p class="hint">Symbols before, after, above and below a word are always full strength. A faint symbol behind a word keeps the word easier to read.</p>
+      <button class="btn sm" data-dreset="marks">Reset</button></div>`;
   if (T === "text") h += `<div class="sec" style="border:0"><p class="lab">Reading</p>${radios("dmode", [["chapter", "Chapter by chapter"], ["scroll", "Continuous scroll"], ["pages", "Turn pages"]], readMode())}
       <p class="hint" style="margin:4px 0 0">${readMode() === "scroll" ? "Keep scrolling: the next chapter follows on, and the one before is above." : readMode() === "pages" ? "Swipe sideways, or use ‹ ›, to turn pages. The last page leads into the next chapter." : "One chapter at a time, with Previous and Next at the end."}</p></div>
     <div class="sec"><p class="lab">Font</p>${radios("dfont", Object.entries(FONTS).map(([k, v]) => [k, v[0]]), FONTS[D.font] ? D.font : DDEF.font, (v, l) => `<b style="font-weight:inherit;font-family:${esc(FONTS[v][2] || `'${FONTS[v][1]}',serif`)}">${esc(l)}</b>`)}
@@ -4422,6 +4447,7 @@ function openDisplay(openRow){
     const t = e.target;
     if (t.id === "dfs") set("fs", +t.value);
     if (t.id === "dvnz") set("vnz", +t.value);
+    if (t.id === "dhlk" || t.id === "dsymk") { showSample("marks"); set(t.id === "dhlk" ? "hlk" : "symk", +t.value); if (t.id === "dhlk") { clearTimeout(hlkT); hlkT = setTimeout(() => renderText(), 120); } }
     if (t.id === "ccustom") { set(openRow, t.value); const row = p.querySelector(`[data-row="${openRow}"]`); row.querySelector(".sw").style.background = t.value; row.querySelector("small").textContent = "Your color";
       p.querySelectorAll(".cgrid .on").forEach(x => x.classList.remove("on")); warn(); }
   });
@@ -4429,7 +4455,7 @@ function openDisplay(openRow){
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.dtog) { const k = t.dataset.dtog, on = D[k] !== "on"; t.setAttribute("aria-pressed", on); showSample(SAMP_OF[k]); set(k, on ? "on" : "off"); return; }
     if (t.dataset.dreset) {
-      const ks = {verses: ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap"], refs: ["refbk", "refsep", "refline", "pref", "quotes", "ntm", "reffont", "refital", "refbold", "refcaps"], text: ["lh", "mw", "layout", "pstart", "talign", "pad", "ttl", "heads", "hz", "hst", "hal", "hfont", "hital", "hund"]}[t.dataset.dreset];
+      const ks = {marks: ["hlk", "symk"], verses: ["vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap"], refs: ["refbk", "refsep", "refline", "pref", "quotes", "ntm", "reffont", "refital", "refbold", "refcaps"], text: ["lh", "mw", "layout", "pstart", "talign", "pad", "ttl", "heads", "hz", "hst", "hal", "hfont", "hital", "hund"]}[t.dataset.dreset];
       const old = Object.fromEntries(ks.map(k => [k, D[k]])); ks.forEach(k => D[k] = DDEF[k] ?? (k === "heads" ? "on" : k === "quotes" ? "on" : undefined)); applyDisplay(); renderAll(); redraw();
       toast("Back to the usual settings.", () => { Object.assign(D, old); applyDisplay(); renderAll(); if ($(".dprev")) redraw(); }); return; }
     if (t.dataset.fontrm) { removeFont(t.dataset.fontrm).then(() => { if ($(".dprev")) redraw(); }); return; }
