@@ -1,0 +1,92 @@
+[
+ {
+  "id": "easton",
+  "name": "Easton's Bible Dictionary",
+  "short": "Easton",
+  "year": "1897",
+  "about": "M. G. Easton's illustrated dictionary: about 4,000 articles on the people, places, customs and teaching of the Bible.",
+  "license": "Public domain",
+  "size": 3501017,
+  "n": 3963
+ },
+ {
+  "id": "smith",
+  "name": "Smith's Bible Dictionary",
+  "short": "Smith",
+  "year": "1863",
+  "about": "William Smith's dictionary of the Bible: its antiquities, biography, geography and natural history.",
+  "license": "Public domain",
+  "size": 3685945,
+  "n": 4639
+ },
+ {
+  "id": "isbe",
+  "name": "International Standard Bible Encyclopedia",
+  "short": "ISBE",
+  "year": "1915",
+  "about": "James Orr's encyclopedia: about 9,000 full articles by conservative scholars of the day, the largest of these works.",
+  "license": "Public domain",
+  "size": 26901287,
+  "n": 9349
+ },
+ {
+  "id": "nave",
+  "name": "Nave's Topical Bible",
+  "short": "Nave",
+  "year": "1896",
+  "about": "Orville J. Nave's topical index: more than 20,000 topics and subtopics with the verses on each, gathered from the whole Bible.",
+  "license": "Public domain",
+  "size": 5358799,
+  "n": 5322
+ },
+ {
+  "id": "torrey",
+  "name": "Torrey's New Topical Textbook",
+  "short": "Torrey",
+  "year": "1897",
+  "about": "R. A. Torrey's topical textbook: about 600 topics, each laid out with the verses that teach it.",
+  "license": "Public domain",
+  "size": 3366781,
+  "n": 628
+ },
+ {
+  "id": "tcr",
+  "name": "Thompson Chain Topics",
+  "short": "Thompson Chain",
+  "year": "1908",
+  "about": "The topics of Frank Charles Thompson's chain reference system, with the verses of each chain.",
+  "license": "Public domain",
+  "size": 2015361,
+  "n": 1728
+ },
+ {
+  "id": "amtract",
+  "name": "American Tract Society Bible Dictionary",
+  "short": "ATS",
+  "year": "1859",
+  "about": "A compact dictionary of the Bible's people, places and words, from the American Tract Society.",
+  "license": "Public domain",
+  "size": 2360992,
+  "n": 2286
+ },
+ {
+  "id": "hitchcock",
+  "name": "Hitchcock's Bible Names",
+  "short": "Hitchcock",
+  "year": "1869",
+  "about": "Roswell D. Hitchcock's meanings of about 2,500 proper names in the Bible.",
+  "license": "Public domain",
+  "size": 115411,
+  "n": 2616
+ },
+ {
+  "id": "cbc",
+  "name": "Condensed Biblical Cyclopedia",
+  "short": "Cyclopedia",
+  "year": "1884",
+  "about": "A. A. Hodge and others' short Bible cyclopedia: a summary of the Bible's history, book by book.",
+  "license": "Public domain",
+  "size": 505577,
+  "n": 57
+ }
+]
