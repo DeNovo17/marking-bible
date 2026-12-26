@@ -260,7 +260,9 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #panes .phd button{width:28px;height:28px;border:0;background:none;color:var(--soft);font-size:17px;border-radius:6px;cursor:pointer;flex:none}
 #panes .phd button:hover{background:light-dark(#0000000d,#ffffff12);color:var(--ink)}
 #panes .pbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 10px 30px}
-#panes .dv{font-size:calc(var(--fs) * .78)}
+#panes .pbody.txt{padding:10px 22px 60vh}
+#panes .pbody.txt .vs{cursor:default}
+#panes .pbody.txt .sh:first-child{margin-top:.2em}
 #harm{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;outline:0}
 :root.harmopen .scrim{z-index:61}:root.harmopen .panel{z-index:62}:root.harmopen .toast{z-index:63}
 #harm .hhd{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -5618,7 +5620,7 @@ async function openParallels(){
   const key = e => {
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }
     if (e.target.closest("input:not([type=radio]),textarea,select")) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); move(e.key === "ArrowRight" ? 1 : -1); }
+    if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); move(e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1); }
   };
   const close = () => { el.remove(); removeEventListener("keydown", key, true); document.documentElement.classList.remove("harmopen"); };
   addEventListener("keydown", key, true);
@@ -5691,7 +5693,7 @@ async function openParallels(){
     drawOutlineOT(); save();
     const q = L[st.q]; if (!q) { main.innerHTML = '<p class="hempty">None.</p>'; return; }
     const want = st.q, kind = q.k === "e" ? "echoes" : "quotes";
-    main.innerHTML = `<div class="hsec"><h2>${esc(rangeRef([q.a, q.z]))}</h2><div class="hnav"><button data-hm="-1" aria-label="Previous" title="Previous (←)"${st.q ? "" : " disabled"}>‹</button><button data-hm="1" aria-label="Next" title="Next (→)"${st.q < L.length - 1 ? "" : " disabled"}>›</button></div></div>
+    main.innerHTML = `<div class="hsec"><h2>${esc(rangeRef([q.a, q.z]))}</h2><div class="hnav"><button data-hm="-1" aria-label="Previous" title="Previous (↑ or ←)"${st.q ? "" : " disabled"}>‹</button><button data-hm="1" aria-label="Next" title="Next (↓ or →)"${st.q < L.length - 1 ? "" : " disabled"}>›</button></div></div>
       <p class="hmeta">${kind} ${esc(q.t.map(t => rangeRef(t)).join("; "))}${q.k === "e" ? '<span class="only">Echo</span>' : ""}</p><div class="hcbody"><p class="hempty">Loading…</p></div>`;
     const nt = await passHTML([q.a, q.z]), ot = await Promise.all(q.t.map(passHTML));
     if (st.q !== want || st.tab !== "ot" || !el.isConnected) return;
@@ -5707,7 +5709,7 @@ async function openParallels(){
     save();
     const i = secs.indexOf(s), p = HARM.parts.find(p => p.n === s.part), g = harmIn(s);
     const only = g.length === 1 ? `<span class="only">Only in ${HCOLS.find(c => c[0] === g[0])[1]}</span>` : g.length === 4 ? '<span class="only">In all four</span>' : "";
-    main.innerHTML = `<div class="hsec"><h2>${esc(s.n)}. ${esc(s.title)}</h2><div class="hnav"><button data-hm="-1" aria-label="Previous section" title="Previous section (←)"${i ? "" : " disabled"}>‹</button><button data-hm="1" aria-label="Next section" title="Next section (→)"${i < secs.length - 1 ? "" : " disabled"}>›</button></div></div>
+    main.innerHTML = `<div class="hsec"><h2>${esc(s.n)}. ${esc(s.title)}</h2><div class="hnav"><button data-hm="-1" aria-label="Previous section" title="Previous section (↑ or ←)"${i ? "" : " disabled"}>‹</button><button data-hm="1" aria-label="Next section" title="Next section (↓ or →)"${i < secs.length - 1 ? "" : " disabled"}>›</button></div></div>
       <p class="hmeta">${esc(p.n)}. ${esc(p.title)}${only}</p><div class="hcbody"><p class="hempty">Loading…</p></div>`;
     const want = s.n, body = main.querySelector(".hcbody");
     let h = "";
@@ -5784,7 +5786,10 @@ function panesBuild(){
     + `<optgroup label="Your work"><option value="n"${val === "n" ? " selected" : ""}>Notes on this chapter</option></optgroup><optgroup label=" "><option value="__cmt">Add a commentary…</option><option value="__ver">Add a Bible…</option></optgroup>`;
   const spare = (cols - n % cols) % cols;   // the last pane fills a row's empty cells
   g.innerHTML = w.panes.map((p, i) => `<section class="pane"${i === n - 1 && spare ? ` style="grid-column:span ${spare + 1}"` : ""}><div class="phd"><select data-pi="${i}" aria-label="Pane ${i + 1}">${opts(paneVal(p))}</select><button data-px="${i}" aria-label="Close this pane" title="Close this pane">×</button></div><div class="pbody" data-pb="${i}"></div></section>`).join("");
-  g.querySelectorAll(".pbody").forEach(b => { for (const ev of ["pointerdown", "wheel", "touchstart"]) b.addEventListener(ev, () => b._touch = Date.now(), {passive: true}); });
+  g.querySelectorAll(".pbody").forEach(b => {
+    for (const ev of ["pointerdown", "wheel", "touchstart"]) b.addEventListener(ev, () => { b._touch = Date.now(); if (b.classList.contains("txt")) scrollDriver = b; }, {passive: true});
+    b.addEventListener("scroll", () => { if (scrollDriver === b) linkFromPane(b); }, {passive: true});
+  });
   paneSync();
 }
 let paneRaf = 0;
@@ -5797,8 +5802,10 @@ function paneSync(){
       const body = document.querySelector(`#panes [data-pb="${i}"]`); if (!body) return;
       const key = [paneVal(p), VER, cur.b, cur.c].join("|");
       if (body._key !== key) { body._key = key; body.scrollTop = 0; await paneRender(p, body); }
+      if (body.classList.contains("txt") && linkable()) return;
       paneFollow(body, v);
     }));
+    if (scrollDriver === "main") linkFromMain();
   });
 }
 function paneFollow(body, v){
@@ -5807,7 +5814,55 @@ function paneFollow(body, v){
   if (!first) first = [...body.querySelectorAll("[data-v]")].filter(el => +el.dataset.v <= v).pop();
   if (first && Date.now() - (body._touch || 0) > 1500) body.scrollTop = Math.max(0, first.offsetTop - body.offsetTop - 6);
 }
+// A Bible pane is laid out as the main text is: its headings, paragraphs, verse numbers, font and spacing.
+// A version without paragraph marks takes the main text's paragraphs.
+function paneChapterHTML(b, c, vs){
+  const own = vs.some(o => o.p), main = new Set(own ? [] : (chapterData?.c[c - 1] || []).filter(o => o.p).map(o => o.v));
+  const lines = document.documentElement.dataset.layout === "lines" || (PAR && PAR !== VER);
+  let h = "", open = false;
+  const verse = o => `<span class="vs" data-v="${o.v}"><sup class="vn">${o.v}</sup>${parVerseHTML(o)}</span>`;
+  for (const o of vs) {
+    const hd = headsHTML(b, c, o); if (hd) { if (open) { h += "</p>"; open = false; } h += hd; }
+    if (o.s) { if (open) { h += "</p>"; open = false; } h += `<p class="sup" data-v="${o.v}">${esc(o.s)}</p>`; }
+    if (lines) { h += `<p class="vrow">${verse(o)}</p>`; continue; }
+    const para = own ? o.p : main.has(o.v);
+    if (!open || (para && o !== vs[0])) { if (open) h += "</p>"; h += "<p>"; open = true; }
+    h += verse(o) + " ";
+  }
+  return open ? h + "</p>" : h;
+}
+// ---- linked scrolling: the same verse stays level in the text and in every Bible pane, whichever one you scroll
+let scrollDriver = "main", linkT = 0;
+const LINK_Y = () => ($("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on
+function anchorIn(els, y){   // the verse crossing the line y, and how far through it the line falls
+  let last = null;
+  for (const el of els) { const r = el.getBoundingClientRect(); if (!r.height) continue;
+    if (r.top <= y && r.bottom > y) return {v: +el.dataset.v, f: (y - r.top) / r.height};
+    if (r.top > y) return last ? {v: last, f: .999} : {v: +el.dataset.v, f: 0};
+    last = +el.dataset.v; }
+  return last ? {v: last, f: .999} : null;
+}
+function alignTo(body, a, y){
+  const el = body.querySelector(`.vs[data-v="${a.v}"]`) || [...body.querySelectorAll(".vs")].filter(x => +x.dataset.v <= a.v).pop(); if (!el) return;
+  const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - y;
+  if (Math.abs(d) > .5) { linkT = Date.now(); body.scrollTop += d; }
+}
+const linkable = () => panesOn() && readMode() !== "pages" && chapterData;
+const bibleBodies = () => [...document.querySelectorAll('#panes .pbody.txt')];
+function linkFromMain(){
+  if (!linkable()) return;
+  const y = LINK_Y(), a = anchorIn(document.querySelectorAll("#text .vs"), y); if (!a) return;
+  for (const body of bibleBodies()) alignTo(body, a, body.getBoundingClientRect().top + 90);
+}
+function linkFromPane(src){
+  if (!linkable()) return;
+  const sr = src.getBoundingClientRect(), ys = sr.top + 90, a = anchorIn(src.querySelectorAll(".vs"), ys); if (!a) return;
+  const el = document.querySelector(`#text .vs[data-v="${a.v}"]`);
+  if (el) { const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - LINK_Y(); if (Math.abs(d) > .5) { linkT = Date.now(); scrollBy(0, d); } }
+  for (const body of bibleBodies()) if (body !== src) alignTo(body, a, body.getBoundingClientRect().top + 90);
+}
 async function paneRender(p, body){
+  body.classList.remove("txt");
   const b = cur.b, c = cur.c, stale = () => cur.b !== b || cur.c !== c || !body.isConnected;
   if (p.t === "bible") {
     if (isApoc()) { body.innerHTML = '<p class="dempty">The Apocrypha is in one version only.</p>'; return; }
@@ -5815,7 +5870,8 @@ async function paneRender(p, body){
     body.innerHTML = '<p class="dempty">Loading…</p>';
     let bk; try { bk = await loadBook(b, p.v); } catch { body.innerHTML = `<p class="dempty">The ${esc(verAbbr(p.v))} couldn't load. Check your connection.</p>`; return; }
     if (stale()) return;
-    body.innerHTML = (bk.c[c - 1] || []).map(o => (o.s ? `<p class="dv dsup" data-v="${o.v}">${esc(o.s)}</p>` : "") + `<p class="dv" data-v="${o.v}"><b>${o.v}</b>${parVerseHTML(o)}</p>`).join("") || `<p class="dempty">${esc(bookName(b))} ${c} isn't in the ${esc(verAbbr(p.v))}.</p>`;
+    body.classList.add("txt");
+    body.innerHTML = paneChapterHTML(b, c, bk.c[c - 1] || []) || `<p class="dempty">${esc(bookName(b))} ${c} isn't in the ${esc(verAbbr(p.v))}.</p>`;
   } else if (p.t === "notes") {
     const here = notes.filter(n => n.v && ((bOf(n.v) === b && cOf(n.v) === c) || (n.ve && n.v < vkeyOf(b, c, 0) && n.ve >= vkeyOf(b, c, 0)))).sort((x, y) => x.v - y.v || (x.s || 0) - (y.s || 0));
     body.innerHTML = here.length ? here.map(n => { const v = bOf(n.v) === b && cOf(n.v) === c ? vOf(n.v) : 1, ve = n.ve && bOf(n.ve) === b && cOf(n.ve) === c ? vOf(n.ve) : n.ve ? 999 : v;
@@ -5905,6 +5961,9 @@ function panesInit(){
     const v = t.closest("[data-v]"); if (v && +v.dataset.v) flashVerse(+v.dataset.v);
   });
   addEventListener("resize", () => { if (wsCur().panes.length) { paneSig = ""; dockChanged(); } });
+  // whatever you scroll with leads: the text (wheel, keys, its scrollbar) or the pane under the pointer
+  for (const ev of ["wheel", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, e => { if (!e.target.closest?.("#panes")) scrollDriver = "main"; }, {passive: true, capture: true});
+  addEventListener("scroll", () => { if (scrollDriver === "main") linkFromMain(); }, {passive: true});
 }
 panesInit();
 function openCommentaries(){
