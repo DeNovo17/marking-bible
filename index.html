@@ -761,7 +761,9 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 /* ---- the Mac app: the window's own toolbar, sidebar and menus take the place of the header and the chapter bar */
 :root.mac header,:root.mac #bnav{display:none}
 :root.mac body{--bnavh:0px}
-:root.mac main{padding-top:36px}
+:root.mac main{padding:36px 56px 100px}
+:root.mac[data-pad=narrow] main{padding-left:28px;padding-right:28px}
+:root.mac[data-pad=wide] main{padding-left:110px;padding-right:110px}
 :root.mac #dock,:root.mac #desk{box-shadow:none}
 :root.mac[data-dock=right] #dock{top:0}
 :root.mac #desk{top:0}
@@ -4453,7 +4455,8 @@ function applyDisplay(){
   st.setProperty("--tf", f[2] || `"${f[1]}",Georgia,serif`);
   D.fs = Math.min(34, Math.max(14, +D.fs || 21)); st.setProperty("--fs", D.fs + "px");
   st.setProperty("--lh", ["1.8", "2.2", "2.6"].includes(D.lh) ? D.lh : "2.2");
-  st.setProperty("--mw", (["600", "720", "900"].includes(D.mw) ? D.mw : "720") + "px");
+  // the Mac app's text fills the window by default, as Mac Bible apps do; narrower widths are there to choose
+  st.setProperty("--mw", MAC ? ({m720: "720px", m900: "900px", m1200: "1200px"}[D.mw] || "none") : (["600", "720", "900"].includes(D.mw) ? D.mw : "720") + "px");
   r.dataset.layout = D.layout === "lines" ? "lines" : "para";
   r.dataset.vn = ["sup", "bold", "margin", "none"].includes(D.vn) ? D.vn : "sup";
   r.dataset.red = D.red === "off" ? "off" : "on";
@@ -4536,7 +4539,7 @@ function previewHTML(k){
     return page(`<div class="mmodes">${box("chapter", "Chapter by chapter", `<b>Gen 1</b>${lines(6)}<em>Next ›</em>`)}${box("scroll", "Continuous scroll", `<b>Gen 1</b>${lines(3)}<b>Gen 2</b>${lines(3)}<em>↓</em>`)}${box("pages", "Turn pages", `<div class="mpg">${lines(5)}</div><div class="mpg">${lines(5)}</div><em>‹ ›</em>`)}</div>`);
   }
   if (k === "width") {
-    const narrow = innerWidth < (+D.mw || 720) + 40;
+    const narrow = !MAC && innerWidth < (+D.mw || 720) + 40;
     return page(`<div class="mwide"><div class="mwin"><div class="mmw"><h1 style="margin:10px 0">John 3</h1><div class="txt"><p>${V(16, "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.")} ${V(17, "For God sent not his Son into the world to condemn the world; but that the world through him might be saved.")}</p></div></div></div></div>`,
       narrow ? "· on a screen this narrow the text already fills it; shown here on a computer screen" : "· shown on a computer screen");
   }
@@ -4597,7 +4600,7 @@ function openDisplay(openRow){
       <p class="hint">Use a font file you have (.ttf, .otf, .woff or .woff2). It's kept on this device only, and isn't part of backups.</p></div>
     <div class="sec"><p class="lab">Size</p><div class="row"><button class="btn sm" id="fsm" aria-label="Smaller text">A−</button><input type="range" id="dfs" min="14" max="34" step="1" value="${D.fs}" style="flex:1" aria-label="Text size"><button class="btn sm" id="fsp" aria-label="Larger text">A+</button></div>
       <p class="lab" style="margin-top:12px">Line spacing</p>${radios("dlh", [["1.8", "Compact"], ["2.2", "Normal"], ["2.6", "Airy"]], D.lh)}
-      <p class="lab" style="margin-top:12px">Text width</p>${radios("dmw", [["600", "Narrow"], ["720", "Normal"], ["900", "Wide"]], D.mw)}
+      <p class="lab" style="margin-top:12px">Text width</p>${MAC ? radios("dmw", [["m720", "Narrow"], ["m900", "Medium"], ["m1200", "Wide"], ["full", "Full"]], ["m720", "m900", "m1200"].includes(D.mw) ? D.mw : "full") : radios("dmw", [["600", "Narrow"], ["720", "Normal"], ["900", "Wide"]], D.mw)}
       <p class="lab" style="margin-top:12px">Layout</p>${radios("dlayout", [["para", "Paragraphs"], ["lines", "Each verse on its own line"]], D.layout)}
       <p class="lab" style="margin-top:12px">Paragraphs begin</p>${radios("dpstart", [["space", "With a space above"], ["indent", "Indented, like a book"]], D.pstart)}
       <p class="lab" style="margin-top:12px">Alignment</p>${radios("dtalign", [["left", "Left"], ["justify", "Justified"]], D.talign)}
