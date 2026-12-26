@@ -242,6 +242,56 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #maps .mzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 #maps .mzoom button{width:40px;height:40px;border-radius:10px;border:1px solid #0002;background:#fffe;color:#223;font:600 20px/1 Inter,sans-serif;box-shadow:0 2px 8px #0002}
 #maps .mload{position:absolute;inset:auto 0 45% 0;text-align:center}
+/* ---- Parallels: the Gospels side by side in the order of Robertson's harmony */
+#harm{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;outline:0}
+#harm .hhd{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#harm .hhd > b{font:700 22px/1 "Crimson Pro",Georgia,serif;margin-right:4px}
+#harm .hhd .x{margin-left:auto}
+#harm .hhd select{font-size:14px;min-height:34px;max-width:46vw}
+#harm .hbody{flex:1;display:flex;min-height:0}
+#harm .hout{width:300px;flex:none;overflow:auto;border-right:1px solid var(--line);padding:6px 0 30px;font:14px/1.35 Inter,system-ui,sans-serif}
+#harm .hout h3{margin:14px 14px 4px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+#harm .hout h4{margin:10px 14px 2px;font:600 12px/1.3 Inter,system-ui,sans-serif;color:var(--accent)}
+#harm .hout button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;padding:5px 14px;color:var(--ink);font:inherit;border-radius:0;cursor:pointer;align-items:baseline}
+#harm .hout button:hover{background:light-dark(#0000000a,#ffffff0d)}
+#harm .hout button.on{background:light-dark(#c79a3b26,#c79a3b33)}
+#harm .hout button i{font-style:normal;color:var(--soft);min-width:30px;font-size:12px}
+#harm .hout button span:not(.gs){flex:1;min-width:0}
+#harm .hout button .gs{flex:none;color:var(--soft);font-size:11px;white-space:nowrap;letter-spacing:.02em}
+#harm #hjump{display:none}
+#harm .hmain{flex:1;min-width:0;overflow:auto;padding:18px 22px 60px}
+#harm .hsec{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+#harm .hsec h2{flex:1;margin:0;font:700 24px/1.25 var(--tf);color:var(--title,var(--accent))}
+#harm .hsec .hnav{display:flex;gap:6px;flex:none}
+#harm .hsec .hnav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+#harm .hsec .hnav button:disabled{opacity:.35;cursor:default}
+#harm .hmeta{color:var(--soft);font:13px/1.4 Inter,system-ui,sans-serif;margin:0 0 14px}
+#harm .hmeta .only{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:var(--accent);color:var(--bg);font-weight:600;font-size:12px}
+#harm .hsub{margin:18px 0 6px;font:600 16px/1.3 var(--tf);color:var(--accent)}
+#harm .hcols{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#harm .hcol{min-width:0;padding:10px 14px 14px;border-left:1px solid var(--line)}
+#harm .hcol:first-child{border-left:0}
+#harm .hcol h5{margin:0 0 6px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent);position:sticky;top:0}
+#harm .hcol h5 small{display:block;font-weight:400;color:var(--soft);margin-top:1px}
+#harm .hcol.none{background:light-dark(#00000005,#ffffff06)}
+#harm .hcol.none p{color:var(--soft);font:italic 13px/1.4 Inter,system-ui,sans-serif;margin:0}
+#harm .hv{margin:0 0 4px;font:calc(var(--fs) * .8)/1.6 var(--tf);cursor:pointer;border-radius:4px;padding:0 2px}
+#harm .hv:hover{background:light-dark(#c79a3b1f,#c79a3b2e)}
+#harm .hv sup{color:var(--vnc);font:600 .62em Inter,system-ui,sans-serif;margin-right:3px}
+#harm .hv sup.cv{color:var(--accent)}
+#harm .hgap{height:8px;border-top:1px dashed var(--line);margin:8px 0}
+#harm .hempty{color:var(--soft);padding:30px 0}
+@media (max-width:760px){
+ #harm .hbody{flex-direction:column}
+ #harm .hout{display:none}
+ #harm #hjump{display:block;width:100%;max-width:none;order:9}
+ #harm .hmain{padding:14px 14px 50px}
+ #harm .hcols{display:block!important}
+ #harm .hcol{border-left:0;border-top:1px solid var(--line)}
+ #harm .hcol:first-child{border-top:0}
+ #harm .hcol.none{display:none}
+}
+
 .msea{fill:#cfe3ee}.mland{fill:#efe6d2;stroke:#a89f88;stroke-width:.4px;vector-effect:non-scaling-stroke}
 .mlake{fill:#cfe3ee;stroke:#8fb0c4;stroke-width:.6px;vector-effect:non-scaling-stroke}
 .mriver{fill:none;stroke:#86aac2;stroke-width:1px;vector-effect:non-scaling-stroke}
@@ -3168,6 +3218,7 @@ function openPicker(book){
 
 // ================================================================ menu (left drawer)
 const MICON = {
+  harm: '<rect x="3" y="4.5" width="5" height="15" rx="1.2"/><rect x="9.5" y="4.5" width="5" height="15" rx="1.2"/><rect x="16" y="4.5" width="5" height="15" rx="1.2"/>',
   map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   key: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
   notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
@@ -3193,6 +3244,7 @@ function openMenu(){
       ${row("search", "search", "Search", "Words or a reference")}
       ${row("bibles", "bibles", "Bibles", esc(verInfo(VER).name) + (PAR && PAR !== VER ? " + " + esc(verAbbr(PAR)) : ""))}
       ${row("cmt", "cmt", "Commentaries", shelfCmts().length ? `${shelfCmts().length} in your list · ${myCmts.filter(m => m.src === "web").length} to choose from` : "Read beside the text")}
+      ${row("harm", "harm", "Parallels", "The Gospels in order, side by side")}
       ${row("maps", "map", "Maps", "Places in this chapter · your own maps")}
       ${row("dict", "lex", "Dictionaries & topics", "Import a topical index or Bible dictionary")}
       ${row("lex", "lex", "Lexicons", "Strong's" + LEXICONS.filter(l => lexOpt()[l.id]).map(l => " · " + l.short).join(""))}
@@ -3207,7 +3259,7 @@ function openMenu(){
     </nav>`, true);
   p.classList.add("drawer");
   p.onclick = e => { const t = e.target.closest("[data-m]"); if (!t) return; const m = t.dataset.m;
-    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "maps") openMaps(); else if (m === "dict") openDicts(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
+    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "maps") openMaps(); else if (m === "harm") { closePanel(); openParallels(); } else if (m === "dict") openDicts(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
     else if (m === "notes" || m === "topics" || m === "memory") openStudy(m);
     else if (m === "plan") openPlans(); else if (m === "sermon") openSermons(); else if (m === "pray") openPrayers(); else if (m === "today") { closePanel(); goPiece(td.next || td.pieces[0]); } };
 }
@@ -5448,6 +5500,108 @@ async function openDicts(open){
   p.addEventListener("change", async e => { if (e.target.id !== "dfile") return; const f = e.target.files[0]; e.target.value = ""; const d = await importDict(f); if (d && panelAlive(p)) { cur2 = d; q = ""; topic = -1; draw(); } });
 }
 
+
+// ================================================================ Parallels: a harmony of the Gospels
+// data/harmony.json: A. T. Robertson, A Harmony of the Gospels (1922, public domain), its outline as data:
+// {parts: [{n, title, groups: [{title, from, to}]}], sections: [{n, part, title, refs: {mt|mk|lk|jn|x: [[from vkey, to vkey]]}, subs?: [{title, refs}]}]}
+let HARM = null, harmP = null;
+const loadHarm = () => harmP ||= getJSON("data/harmony.json").then(d => HARM = d).catch(e => { harmP = null; throw e; });
+const HCOLS = [["mt", "Matthew"], ["mk", "Mark"], ["lk", "Luke"], ["jn", "John"]];
+const HFILTERS = [["all", "Every section"], ["4", "In all four Gospels"], ["only", "Told by one Gospel only"], ["mt", "Only in Matthew"], ["mk", "Only in Mark"], ["lk", "Only in Luke"], ["jn", "Only in John"]];
+const harmRefs = s => { const r = {}; for (const [k] of [...HCOLS, ["x"]]) { const a = [...(s.refs[k] || []), ...(s.subs || []).flatMap(x => x.refs[k] || [])]; if (a.length) r[k] = a; } return r; };
+const harmIn = s => HCOLS.filter(([k]) => harmRefs(s)[k]).map(([k]) => k);
+function harmFits(s, f){ const g = harmIn(s); return f === "all" || (f === "4" ? g.length === 4 : f === "only" ? g.length === 1 : g.length === 1 && g[0] === f); }
+const rangeRef = ([a, z]) => `${bookName(bOf(a))} ${cOf(a)}:${vOf(a)}` + (z === a ? "" : cOf(z) === cOf(a) ? `–${vOf(z)}` : `–${cOf(z)}:${vOf(z)}`);
+const shortRange = ([a, z]) => `${cOf(a)}:${vOf(a)}` + (z === a ? "" : cOf(z) === cOf(a) ? `–${vOf(z)}` : `–${cOf(z)}:${vOf(z)}`);
+
+async function openParallels(){
+  $("#harm")?.remove();
+  const el = document.createElement("div"); el.id = "harm"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Parallels"); el.tabIndex = -1;
+  const st = Object.assign({n: "1", f: "all"}, LS.get("kjvmark.harm", {}));
+  if (!HFILTERS.some(([k]) => k === st.f)) st.f = "all";
+  el.innerHTML = `<div class="hhd"><b>Parallels</b><span class="hint">The Gospels in order, side by side</span>
+    <select id="hfilt" aria-label="Which sections">${HFILTERS.map(([k, l]) => `<option value="${k}"${k === st.f ? " selected" : ""}>${l}</option>`).join("")}</select>
+    <button class="x" data-hx aria-label="Close">×</button><select id="hjump" aria-label="Section"></select></div>
+    <div class="hbody"><nav class="hout" aria-label="Sections"></nav><div class="hmain"><p class="hempty">Loading…</p></div></div>`;
+  document.body.append(el); el.focus();
+  const out = el.querySelector(".hout"), main = el.querySelector(".hmain");
+  const key = e => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+    if (e.target.closest("input,textarea,select")) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); move(e.key === "ArrowRight" ? 1 : -1); }
+  };
+  const close = () => { el.remove(); removeEventListener("keydown", key, true); };
+  addEventListener("keydown", key, true);
+  try { await loadHarm(); } catch { main.innerHTML = '<p class="hempty">The harmony couldn\'t load. Check your connection and try again.</p>'; return; }
+  const ver = isApoc() ? "kjv" : VER;
+  const list = () => HARM.sections.filter(s => harmFits(s, st.f));
+  const save = () => LS.set("kjvmark.harm", st);
+  function drawOutline(){
+    const shown = new Set(list().map(s => s.n));
+    out.innerHTML = HARM.parts.map(p => {
+      const secs = HARM.sections.filter(s => s.part === p.n && shown.has(s.n)); if (!secs.length) return "";
+      return `<h3>${esc(p.n)}. ${esc(p.title)}</h3>` + secs.map(s => {
+        const g = p.groups.find(g => g.from === s.n);
+        return (g ? `<h4>${esc(g.title)}</h4>` : "") + `<button data-hs="${esc(s.n)}"${s.n === st.n ? ' class="on"' : ""}><i>${esc(s.n)}</i><span>${esc(s.title)}</span><span class="gs">${harmIn(s).map(k => k === "mt" ? "Mt" : k === "mk" ? "Mk" : k === "lk" ? "Lk" : "Jn").join(" ")}</span></button>`;
+      }).join("");
+    }).join("") || '<p class="hempty" style="padding:14px">No sections.</p>';
+    out.querySelector("button.on")?.scrollIntoView({block: "nearest"});
+    el.querySelector("#hjump").innerHTML = list().map(s => `<option value="${esc(s.n)}"${s.n === st.n ? " selected" : ""}>${esc(s.n)}. ${esc(s.title)}</option>`).join("");
+  }
+  async function colHTML(k, ranges){
+    if (!ranges) return null;
+    const parts = [];
+    for (const r of ranges) {
+      let bk; try { bk = await loadBook(bOf(r[0]), ver); } catch { parts.push('<p class="hempty">This book couldn\'t load.</p>'); continue; }
+      let h = "", first = true;
+      for (let c = cOf(r[0]); c <= cOf(r[1]); c++) for (const o of bk.c[c - 1] || []) {
+        const vk = vkeyOf(bOf(r[0]), c, o.v); if (vk < r[0] || vk > r[1]) continue;
+        h += `<p class="hv" data-vk="${vk}"><sup${first || o.v === 1 ? ' class="cv"' : ""}>${first || o.v === 1 ? c + ":" + o.v : o.v}</sup>${parVerseHTML(o)}</p>`; first = false;
+      }
+      parts.push(h);
+    }
+    return parts.join('<div class="hgap"></div>');
+  }
+  async function cols(refs){
+    const ks = [...HCOLS.map(([k]) => k), ...(refs.x ? ["x"] : [])];
+    const html = await Promise.all(ks.map(k => colHTML(k, refs[k])));
+    const tmpl = ks.map((k, i) => html[i] ? "minmax(0,1fr)" : "118px").join(" ");
+    return `<div class="hcols" style="grid-template-columns:${tmpl}">` + ks.map((k, i) => {
+      const name = k === "x" ? "Also" : HCOLS.find(c => c[0] === k)[1];
+      if (!html[i]) return `<div class="hcol none"><h5>${name}</h5><p>Not in ${name}</p></div>`;
+      const refsTxt = refs[k].map(r => k === "x" ? rangeRef(r) : shortRange(r)).join("; ");
+      return `<div class="hcol"><h5>${name}<small>${esc(refsTxt)}</small></h5>${html[i]}</div>`;
+    }).join("") + "</div>";
+  }
+  async function draw(){
+    const secs = list(); let s = secs.find(x => x.n === st.n);
+    if (!s) { s = secs[0]; if (s) st.n = s.n; }
+    drawOutline();
+    if (!s) { main.innerHTML = '<p class="hempty">No sections match.</p>'; return; }
+    save();
+    const i = secs.indexOf(s), p = HARM.parts.find(p => p.n === s.part), g = harmIn(s);
+    const only = g.length === 1 ? `<span class="only">Only in ${HCOLS.find(c => c[0] === g[0])[1]}</span>` : g.length === 4 ? '<span class="only">In all four</span>' : "";
+    main.innerHTML = `<div class="hsec"><h2>${esc(s.n)}. ${esc(s.title)}</h2><div class="hnav"><button data-hm="-1" aria-label="Previous section" title="Previous section (←)"${i ? "" : " disabled"}>‹</button><button data-hm="1" aria-label="Next section" title="Next section (→)"${i < secs.length - 1 ? "" : " disabled"}>›</button></div></div>
+      <p class="hmeta">${esc(p.n)}. ${esc(p.title)}${only}</p><div class="hcbody"><p class="hempty">Loading…</p></div>`;
+    const want = s.n, body = main.querySelector(".hcbody");
+    let h = "";
+    if (s.subs) { if (Object.keys(s.refs).length) h += await cols(s.refs); for (const sub of s.subs) h += `<p class="hsub">${esc(sub.title)}</p>` + await cols(sub.refs); }
+    else h = await cols(s.refs);
+    if (st.n !== want || !el.isConnected) return;
+    body.innerHTML = h; main.scrollTop = 0;
+  }
+  function move(d){ const secs = list(), i = secs.findIndex(x => x.n === st.n); const s = secs[i + d]; if (s) { st.n = s.n; draw(); } }
+  el.onclick = e => {
+    const t = e.target;
+    if (t.closest("[data-hx]")) return close();
+    const b = t.closest("[data-hs]"); if (b) { st.n = b.dataset.hs; return draw(); }
+    const m = t.closest("[data-hm]"); if (m) return move(+m.dataset.hm);
+    const v = t.closest("[data-vk]"); if (v) { const vk = +v.dataset.vk; close(); go(bOf(vk), cOf(vk), vOf(vk)); }
+  };
+  el.querySelector("#hfilt").onchange = e => { st.f = e.target.value; draw(); };
+  el.querySelector("#hjump").onchange = e => { st.n = e.target.value; draw(); };
+  draw();
+}
 function openCommentaries(){
   const p = openPanel(head("Commentaries") + `<div id="cmtl"></div>
     <div class="sec"><label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import a commentary or study notes<input type="file" id="cmtfile" accept=".mybible,.sqlite3,.SQLite3,.cmti,.cmtx,.json,.csv,.tsv,.txt,.md" multiple hidden></label>
@@ -5940,11 +6094,11 @@ function nativeState(){
   } catch {}
 }
 // Maps and the pulpit view cover the window; something chosen in the app's sidebar or menus closes them first (as Escape does)
-function closeViews(){ for (const id of ["maps", "pulpit"]) if (document.getElementById(id)) document.body.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); }
+function closeViews(){ for (const id of ["maps", "pulpit", "harm"]) if (document.getElementById(id)) document.body.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); }
 window.markingApp = {
   go: (b, c) => go(b, c), step: d => step(d),
   open(m){ closeViews(); closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
-    notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu}[m]; if (f) f(); },
+    notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu, parallels: openParallels}[m]; if (f) f(); },
   search: q => { closeViews(); closePanel(); openSearch({q, run: true}); },
   dock: open => toggleDock(!!open), desk: open => { if (deskFits()) toggleDesk(!!open); nativeState(); },
   marks(){ D.marks = D.marks === "off" ? "on" : "off"; LS.set("kjvmark.disp", D); applyDisplay(); nativeState(); },
