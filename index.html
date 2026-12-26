@@ -1108,7 +1108,7 @@ const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slic
 // ================================================================ Bible data
 let BOOKS = [];                       // [id, name, short, chapters, testament]
 // The Apocrypha is a version of its own ("apoc"), books 67-80: [id, name, short, last chapter, "AP", first chapter]
-let APOC = [];
+let APOC = [], APOCALL = [];   // APOC: the Apocrypha's books when it's in your library (the apps add it like any version)
 const isApoc = (v = VER) => v === "apoc";
 const bk = b => b > 66 ? APOC[b - 67] : BOOKS[b - 1];
 const booksOf = (v = VER) => isApoc(v) ? APOC : BOOKS;
@@ -4319,9 +4319,14 @@ async function keptCount(cache, urls){
 async function dropKept(cache, urls){ if (NLIB) { try { await nlib({drop: urls}); } catch {} } else if (OFFLINE) { try { await caches.delete(cache); } catch {} } }
 // Every version this app offers. In the apps only the KJV (and its Apocrypha) is built in; the others are added.
 let VCAT = [];
-const verAdded = id => !NLIB || id === "kjv" || id === "apoc" || isUserVer(id) || !!LS.get("kjvmark.lib.v." + id, 0);
-const verUrls = id => booksOf(id).map(b => `data/${id}/${b[0]}.json`);
-const refreshVers = () => { if (VCAT.length) VERS = VCAT.filter(v => verAdded(v.id)).concat(VERS.filter(v => v.user)); };
+const verAdded = id => !NLIB || id === "kjv" || isUserVer(id) || !!LS.get("kjvmark.lib.v." + id, 0);
+const allBooksOf = id => isApoc(id) ? APOCALL : BOOKS;   // a version's books whether or not it's added yet
+const verUrls = id => allBooksOf(id).map(b => `data/${id}/${b[0]}.json`);
+const refreshVers = () => {
+  if (VCAT.length) VERS = VCAT.filter(v => verAdded(v.id)).concat(VERS.filter(v => v.user));
+  const a = verAdded("apoc") ? APOCALL : [];
+  if (a !== APOC) { APOC = a; nativeBooksSent = false; nativeState(); }   // the book chooser gains or loses the Apocrypha
+};
 const cacheName = id => "bible-" + id;
 async function verOnDevice(id){ if (isUserVer(id)) return booksOf(id).length; if (NLIB) return keptCount(null, verUrls(id)); if (!OFFLINE) return 0; try { return (await (await caches.open(cacheName(id))).keys()).length; } catch { return 0; } }
 const dl = {};   // id → {n, fail} while a version downloads
@@ -4332,7 +4337,7 @@ async function downloadVer(id, quiet){
   try {
     const c = OFFLINE ? await caches.open(cacheName(id)) : null;
     const have = c ? new Set((await c.keys()).map(r => new URL(r.url).pathname.split("/").pop())) : new Set();
-    const todo = booksOf(id).map(b => b[0]); let i = 0, last = 0;
+    const todo = allBooksOf(id).map(b => b[0]); let i = 0, last = 0;
     const worker = async () => { while (i < todo.length) { const b = todo[i++], url = `data/${id}/${b}.json`;
       if (!have.has(b + ".json")) { try { const r = await fetch(url, {cache: "no-cache"}); if (!r.ok) throw 0; if (c) await c.put(url, r); else await r.arrayBuffer(); } catch { st.fail++; } }
       st.n++; if (Date.now() - last > 250) { last = Date.now(); biblesRedraw?.(); } } };
@@ -4344,7 +4349,7 @@ async function downloadVer(id, quiet){
 }
 async function removeVer(id){
   if (NLIB) {
-    if (id === "kjv" || id === "apoc") return;
+    if (id === "kjv") return;
     const a = verAbbr(id); LS.set("kjvmark.lib.v." + id, 0); LS.set("kjvmark.dl." + id, 0); await dropKept(null, verUrls(id));
     if (VER === id) setVer("kjv"); if (PAR === id) setPar("");
     refreshVers(); toast(`Removed the ${a} from ${HERE}`); biblesRedraw?.(); return;
@@ -4387,14 +4392,14 @@ function openBibles(){
       const counts = Object.fromEntries(await Promise.all(VERS.map(async v => [v.id, await verOnDevice(v.id)])));
       if (!panelAlive(p)) { biblesRedraw = null; return; }
       const row = v => { const on = v.id === VER, c = counts[v.id], d = dl[v.id];
-        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 3 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : NLIB && (v.id === "kjv" || v.id === "apoc") ? '<span class="vok">✓ Built in</span>' : !KEEP ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / booksOf(v.id).length * 100)}%</span>`
+        const off = v.user ? `<span class="vok">✓ Imported · ${(v.books || 0)} book${v.books === 1 ? "" : "s"}</span>${!v.strongs ? `<button class="link" data-addsn="${v.id}">Add Strong's numbers</button>` : v.smatched && (v.smv || 1) < 3 ? `<button class="link" data-addsn="${v.id}">Update Strong's numbers</button>` : ""}${v.red || v.rmatched ? "" : `<button class="link" data-addred="${v.id}">Add red letters</button>`}<button class="link" data-rmu="${v.id}">Remove</button>` : NLIB && v.id === "kjv" ? '<span class="vok">✓ Built in</span>' : !KEEP ? "" : d ? `<span class="hint">Downloading… ${Math.round(d.n / booksOf(v.id).length * 100)}%</span>`
           : c >= booksOf(v.id).length ? `<span class="vok">✓ On ${HERE}</span><button class="link" data-rm="${v.id}">Remove</button>`
           : `<button class="btn sm" data-dl="${v.id}">Download · ${mb(v.size || 5e6)}</button>${c ? `<span class="hint">${c} of ${booksOf(v.id).length} books saved</span>` : ""}`;
         return `<div class="vitem${on ? " on" : ""}"><button class="vpick" data-ver="${v.id}" aria-pressed="${on}"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? (v.smatched ? " · Strong's numbers matched from other versions" : " · with Strong's numbers") : ""}</small></span>${on ? "<i>Reading</i>" : ""}</button>${off ? `<div class="voff">${off}</div>` : ""}</div>`; };
       const y = p.querySelector("#bv").scrollTop;
-      const more = NLIB ? VCAT.filter(v => !v.apoc && !VERS.some(x => x.id === v.id)) : [];
+      const more = NLIB ? VCAT.filter(v => !VERS.some(x => x.id === v.id)) : [];
       p.querySelector("#bv").innerHTML = `<p class="lab">Read and mark in</p>${VERS.filter(v => !v.apoc).map(row).join("")}
-        ${more.length ? `<p class="lab">Add a Bible</p>${more.map(v => { const d = dl[v.id]; return `<div class="vitem"><div class="vpick" style="cursor:default"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? " · with Strong's numbers" : ""}</small></span></div><div class="voff">${d ? `<span class="hint">Adding… ${Math.round(d.n / booksOf(v.id).length * 100)}%</span>` : `<button class="btn sm" data-dl="${v.id}">Add · ${mb(v.size || 5e6)}</button>`}</div></div>`; }).join("")}<p class="hint">Free, public-domain versions. Each downloads once and is kept on ${HERE}, so it works with no connection.</p>` : ""}
+        ${more.length ? `<p class="lab">Add a Bible</p>${more.map(v => { const d = dl[v.id]; return `<div class="vitem"><div class="vpick" style="cursor:default"><b>${esc(v.abbr)}</b><span>${esc(v.name)}<small>${esc(String(v.year || "").split(" ")[0])}${v.strongs ? " · with Strong's numbers" : ""}</small></span></div><div class="voff">${d ? `<span class="hint">Adding… ${Math.round(d.n / allBooksOf(v.id).length * 100)}%</span>` : `<button class="btn sm" data-dl="${v.id}">Add · ${mb(v.size || 5e6)}</button>`}</div></div>`; }).join("")}<p class="hint">Free, public-domain versions. Each downloads once and is kept on ${HERE}, so it works with no connection.</p>` : ""}
         ${VERS.some(v => v.apoc) ? `<p class="lab">Apocrypha</p>${VERS.filter(v => v.apoc).map(row).join("")}<p class="hint">The fourteen books printed between the Testaments in the King James Version of 1611: Tobit, Judith, Wisdom, Ecclesiasticus, the Maccabees and the rest. Read and mark them like the Bible. A reference to one in a commentary opens it here.</p>` : ""}
         <p class="lab">Side by side</p>
         <select id="bpar" aria-label="Second version under each verse"><option value="">None</option>${VERS.filter(v => v.id !== VER && !v.apoc).map(v => `<option value="${v.id}"${v.id === PAR ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>
@@ -6166,7 +6171,7 @@ async function removeBible(id){
 }
 
 async function start(hot){
-  try { [BOOKS] = await Promise.all([fetch("data/books.json").then(r => r.json()), fetch("data/apocbooks.json").then(r => r.ok ? r.json() : []).then(a => { APOC = Array.isArray(a) ? a : []; }).catch(() => {}), fetch("data/versions.json").then(r => r.ok ? r.json() : null).then(v => { if (Array.isArray(v) && v.length) { VCAT = v; VERS = v.filter(x => verAdded(x.id)); } }).catch(() => {})]); }
+  try { [BOOKS] = await Promise.all([fetch("data/books.json").then(r => r.json()), fetch("data/apocbooks.json").then(r => r.ok ? r.json() : []).then(a => { APOCALL = Array.isArray(a) ? a : []; APOC = verAdded("apoc") ? APOCALL : []; }).catch(() => {}), fetch("data/versions.json").then(r => r.ok ? r.json() : null).then(v => { if (Array.isArray(v) && v.length) { VCAT = v; VERS = v.filter(x => verAdded(x.id)); } }).catch(() => {})]); }
   catch { $("#text").innerHTML = '<p class="hint">The Bible text couldn\'t load. Check your connection and reload.</p>'; return; }
   await loadMyBibles().catch(() => {});
   if (isApoc() && !APOC.length) { VER = "kjv"; LS.set("kjvmark.ver", VER); }
