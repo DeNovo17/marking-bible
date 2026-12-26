@@ -5939,11 +5939,13 @@ function nativeState(){
     const k = JSON.stringify(s); if (k !== nativeLast) { nativeLast = k; nativePost({state: s}); }
   } catch {}
 }
+// Maps and the pulpit view cover the window; something chosen in the app's sidebar or menus closes them first (as Escape does)
+function closeViews(){ for (const id of ["maps", "pulpit"]) if (document.getElementById(id)) document.body.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); }
 window.markingApp = {
   go: (b, c) => go(b, c), step: d => step(d),
-  open(m){ closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
+  open(m){ closeViews(); closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
     notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu}[m]; if (f) f(); },
-  search: q => { closePanel(); openSearch({q, run: true}); },
+  search: q => { closeViews(); closePanel(); openSearch({q, run: true}); },
   dock: open => toggleDock(!!open), desk: open => { if (deskFits()) toggleDesk(!!open); nativeState(); },
   marks(){ D.marks = D.marks === "off" ? "on" : "off"; LS.set("kjvmark.disp", D); applyDisplay(); nativeState(); },
   size(d){ D.fs = d ? Math.min(34, Math.max(14, D.fs + d)) : 21; LS.set("kjvmark.disp", D); applyDisplay(); if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); } },
