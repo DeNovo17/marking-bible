@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -757,6 +758,14 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 #desk .wmore{flex:none;background:none;border:0;width:30px;height:32px;border-radius:8px;color:var(--soft);font-size:18px;line-height:1;opacity:0}
 #desk .wit:hover .wmore,#desk .wit:focus-within .wmore,#desk .wmore.on{opacity:1}
 @media (hover:none){#desk .wgrip{opacity:.5}#desk .wmore{opacity:.7}}
+/* ---- the Mac app: the window's own toolbar, sidebar and menus take the place of the header and the chapter bar */
+:root.mac header,:root.mac #bnav{display:none}
+:root.mac body{--bnavh:0px}
+:root.mac main{padding-top:36px}
+:root.mac #dock,:root.mac #desk{box-shadow:none}
+:root.mac[data-dock=right] #dock{top:0}
+:root.mac #desk{top:0}
+:root.mac .panel{box-shadow:-1px 0 0 var(--line),-12px 0 30px #0002}
 #desk textarea.wx{display:block;width:100%;box-sizing:border-box;border:0;background:none;resize:none;font:16px/1.5 var(--tf);color:var(--ink);padding:4px 6px;border-radius:6px;overflow:hidden;min-height:0;box-shadow:none}
 #desk .k-point textarea.wx{font:700 18px/1.35 var(--tf);color:var(--title,var(--accent))}
 #desk .wpt{display:flex;gap:4px;align-items:flex-start}
@@ -851,6 +860,8 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 {
 // ================================================================ basics
 const $ = s => document.querySelector(s);
+const MAC = document.documentElement.classList.contains("mac");   // inside the Mac app
+const nativePost = m => { try { window.webkit?.messageHandlers?.native?.postMessage(m); } catch {} };
 const esc = s => String(s).replace(/\u200B /g, "\u200B").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Words joined by a dash ("said—and") are split into two words when a book loads: the first keeps the dash and ends in an
 // invisible break (U+200B), and the space after it is never shown. unJ takes it out of plain text; joinJ out of built HTML.
@@ -1174,7 +1185,9 @@ function saveBook(coll, b){
 }
 function saveLocal(){
   if (store.mode === "local" && !LS.set("kjvmark.data", {keys, marks, links, notes, topics, mem, plans, sermons, prayers}))
-    setStatus("This browser isn't keeping your work. Export a backup (Menu → Marking key) before you close it.");
+    setStatus(MAC ? "Your work couldn't be saved. Export a backup now (Study → Marking Key and Backup)."
+      : window.markingNative ? "Your work couldn't be saved. Export a backup now (Menu → Marking key)."
+      : "This browser isn't keeping your work. Export a backup (Menu → Marking key) before you close it.");
 }
 function setStatus(t){ $("#status").textContent = t; }
 const sortKeys = () => keys.sort((a, b) => (a.o ?? 0) - (b.o ?? 0) || String(a.name).localeCompare(String(b.name)));
@@ -1186,7 +1199,7 @@ function useLocal(){
   notes = Array.isArray(d.notes) ? d.notes : []; topics = Array.isArray(d.topics) ? d.topics : []; mem = Array.isArray(d.mem) ? d.mem : []; plans = Array.isArray(d.plans) ? d.plans : [];
   sermons = (Array.isArray(d.sermons) ? d.sermons : []).filter(x => Array.isArray(x?.items)); sortSermons();
   prayers = (Array.isArray(d.prayers) ? d.prayers : []).filter(okPrayer);
-  setStatus("Your work is saved in this browser only. Export a backup from Menu → Marking key.");
+  setStatus(window.markingNative ? "" : "Your work is saved in this browser only. Export a backup from Menu → Marking key.");   // the apps keep it themselves
   sortKeys(); sortTopics(); fixAllWords(); renderAll();
 }
 const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
@@ -1655,7 +1668,7 @@ async function go(b, c, v, then, opt = {}){
   if (!same) { sel = null; if (pick && pick.kind !== "link" && pick.kind !== "list") setPick(null); }
   cur.b = b; cur.c = c;
   const label = `${bookName(b)} ${c}`;
-  setWhere(b, c, label); $("#title").textContent = label; document.title = label + " · " + verAbbr() + " · Marking Bible"; renderVerLabel();
+  setWhere(b, c, label); $("#title").textContent = label; document.title = label + " · " + verAbbr() + " · Marking Bible"; renderVerLabel(); nativeState();
   if (!same && !opt.keep && readMode() !== "scroll") $("#text").innerHTML = '<p class="hint">Loading…</p>';
   if (!same && readMode() === "pages" && pageAfterLoad === null) pageAfterLoad = 0;
   try { const [d] = await Promise.all([loadBook(b), PAR && PAR !== VER ? loadBook(b, PAR).catch(() => null) : null]); if (cur.b !== b || cur.c !== c) return; chapterData = d; }
@@ -3615,7 +3628,7 @@ function deskRelayout(){
   if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); }
   if ($("#pop").innerHTML) placePop(true);
 }
-function toggleDesk(open = !DS.open){ DS.open = open; deskSave(); deskRelayout(); deskRender(false); }
+function toggleDesk(open = !DS.open){ DS.open = open; deskSave(); deskRelayout(); deskRender(false); nativeState(); }
 function openInDesk(id){ DS.open = true; DS.id = id || ""; deskSave(); closePanel(); deskRelayout(); deskRender(false); }
 
 function deskRender(keepScroll = true){
@@ -4722,7 +4735,8 @@ const DICON = {
   right: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>', left: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', gear: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
 };
-const dockSide = () => innerWidth > innerHeight && innerWidth >= 560 ? "right" : "bottom";
+const dockSide = () => MAC || innerWidth > innerHeight && innerWidth >= 560 ? "right" : "bottom";
+if (MAC && !localStorage.getItem("kjvmark.dock")) DK.open = true;   // on the Mac the study pane starts open, at the right
 function dockLayout(){
   const root = document.documentElement, d = $("#dock"), b = $("#dockb");
   if (!DK.open) { delete root.dataset.dock; root.classList.remove("dockmin"); d.hidden = true; b.setAttribute("aria-pressed", "false"); return; }
@@ -4736,7 +4750,7 @@ function dockChanged(){
   dockLayout(); deskLayout(); dockHead();
   if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); }
   if ($("#pop").innerHTML) placePop(true);
-  dockSync();
+  dockSync(); nativeState();
 }
 function toggleDock(open = !DK.open){ DK.open = open; if (open) DK.min = false; dockSave(); dockKey = ""; dockChanged(); }
 function dockHead(){
@@ -5895,6 +5909,37 @@ async function start(hot){
   dockLayout(); dockHead(); loadMyCmts().then(() => { dockKey = ""; dockSync(); });
   deskWire(); deskLayout(); deskRender(false);
   if (OFFLINE) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.storage?.persist?.().catch?.(() => {}); } catch {} }
+  nativeState();
+}
+// ================================================================ the native apps: their toolbar, sidebar and menus drive the page
+// The page tells the app where you are (for the window's title, the sidebar and the toolbar's buttons);
+// the app calls window.markingApp.
+let nativeBooksSent = false, nativeLast = "";
+function nativeState(){
+  if (!window.markingNative) return;
+  try {
+    if (!nativeBooksSent && BOOKS.length) { nativeBooksSent = true; nativePost({books: BOOKS.map(x => [x[0], x[1], x[3]]), apoc: APOC.map(x => [x[0], x[1], x[3]])}); }
+    const s = {b: cur.b, c: cur.c, label: `${bookName(cur.b)} ${cur.c}`, ver: verAbbr(), verName: verInfo(VER).name, dock: !!DK.open, desk: deskOn(), deskFits: deskFits(), marks: D.marks !== "off"};
+    const k = JSON.stringify(s); if (k !== nativeLast) { nativeLast = k; nativePost({state: s}); }
+  } catch {}
+}
+window.markingApp = {
+  go: (b, c) => go(b, c), step: d => step(d),
+  open(m){ closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
+    notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu}[m]; if (f) f(); },
+  search: q => { closePanel(); openSearch({q, run: true}); },
+  dock: open => toggleDock(!!open), desk: open => { if (deskFits()) toggleDesk(!!open); nativeState(); },
+  marks(){ D.marks = D.marks === "off" ? "on" : "off"; LS.set("kjvmark.disp", D); applyDisplay(); nativeState(); },
+  size(d){ D.fs = d ? Math.min(34, Math.max(14, D.fs + d)) : 21; LS.set("kjvmark.disp", D); applyDisplay(); if (readMode() === "pages" && chapterData) { const n = pageNo; sizePages(); showPage(n); } },
+};
+if (MAC) {
+  // right-click a word for its menu, as a tap does; with text selected, the Mac's own menu (Copy, Look Up…)
+  addEventListener("contextmenu", e => {
+    if (e.target.closest("input,textarea,select,[contenteditable]") || String(getSelection()).trim()) return;
+    e.preventDefault();
+    const w = e.target.closest("#text .w,#text .vn"); if (w) w.click();
+  });
+  addEventListener("resize", () => nativeState());
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
