@@ -762,7 +762,18 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :root.mac header,:root.mac #bnav{display:none}
 :root.mac body{--bnavh:0px}
 :root.mac main{padding:36px 56px 100px}
-:root.mac[data-pad=narrow] main{padding-left:28px;padding-right:28px}
+:root.mac[data-pad=narrow] main{padding-left:48px;padding-right:48px}
+/* chapter arrows at the edges of the text, as page turns are in Apple Books */
+.edgenav{display:none}
+:root.mac .edgenav{display:flex;position:fixed;top:50%;z-index:17;width:36px;height:72px;margin-top:-36px;padding:0;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:var(--soft);opacity:.3;transition:opacity .15s,background-color .15s,color .15s;cursor:pointer}
+:root.mac .edgenav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root.mac .edgenav:hover{opacity:1;background:light-dark(#0000000d,#ffffff14);color:var(--accent)}
+:root.mac main:hover~.edgenav{opacity:.55}
+:root.mac #edgeprev{left:8px}
+:root.mac[data-desk] #edgeprev{left:calc(var(--deskw) + 8px)}
+:root.mac #edgenext{right:8px}
+:root.mac[data-dock=right] #edgenext{right:calc(var(--dockw) + 8px)}
+:root.mac.dockmin[data-dock=right] #edgenext{right:56px}
 :root.mac[data-pad=wide] main{padding-left:110px;padding-right:110px}
 :root.mac #dock,:root.mac #desk{box-shadow:none}
 :root.mac[data-dock=right] #dock{top:0}
@@ -848,6 +859,8 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 </main>
 <aside id="desk" hidden aria-label="Workspace"></aside>
 <aside id="dock" hidden aria-label="Study pane"></aside>
+<button id="edgeprev" class="edgenav" aria-label="Previous chapter" title="Previous chapter (← or ⌘[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="edgenext" class="edgenav" aria-label="Next chapter" title="Next chapter (→ or ⌘])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <nav id="bnav" aria-label="Chapters">
  <button id="prev" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
  <div class="bmid"><button id="deskb" hidden aria-pressed="false" aria-label="Workspace: build a sermon or study beside the text" title="Workspace (W)"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M12.5 9h5M12.5 12.5h5M12.5 16h3"/></svg><span>Workspace</span></button><button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button></div>
@@ -5921,7 +5934,7 @@ let nativeBooksSent = false, nativeLast = "";
 function nativeState(){
   if (!window.markingNative) return;
   try {
-    if (!nativeBooksSent && BOOKS.length) { nativeBooksSent = true; nativePost({books: BOOKS.map(x => [x[0], x[1], x[3]]), apoc: APOC.map(x => [x[0], x[1], x[3]])}); }
+    if (!nativeBooksSent && BOOKS.length) { nativeBooksSent = true; nativePost({books: BOOKS.map(x => [x[0], x[1], x[3], x[2]]), apoc: APOC.map(x => [x[0], x[1], x[3], x[2]])}); }
     const s = {b: cur.b, c: cur.c, label: `${bookName(cur.b)} ${cur.c}`, ver: verAbbr(), verName: verInfo(VER).name, dock: !!DK.open, desk: deskOn(), deskFits: deskFits(), marks: D.marks !== "off"};
     const k = JSON.stringify(s); if (k !== nativeLast) { nativeLast = k; nativePost({state: s}); }
   } catch {}
@@ -5943,6 +5956,7 @@ if (MAC) {
     const w = e.target.closest("#text .w,#text .vn"); if (w) w.click();
   });
   addEventListener("resize", () => nativeState());
+  $("#edgeprev").onclick = () => step(-1); $("#edgenext").onclick = () => step(1);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
