@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
+     at least that build; raise it when the page starts relying on something new in the app. -->
+<meta name="marking-native" content="1">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -469,6 +472,8 @@ mark{background:light-dark(#c79a3b55,#c79a3b66);color:inherit;border-radius:2px}
 .grid.apg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .grid.apg button{text-align:left;padding:10px 12px;font-size:15px}
 .grid.ch{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+#updbar{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(var(--bnavh,0px) + 16px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px #0003;font:14px Inter,system-ui,sans-serif;max-width:calc(100vw - 24px);white-space:nowrap}
+#updbar span{overflow:hidden;text-overflow:ellipsis}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0004}
 .toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:36px}
 .sronly{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -1212,6 +1217,14 @@ function toast(msg, undo){
   if (undo) $("#undo").onclick = () => { box.innerHTML = ""; undo(); };
   clearTimeout(toastTimer); toastTimer = setTimeout(() => box.innerHTML = "", undo ? 7000 : 3500);
 }
+// The Apple app found a newer version of this page on the website and kept it: offer to switch to it now.
+window.markingUpdateReady = () => {
+  if ($("#updbar")) return;
+  const el = document.createElement("div"); el.id = "updbar"; el.setAttribute("role", "status");
+  el.innerHTML = '<span>An update to Marking Bible is ready.</span><button class="btn sm pri" data-u="go">Reload</button><button class="btn sm" data-u="later">Later</button>';
+  el.onclick = e => { const u = e.target.closest("[data-u]")?.dataset.u; if (u === "go") location.reload(); else if (u) el.remove(); };
+  document.body.append(el);
+};
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ================================================================ Bible data
