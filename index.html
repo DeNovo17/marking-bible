@@ -801,6 +801,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :is(#dock,#panes) .dnote h4{margin:0 0 2px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent)}
 :is(#dock,#panes) .dnote p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 :is(#dock,#panes) .dnote .q{font:italic 15px/1.45 var(--tf);color:var(--soft)}
+.ntrefs .xr,.panel .ntq .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 #dock .xr,#panes .dce .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 :is(#dock,#panes) .dce h5{margin:8px 0 4px;font:600 14px Inter,system-ui,sans-serif}
 :is(#dock,#panes) .dce table{border-collapse:collapse;margin:4px 0 8px}:is(#dock,#panes) .dce td{padding:2px 8px 2px 0;vertical-align:top}
@@ -1482,7 +1483,7 @@ function verseHTML(b, c, vo){
   const kinds = words.map(() => new Set());
   for (const [s, e, k] of vo.f || []) for (let i = s; i <= e; i++) kinds[i]?.add(k);
   const after = {};
-  (vo.n || []).forEach(([a], ni) => (after[a] ||= []).push(`<sup class="nt" data-n="${ni}" data-l="${"abcdefghijklmnop"[ni] || "*"}" role="button" tabindex="0" aria-label="Translators' note">†</sup>`));
+  (vo.n || []).forEach(([a], ni) => vo.n.findIndex(x => x[0] === a) === ni && (after[a] ||= []).push(`<sup class="nt" data-n="${ni}" data-l="${"abcdefghijklmnop"[ni] || "*"}" role="button" tabindex="0" aria-label="Translators' note">†</sup>`));
   if (store.ready) for (const n of notes) if (!n.list && (n.ve || n.v) === vk) (after[trOf(n) === VER ? Math.min(n.ve ? n.ee : n.e, words.length - 1) : words.length - 1] ||= []).push(pinHTML("note", `data-note="${esc(n.id)}"`, "Your note"));
   const per = store.ready ? keysOnVerse(b, vo, vk) : words.map(() => []);
   const sig = per.map(p => p.map(x => x.k.id).join("|"));
@@ -1536,6 +1537,28 @@ function parVerseHTML(o){
 let HEADS = null, headsP = null;
 const wantHeads = () => VER === "kjv" || VER === "bsb" || isUserVer(VER);
 const loadHeads = () => headsP ||= fetch("data/heads.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => HEADS = d).catch(() => { headsP = null; return null; });
+// References in a translator's note, each one tappable: "Ps. 89:11; 90:2" (the book carries on), "John 1:1, 2" (and the chapter),
+// "ch. 8:17" (this book), "ver. 14" / "also verses 7, 8" (this chapter).
+function noteRefsHTML(t, vk){
+  const B = Math.floor(vk / 1e6), C = Math.floor(vk / 1e3) % 1e3;
+  const re = /((?:[1-3] ?)?[A-Z][a-z]{1,13})\.?\s(\d{1,3}):(\d{1,3})|\b(chs?\.\s?)(\d{1,3}):(\d{1,3})|\b(vv?\.\s?|ver\.\s?|verses?\s)(\d{1,3})(?![\d:])|([;,]\s?)(?:(\d{1,3}):)?(\d{1,3})(?![\d:])/g;
+  let out = "", last = 0, end = -1, b = 0, c = 0, m;
+  const link = (pre, label, bb, cc, vv) => `${esc(pre)}<span class="xr" data-ref="${vkeyOf(bb, cc, vv)}">${esc(label)}</span>`;
+  while ((m = re.exec(t))) {
+    let html = null;
+    if (m[1]) { const r = parseRef(`${m[1]} ${m[2]}:${m[3]}`); if (r?.b && bk(r.b)) { b = r.b; c = +m[2]; html = link("", m[0], b, c, +m[3]); } }
+    else if (m[4]) { b = B; c = +m[5]; html = link("", m[0], b, c, +m[6]); }
+    else if (m[7]) { b = B; c = C; html = esc(m[7]) + link("", m[8], b, c, +m[8]); }
+    else if (m[9] && m.index === end && b && (m[10] || m[9][0] === ",")) {   // carrying on a list just linked: "; 90:2" or ", 2"
+      if (m[10]) c = +m[10];
+      html = link(m[9], (m[10] ? m[10] + ":" : "") + m[11], b, c, +m[11]);
+    }
+    if (html == null) { if (m[9]) re.lastIndex = m.index + 1; continue; }
+    out += esc(t.slice(last, m.index)) + html; last = end = re.lastIndex;
+    const tail = t.slice(last).match(/^(?:[-–]\d{1,3}(?::\d{1,3})?|ff?\.)/); if (tail) { out += esc(tail[0]); last = end = last + tail[0].length; re.lastIndex = last; }
+  }
+  return out + esc(t.slice(last));
+}
 function refsHTML(t){   // "(John 1:1–5; Hebrews 11:1–3)" with each passage tappable
   let book = "";
   return esc(t).replace(/([1-3]?\s?[A-Z][a-z]+(?: of [A-Z][a-z]+)?\s)?(\d+):(\d+)([–-]\d+(?::\d+)?)?/g, (m, bn, c, v, rest) => {
@@ -1926,8 +1949,15 @@ $("#text").addEventListener("click", e => {
   const xr = e.target.closest(".shr [data-ref]"); if (xr) { const k = +xr.dataset.ref; if (k) goVk(k); return; }   // a parallel passage under a heading
   const qx = e.target.closest(".qx"); if (qx) { openRefs(+qx.dataset.qx); return; }
   const nt = e.target.closest(".nt");
-  if (nt) { const vsEl = nt.closest(".vs"); const n = verseObj(+vsEl.dataset.v)?.n?.[+nt.dataset.n];
-    if (n) openPanel(head("Translators' note") + `<p class="ref">${esc(refOf(+vsEl.dataset.vk))} · ${VER === "kjv" ? "King James margin note (1611)" : esc(verInfo(VER).name || verAbbr()) + " footnote"}</p><p style="font:19px/1.5 'Crimson Pro',Georgia,serif">${esc(n[1])}</p>`);
+  if (nt) { const vsEl = nt.closest(".vs"), all = verseObj(+vsEl.dataset.v)?.n || [], n = all[+nt.dataset.n];
+    if (n) {   // every note on that word: an imported Bible's notes often all sit at the end of the verse
+      const here = all.filter(x => x[0] === n[0]), vk = +vsEl.dataset.vk;
+      const p = openPanel(head(here.length > 1 ? "Translators' notes" : "Translators' note") + `<p class="ref">${esc(refOf(vk))} · ${VER === "kjv" ? "King James margin note (1611)" : esc(verInfo(VER).name || verAbbr()) + (here.length > 1 ? "" : " footnote")}</p>`
+        + here.map(x => { const m = x[1].match(/^Cross references:\s*(.*)$/s);
+          return m ? `<p class="lab" style="margin-top:14px">Cross references</p><p class="ntrefs" style="font:16px/1.7 Inter,system-ui,sans-serif">${noteRefsHTML(m[1], vk)}</p>`
+            : `<p class="ntq" style="font:19px/1.5 'Crimson Pro',Georgia,serif;margin:0 0 10px">${noteRefsHTML(x[1], vk)}</p>`; }).join(""));
+      p.addEventListener("click", e => { const r = e.target.closest("[data-ref]"); if (r) { closePanel(); goVk(+r.dataset.ref); } });
+    }
     return; }
   const ln = e.target.closest(".lnum");
   if (ln && !pick) { const n = notes.find(x => x.id === ln.dataset.list); if (n) openList(n); return; }
@@ -6098,7 +6128,7 @@ function verseFrom(ev, b){
 }
 // Tags written after a word (MySword's <WH430>, MyBible's <S>430</S>) and the text around them.
 function tagEvents(s, kind){
-  if (kind === "json") { if (/<W[HG]\d/.test(s)) kind = "mysword"; else if (/<S>\d/.test(s)) kind = "mybible"; else return [["t", s.replace(/<[^>]+>/g, " ")]]; }
+  if (kind === "json") { if (/<W[HG]\d/.test(s)) kind = "mysword"; else if (/<S>\d|<n>/.test(s)) kind = "mybible"; else return [["t", s.replace(/<[^>]+>/g, " ")]]; }
   // notes are kept (MySword <RF>…<Rf>, MyBible <n>…</n>); headings, cross references and MyBible's footnote markers are not
   s = s.replace(kind === "mysword" ? /<RF[^>]*>(.*?)<Rf>/gs : /<n>(.*?)<\/n>/gs, (_, x) => `\u0001${x.replace(/<[^>]*>/g, " ").replace(/\u0001|\u0002/g, "")}\u0002`);
   s = s.replace(kind === "mysword" ? /<TS>.*?<Ts>|<RX[^>]*>/gs : /<f>.*?<\/f>|<h>.*?<\/h>|<m>.*?<\/m>/gs, " ");
