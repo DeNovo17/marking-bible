@@ -852,6 +852,38 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :root[data-desk] body{padding-left:var(--deskw)}
 :root[data-desk] header{margin-left:calc(-1 * var(--deskw))}
 :root[data-desk] #histbar{left:calc(var(--deskw) + 10px)}
+/* ---- workspace panes, placed in rows and columns around the text (sizes set by panesPlace) */
+:root.panesopen #mainbar{left:var(--pzleft,0px);right:0}
+:root.panesopen #panes{top:var(--pztop,44px);left:var(--pzleft,0px);right:0;bottom:var(--bnavh);width:auto;background:none;border:0;pointer-events:none;display:block}
+:root.panesopen #panes .pgrid{position:absolute;inset:0;display:block;background:none}
+:root.panesopen #panes .pane{position:absolute;pointer-events:auto;box-sizing:border-box;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+:root.panesopen #panes .pane.pl0{border-left:0}
+:root.panesopen #panes .pane.pt0{border-top:0}
+#panes .pmhd{position:absolute;pointer-events:auto;display:flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#panes .pmhd .mver{font:600 13px Inter,system-ui,sans-serif;color:var(--accent);background:none;border:0;padding:6px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#panes .psplit{position:absolute;pointer-events:auto;z-index:3;touch-action:none}
+#panes .psplit.v{width:9px;margin-left:-5px;cursor:col-resize}
+#panes .psplit.h{height:9px;margin-top:-5px;cursor:row-resize}
+#panes .psplit:hover::after,#panes .psplit.on::after{content:"";position:absolute;background:var(--accent);opacity:.6}
+#panes .psplit.v:hover::after,#panes .psplit.v.on::after{left:3px;width:3px;top:0;bottom:0}
+#panes .psplit.h:hover::after,#panes .psplit.h.on::after{top:3px;height:3px;left:0;right:0}
+#panes .phd .plk{flex:none;width:28px;height:28px;min-height:0;padding:0;border:0;background:none;color:var(--soft);border-radius:7px;display:grid;place-items:center;cursor:pointer}
+#panes .phd .plk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#panes .phd .plk[aria-pressed=true]{color:var(--accent)}
+#panes .phd .plk:hover{background:light-dark(#0000000d,#ffffff12)}
+#panes .phd select.pmv{flex:none;width:30px;min-width:30px;padding:0;text-align:center;text-align-last:center;font-weight:700;color:var(--soft);-webkit-appearance:none;appearance:none;cursor:pointer}
+#panes .pnav{display:flex;align-items:center;gap:0;flex:none;font:600 12px Inter,system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+#panes .pnav button{min-height:0;height:26px;width:20px;padding:0;border:0;background:none;color:var(--accent);font-size:16px;cursor:pointer}
+#panes .pane.unl .phd{background:light-dark(#c79a3b14,#c79a3b22)}
+:root.panesopen body{padding-left:calc(var(--pzleft,0px) + var(--pzl,0px))}
+:root.panesopen header{margin-left:calc(-1 * (var(--pzleft,0px) + var(--pzl,0px)))}
+:root.panesopen main{padding-bottom:calc(var(--pzb,0px) + 100px)}
+:root.panesopen #histbar{left:calc(var(--pzleft,0px) + var(--pzl,0px) + 10px);bottom:calc(var(--pzb,0px) + 10px)}
+:root.panesopen .toast{bottom:calc(var(--pzb,0px) + 14px)}
+:root.mac.panesopen #edgeprev{left:calc(var(--pzleft,0px) + var(--pzl,0px) + 8px)}
+:root.mac.panesopen :is(#edgeprev,#edgenext){top:calc(var(--pztop,44px) + (100vh - var(--pztop,44px) - var(--pzb,0px)) / 2)}
+:root.panesopen main{padding-top:116px}
+:root.mac.panesopen main{padding-top:124px}
 :root[data-desk][data-dock=bottom] #dock{left:var(--deskw)}
 #desk .wgrab{position:absolute;right:-7px;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none;z-index:2}
 #desk .wgrab::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:40px;margin-top:-20px;border-radius:2px;background:var(--line)}
@@ -3796,7 +3828,7 @@ function deskLayout(){
   b.hidden = !deskFits(); b.setAttribute("aria-pressed", deskOn());
   if (!deskOn()) { delete root.dataset.desk; d.hidden = true; return; }
   root.dataset.desk = "1"; d.hidden = false;
-  const dockW = root.dataset.dock === "right" ? (root.classList.contains("dockmin") ? 48 : parseFloat(root.style.getPropertyValue("--dockw")) || 400) : 0;
+  const dockW = panesOn() ? 0 : root.dataset.dock === "right" ? (root.classList.contains("dockmin") ? 48 : parseFloat(root.style.getPropertyValue("--dockw")) || 400) : 0;
   root.style.setProperty("--deskw", Math.round(Math.max(300, Math.min(DS.w, innerWidth * .5, innerWidth - dockW - 400))) + "px");
   root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
 }
@@ -4948,7 +4980,7 @@ function dockLayout(){
   const root = document.documentElement, d = $("#dock"), b = $("#dockb"), pz = $("#panes");
   if (panesOn()) {   // a workspace's panes take the right side in place of the study pane
     root.dataset.dock = "right"; root.classList.remove("dockmin", "dockbar"); root.classList.add("panesopen"); d.hidden = true; pz.hidden = false; b.setAttribute("aria-pressed", "true");
-    root.style.setProperty("--dockw", panesWidth() + "px"); root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
+    root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
     $("#mainbar").hidden = false; panesBuild(); return;
   }
   root.classList.remove("panesopen", "dockbar"); pz.hidden = true; $("#mainbar").hidden = true;
@@ -5860,8 +5892,11 @@ async function openParallels(){
 // commentaries, your notes. Bible panes and commentaries follow the verse you're reading. Each workspace also remembers
 // its passage, version and the sermon desk, so "Sermon prep" and "Morning reading" can each be set up once.
 // kjvmark.ws: {cur, list: [{id, name, layout: cols|stack|grid, panes: [{t: "bible", v} | {t: "cmt", id} | {t: "notes"}], b, c, ver, desk, deskId, dock}]}
-const PANES_MIN = 1000, PANES_MAX = IPAD ? 4 : 5;
-const WS_LAYOUTS = [["cols", "Columns"], ["stack", "Stacked"], ["grid", "Grid"]];
+const PANES_MIN = 1000, PANES_MAX = IPAD ? 4 : 40;
+// A workspace is laid out in rows. The top row holds the text you mark ("m") and any panes beside it; rows below run the
+// full width, under the text. Each row has columns, and a column can stack panes. Sizes are fractions, changed by dragging
+// the edges between panes. w.lay: {rows: [{h, cols: [{w, ks: [pane key | "m"], hs: [heights]}]}]}
+const WS_PRESETS = [["cols", "Side by side"], ["stack", "Stacked at the right"], ["grid", "Grid at the right"], ["below", "Text above, panes below"], ["two", "Two rows"]];
 let WS = LS.get("kjvmark.ws", null);
 if (!WS?.list?.length) WS = {cur: "w1", list: [{id: "w1", name: "Main", layout: "cols", panes: []}]};
 const wsCur = () => WS.list.find(w => w.id === WS.cur) || WS.list[0];
@@ -5870,10 +5905,79 @@ const panesFit = () => !PHONE && innerWidth >= PANES_MIN;
 const panesOn = () => panesFit() && wsCur().panes.length > 0;
 const paneVal = p => p.t === "bible" ? "b:" + p.v : p.t === "cmt" ? "c:" + p.id : "n";
 const paneOf = v => v.startsWith("b:") ? {t: "bible", v: v.slice(2)} : v.startsWith("c:") ? {t: "cmt", id: v.slice(2)} : {t: "notes"};
-function panesWidth(){
-  const w = wsCur(), n = w.panes.length, desk = deskOn() ? Math.max(300, Math.min(DS.w, innerWidth * .5)) : 0, avail = innerWidth - desk;
-  const f = w.layout === "cols" ? Math.min(n / (n + 1), .68) : w.layout === "grid" ? .62 : .5;   // the text you mark keeps about a third or more
-  return Math.round(Math.max(320, Math.min(avail - 380, avail * f)));
+const paneBC = p => p.l === false && p.b ? [p.b, p.c] : [cur.b, cur.c];   // an unlinked pane stays on its own passage
+function layPreset(w, kind){
+  const ks = w.panes.map(p => p.k), n = ks.length, col = (k, f) => ({w: f, ks: [k], hs: [1]}), eq = (a, f) => a.map(k => col(k, f / Math.max(1, a.length)));
+  if (kind === "below" && n) return {rows: [{h: .56, cols: [col("m", 1)]}, {h: .44, cols: eq(ks, 1)}]};
+  if (kind === "two" && n > 1) { const a = ks.slice(0, Math.ceil(n / 2)), b = ks.slice(a.length); return {rows: [{h: .6, cols: [col("m", .4), ...eq(a, .6)]}, {h: .4, cols: eq(b, 1)}]}; }
+  if (kind === "stack" && n) return {rows: [{h: 1, cols: [col("m", .45), {w: .55, ks, hs: ks.map(() => 1 / n)}]}]};
+  if (kind === "grid" && n > 2) { const cs = []; for (let i = 0; i < n; i += 2) cs.push(ks.slice(i, i + 2));
+    return {rows: [{h: 1, cols: [col("m", .38), ...cs.map(a => ({w: .62 / cs.length, ks: a, hs: a.map(() => 1 / a.length)}))]}]}; }
+  const m = Math.max(.3, 1 / (n + 1)); return {rows: [{h: 1, cols: [col("m", m), ...eq(ks, 1 - m)]}]};
+}
+function fracs(n, get, set){ let s = 0; for (let i = 0; i < n; i++) { if (!(get(i) > 0)) set(i, 1 / n); s += get(i); } for (let i = 0; i < n; i++) set(i, get(i) / s); }
+function layNorm(w){
+  w.panes.forEach(p => { p.k ||= newId("p"); });
+  if (!w.lay?.rows?.length) w.lay = layPreset(w, w.layout || "cols");
+  const L = w.lay, have = new Set(w.panes.map(p => p.k)), seen = new Set();
+  for (const r of L.rows) { r.cols ||= [];
+    for (const c of r.cols) { const keep = []; (c.ks || []).forEach((k, i) => { if ((k === "m" || have.has(k)) && !seen.has(k)) { seen.add(k); keep.push([k, (c.hs || [])[i]]); } }); c.ks = keep.map(x => x[0]); c.hs = keep.map(x => x[1]); } }
+  if (!seen.has("m")) L.rows[0].cols.unshift({w: .4, ks: ["m"], hs: [1]});
+  for (const p of w.panes) if (!seen.has(p.k)) L.rows[0].cols.push({w: 0, ks: [p.k], hs: [0]});   // a new pane goes at the right of the top row
+  const ri = L.rows.findIndex(r => r.cols.some(c => c.ks.includes("m"))); if (ri > 0) L.rows.unshift(...L.rows.splice(ri, 1));   // the text is in the top row
+  const r0 = L.rows[0], ci = r0.cols.findIndex(c => c.ks.includes("m")), mc = r0.cols[ci];
+  if (mc.ks.length > 1) { const rest = mc.ks.filter(k => k !== "m"); mc.ks = ["m"]; mc.hs = [1]; r0.cols.splice(ci + 1, 0, {w: 0, ks: rest, hs: []}); }   // and alone in its column
+  for (const r of L.rows) r.cols = r.cols.filter(c => c.ks.length);
+  L.rows = L.rows.filter(r => r.cols.length);
+  fracs(L.rows.length, i => L.rows[i].h, (i, v) => L.rows[i].h = v);
+  for (const r of L.rows) { fracs(r.cols.length, i => r.cols[i].w, (i, v) => r.cols[i].w = v); for (const c of r.cols) fracs(c.ks.length, i => c.hs[i], (i, v) => c.hs[i] = v); }
+  return L;
+}
+function layFind(L, k){ for (let ri = 0; ri < L.rows.length; ri++) for (let ci = 0; ci < L.rows[ri].cols.length; ci++) { const c = L.rows[ri].cols[ci], si = c.ks.indexOf(k); if (si >= 0) return {ri, ci, si, r: L.rows[ri], c}; } return null; }
+function layMoves(L, k){
+  const {ri, ci, si, r, c} = layFind(L, k), lc = r.cols[ci - 1], rc = r.cols[ci + 1], alone = c.ks.length === 1;
+  return [["left", "Move left", ci > 0 || !alone], ["right", "Move right", ci < r.cols.length - 1 || !alone], ["up", "Move up", si > 0 || ri > 0], ["down", ri === L.rows.length - 1 && si === c.ks.length - 1 ? "Move down (a new row under the text)" : "Move down", !(alone && r.cols.length === 1 && ri === L.rows.length - 1)],
+    ["sleft", "Stack with the pane at its left", !!lc && !lc.ks.includes("m")], ["sright", "Stack with the pane at its right", !!rc && !rc.ks.includes("m")], ["wide", "Full width, under the text", !(alone && r.cols.length === 1 && ri > 0)]];
+}
+function layMove(w, k, how){
+  const L = layNorm(w), at = layFind(L, k); if (!at) return;
+  const {ri, ci, si, r, c} = at, alone = c.ks.length === 1, take = () => { c.ks.splice(si, 1); c.hs.splice(si, 1); }, own = () => ({w: 0, ks: [k], hs: [1]});
+  if (how === "left" || how === "right") { const d = how === "left" ? -1 : 1;
+    if (!alone) { take(); r.cols.splice(how === "left" ? ci : ci + 1, 0, own()); }
+    else if (r.cols[ci + d]) [r.cols[ci], r.cols[ci + d]] = [r.cols[ci + d], r.cols[ci]]; }
+  else if (how === "up") { if (si > 0) { [c.ks[si - 1], c.ks[si]] = [c.ks[si], c.ks[si - 1]]; } else if (ri > 0) { take(); L.rows[ri - 1].cols.push(own()); } }
+  else if (how === "down") { if (si < c.ks.length - 1) { [c.ks[si + 1], c.ks[si]] = [c.ks[si], c.ks[si + 1]]; } else { take(); if (L.rows[ri + 1]) L.rows[ri + 1].cols.push(own()); else L.rows.push({h: .4, cols: [own()]}); } }
+  else if (how === "sleft" || how === "sright") { const o = r.cols[ci + (how === "sleft" ? -1 : 1)]; if (o && !o.ks.includes("m")) { take(); o.ks.push(k); o.hs.push(0); } }
+  else if (how === "wide") { take(); L.rows.splice(ri + 1, 0, {h: .4, cols: [own()]}); }
+  layNorm(w);
+}
+function layPreset2(k){ const w = wsCur(); layNorm(w); w.lay = layPreset(w, k); w.layout = k; wsSave(); paneSig = ""; dockChanged(); }
+const deskWidth = () => deskOn() ? Math.round(Math.max(300, Math.min(DS.w, innerWidth * .5, innerWidth - 400))) : 0;
+// Where everything goes: the panes are placed by hand, and the text keeps its column by padding (it still scrolls the window).
+function panesPlace(dragging){
+  const w = wsCur(), L = layNorm(w), root = document.documentElement, pz = $("#panes"), g = pz.querySelector(".pgrid");
+  root.style.setProperty("--pzleft", deskWidth() + "px"); root.style.setProperty("--pztop", Math.round($("#mainbar").getBoundingClientRect().bottom) + "px");
+  const W = pz.clientWidth, H = pz.clientHeight; if (!W || !H) return;
+  const rects = {}, splits = []; let y = 0;
+  L.rows.forEach((r, ri) => {
+    const rh = ri === L.rows.length - 1 ? H - y : Math.round(r.h * H); let x = 0;
+    if (ri) splits.push({t: "r", ri, x: 0, y, w: W});
+    r.cols.forEach((c, ci) => {
+      const cw = ci === r.cols.length - 1 ? W - x : Math.round(c.w * W); let yy = y;
+      if (ci) splits.push({t: "c", ri, ci, x, y, h: rh});
+      c.ks.forEach((k, si) => { const sh = si === c.ks.length - 1 ? y + rh - yy : Math.round(c.hs[si] * rh); if (si) splits.push({t: "s", ri, ci, si, x, y: yy, w: cw}); rects[k] = {x, y: yy, w: cw, h: sh}; yy += sh; });
+      x += cw;
+    });
+    y += rh;
+  });
+  const m = rects.m || {x: 0, y: 0, w: W, h: H};
+  root.style.setProperty("--pzl", m.x + "px"); root.style.setProperty("--dockw", Math.max(0, W - m.x - m.w) + "px"); root.style.setProperty("--pzb", Math.max(0, H - m.h) + "px");
+  for (const el of g.querySelectorAll("[data-pk]")) { const r = rects[el.dataset.pk]; if (!r) continue;
+    Object.assign(el.style, {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: (el.classList.contains("pmhd") ? 44 : r.h) + "px"});
+    el.classList.toggle("pl0", !r.x); el.classList.toggle("pt0", !r.y); }
+  const old = g.querySelectorAll(".psplit");
+  if (dragging && old.length === splits.length) splits.forEach((s, i) => { Object.assign(old[i].style, {left: s.x + "px", top: s.y + "px"}); if (s.t === "c") old[i].style.height = s.h + "px"; else old[i].style.width = s.w + "px"; });
+  else { old.forEach(e => e.remove()); g.insertAdjacentHTML("beforeend", splits.map(s => `<div class="psplit ${s.t === "c" ? "v" : "h"}" data-sp='${JSON.stringify(s)}' title="Drag to resize" style="left:${s.x}px;top:${s.y}px;${s.t === "c" ? `height:${s.h}px` : `width:${s.w}px`}"></div>`).join("")); }
 }
 function paneDefault(){
   const used = new Set(wsCur().panes.map(paneVal));
@@ -5883,33 +5987,41 @@ function paneDefault(){
 }
 function paneAdd(p){
   if (!panesFit()) { toast("Panes need a wider window."); return; }
-  const w = wsCur(); if (w.panes.length >= PANES_MAX) { toast(`A workspace holds up to ${PANES_MAX} panes beside the text.`); return; }
+  const w = wsCur(); if (w.panes.length >= PANES_MAX) { toast(`A workspace on the iPad holds up to ${PANES_MAX} panes.`); return; }
   w.panes.push(p || paneDefault()); wsSave(); dockChanged();
 }
 let paneSig = "";
+const LINKICO = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', UNLINKICO = LINKICO + '<path d="M4 4l16 16"/>';
 function panesBuild(){
-  const w = wsCur(), pz = $("#panes"), n = w.panes.length;
-  const sig = JSON.stringify([VER, linkOn(), w.id, w.layout, Math.floor(panesWidth() / 40), w.panes.map(paneVal), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
-  if (sig === paneSig) return; paneSig = sig;
-  $("#mainbar").innerHTML = `<button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button><span class="grow"></span><select id="wssel" aria-label="Workspace">${WS.list.map(x => `<option value="${esc(x.id)}"${x.id === w.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">New workspace…</option><option value="__manage">Manage workspaces…</option></select>
-    <select id="wslay" aria-label="Layout of the panes" title="Layout">${WS_LAYOUTS.map(([k, l]) => `<option value="${k}"${k === w.layout ? " selected" : ""}>${l}</option>`).join("")}</select>
+  const w = wsCur(), L = layNorm(w), pz = $("#panes"), n = w.panes.length;
+  const sig = JSON.stringify([VER, linkOn(), w.id, L.rows.map(r => r.cols.map(c => c.ks)), w.panes.map(p => [paneVal(p), p.l, p.b, p.c]), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
+  if (sig === paneSig) return panesPlace(); paneSig = sig;
+  // one toolbar across the top, over the text and every pane
+  $("#mainbar").innerHTML = `<select id="wssel" aria-label="Workspace">${WS.list.map(x => `<option value="${esc(x.id)}"${x.id === w.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">New workspace…</option><option value="__manage">Manage workspaces…</option></select>
+    <select id="wslay" aria-label="Arrange the panes" title="Arrange the panes"><option value="" selected disabled>Arrange…</option>${WS_PRESETS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><span class="grow"></span>
     <button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the Bible panes move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the Bible panes."}">${linkOn() ? "✓" : ""}<span class="lng">${linkOn() ? " " : ""}Linked</span><span class="sht">${linkOn() ? "" : "Link"}</span></button>
     ${n < PANES_MAX ? '<button class="btn sm" data-padd title="Add a pane">+<span class="lng"> Pane</span></button>' : ""}<button class="btn sm" data-pclose title="Close all panes in this workspace"><span class="lng">Close</span><span class="sht" aria-label="Close">×</span></button>`;
   const g = pz.querySelector(".pgrid");
-  let cols = w.layout === "cols" ? n : w.layout === "stack" ? 1 : n <= 2 ? n : n <= 4 ? 2 : 3;
-  if (w.layout === "cols" && n > 2 && panesWidth() / n < 280) cols = Math.ceil(n / 2);   // too narrow side by side: two rows
-  g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; g.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},minmax(0,1fr))`;
   const opts = val => (/^[bc]:/.test(val) && !(val[0] === "b" ? VERS.some(v => "b:" + v.id === val) : shelfCmts().some(m => "c:" + m.id === val))   // not loaded yet, or not in the library: name it anyway
       ? `<option value="${esc(val)}" selected>${esc(val[0] === "b" ? verAbbr(val.slice(2)) : myCmts.find(m => m.id === val.slice(2))?.name || webCmts?.find?.(m => m.id === val.slice(2))?.name || val.slice(2))}</option>` : "")
     + `<optgroup label="Bibles">${VERS.filter(v => !v.apoc).map(v => `<option value="b:${v.id}"${"b:" + v.id === val ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</optgroup>`
     + (shelfCmts().length ? `<optgroup label="Commentaries">${shelfCmts().map(m => `<option value="c:${esc(m.id)}"${"c:" + m.id === val ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>` : "")
     + `<optgroup label="Your work"><option value="n"${val === "n" ? " selected" : ""}>Notes on this chapter</option></optgroup><optgroup label=" "><option value="__cmt">Add a commentary…</option><option value="__ver">Add a Bible…</option></optgroup>`;
-  const spare = (cols - n % cols) % cols;   // the last pane fills a row's empty cells
-  g.innerHTML = w.panes.map((p, i) => `<section class="pane"${i === n - 1 && spare ? ` style="grid-column:span ${spare + 1}"` : ""}><div class="phd"><select data-pi="${i}" aria-label="Pane ${i + 1}">${opts(paneVal(p))}</select><button data-px="${i}" aria-label="Close this pane" title="Close this pane">×</button></div><div class="pbody" data-pb="${i}"></div></section>`).join("");
+  const head = p => {
+    const k = p.k, unl = p.l === false, [b, c] = paneBC(p);
+    return `<div class="phd"><select data-pi="${k}" aria-label="What this pane shows">${opts(paneVal(p))}</select>`
+      + (unl ? `<span class="pnav"><button data-pnav="-1" aria-label="Previous chapter">‹</button><b title="This pane stays here while you read on">${esc(refBook(b))} ${c}</b><button data-pnav="1" aria-label="Next chapter">›</button></span>` : "")
+      + `<button class="plk" data-pl="${k}" aria-pressed="${!unl}" title="${unl ? "Not linked: this pane stays on its own passage. Click to link it to the text again." : "Linked: this pane follows the text. Click to unlink it and keep it where it is."}"><svg viewBox="0 0 24 24">${unl ? UNLINKICO : LINKICO}</svg></button>`
+      + `<select class="pmv" data-pm="${k}" aria-label="Move this pane" title="Move this pane"><option value="" selected>⋯</option>${layMoves(L, k).map(([v, l, ok]) => `<option value="${v}"${ok ? "" : " disabled"}>${l}</option>`).join("")}</select>`
+      + `<button data-px="${k}" aria-label="Close this pane" title="Close this pane">×</button></div>`;
+  };
+  g.innerHTML = `<div class="pmhd" data-pk="m"><button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button></div>`
+    + w.panes.map(p => `<section class="pane${p.l === false ? " unl" : ""}" data-pk="${p.k}">${head(p)}<div class="pbody" data-pb="${p.k}"></div></section>`).join("");
   g.querySelectorAll(".pbody").forEach(b => {
-    for (const ev of ["pointerdown", "wheel", "touchstart"]) b.addEventListener(ev, () => { b._touch = Date.now(); if (b.classList.contains("txt")) scrollDriver = b; }, {passive: true});
+    for (const ev of ["pointerdown", "wheel", "touchstart"]) b.addEventListener(ev, () => { b._touch = Date.now(); if (b.classList.contains("txt") && !b.closest(".unl")) scrollDriver = b; }, {passive: true});
     b.addEventListener("scroll", () => { if (scrollDriver === b) linkFromPane(b); }, {passive: true});
   });
+  panesPlace();
   paneSync();
 }
 let paneRaf = 0;
@@ -5919,10 +6031,11 @@ function paneSync(){
   cancelAnimationFrame(paneRaf);
   paneRaf = requestAnimationFrame(async () => {
     const v = dockVerse(), w = wsCur();
-    await Promise.all(w.panes.map(async (p, i) => {
-      const body = document.querySelector(`#panes [data-pb="${i}"]`); if (!body) return;
-      const key = [paneVal(p), VER, cur.b, cur.c].join("|");
+    await Promise.all(w.panes.map(async p => {
+      const body = document.querySelector(`#panes [data-pb="${p.k}"]`); if (!body) return;
+      const key = [paneVal(p), VER, ...paneBC(p)].join("|");
       if (body._key !== key) { body._key = key; body.scrollTop = 0; await paneRender(p, body); }
+      if (p.l === false) return;   // unlinked: it stays where you left it
       if (body.classList.contains("txt") && (linkable() || !linkOn())) return;   // linked: lined up below; unlinked: left where you put it
       paneFollow(body, v);
     }));
@@ -5938,7 +6051,7 @@ function paneFollow(body, v){
 // A Bible pane is laid out as the main text is: its headings, paragraphs, verse numbers, font and spacing.
 // A version without paragraph marks takes the main text's paragraphs.
 function paneChapterHTML(b, c, vs){
-  const mv = chapterData?.c[c - 1] || [], own = !mv.some(o => o.p), main = new Set(mv.filter(o => o.p).map(o => o.v));   // the text's paragraphs, so the panes read like it
+  const mv = (b === cur.b && chapterData?.c[c - 1]) || [], own = !mv.some(o => o.p), main = new Set(mv.filter(o => o.p).map(o => o.v));   // the text's paragraphs, so the panes read like it
   const red = vs.some(o => o.f?.some(x => x[2] === "j")) ? null : new Set(mv.filter(o => o.f?.some(x => x[2] === "j" && x[0] === 0 && x[1] >= o.t.split(" ").length - 1)).map(o => o.v));
   const lines = document.documentElement.dataset.layout === "lines" || (PAR && PAR !== VER);
   let h = "", open = false;
@@ -5955,7 +6068,7 @@ function paneChapterHTML(b, c, vs){
 }
 // ---- linked scrolling: the same verse stays level in the text and in every Bible pane, whichever one you scroll
 let scrollDriver = "main", linkT = 0;
-const LINK_Y = () => (!$("#mainbar").hidden ? $("#mainbar").getBoundingClientRect().bottom : $("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on: as far below the text's bar as below each pane's
+const LINK_Y = () => (panesOn() && $("#panes .pmhd") ? $("#panes .pmhd").getBoundingClientRect().bottom : !$("#mainbar").hidden ? $("#mainbar").getBoundingClientRect().bottom : $("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on: as far below the text's bar as below each pane's
 function anchorIn(els, y){   // the verse crossing the line y, and how far through it the line falls
   let last = null;
   for (const el of els) { const r = el.getBoundingClientRect(); if (!r.height) continue;
@@ -5971,7 +6084,7 @@ function alignTo(body, a, y){
 }
 const linkOn = () => LS.get("kjvmark.link", true) !== false;
 const linkable = () => linkOn() && (panesOn() || document.documentElement.classList.contains("dockbar")) && readMode() !== "pages" && chapterData;
-const bibleBodies = () => [...document.querySelectorAll(panesOn() ? '#panes .pbody.txt' : '#dock .dbody.txt')];
+const bibleBodies = () => [...document.querySelectorAll(panesOn() ? '#panes .pane:not(.unl) .pbody.txt' : '#dock .dbody.txt')];
 function linkFromMain(){
   if (!linkable()) return;
   const y = LINK_Y(), a = anchorIn(document.querySelectorAll("#text .vs"), y); if (!a) return;
@@ -5988,7 +6101,7 @@ function linkFromPane(src){
 }
 async function paneRender(p, body){
   body.classList.remove("txt");
-  const b = cur.b, c = cur.c, stale = () => cur.b !== b || cur.c !== c || !body.isConnected;
+  const [b, c] = paneBC(p), stale = () => { const [b2, c2] = paneBC(p); return b2 !== b || c2 !== c || !body.isConnected; };
   if (p.t === "bible") {
     if (isApoc()) { body.innerHTML = '<p class="dempty">The Apocrypha is in one version only.</p>'; return; }
     if (!VERS.some(v => v.id === p.v)) { body.innerHTML = `<p class="dempty">The ${esc(verAbbr(p.v))} isn't in your library. Add it in Bibles, or pick another version above.</p>`; return; }
@@ -6039,15 +6152,15 @@ function openWorkspaces(){
   const p = openPanel(head("Workspaces") + '<div id="wsl"></div>');
   const draw = () => {
     const w = wsCur();
-    p.querySelector("#wsl").innerHTML = `<p class="hint" style="margin-top:-4px">A workspace puts up to ${PANES_MAX} panes beside the text you read and mark: other Bibles, commentaries and your notes, all following the verse you're on. Each one remembers its passage, version and sermon desk.${panesFit() ? "" : " <b>Make the window wider to see the panes.</b>"}</p>
-      <p class="lab">Your workspaces</p>${WS.list.map(x => `<div class="cmtrow row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div style="min-width:0"><b>${esc(x.name)}</b>${x.id === w.id ? ' <span class="vok">Open</span>' : ""}<div class="hint">${x.panes.length ? `${x.panes.length} pane${x.panes.length === 1 ? "" : "s"} · ${WS_LAYOUTS.find(l => l[0] === x.layout)?.[1] || ""}` : "No panes"}${x.b && bk(x.b) ? ` · ${esc(bookName(x.b))} ${x.c}` : ""}</div></div>
+    p.querySelector("#wsl").innerHTML = `<p class="hint" style="margin-top:-4px">A workspace puts ${IPAD ? `up to ${PANES_MAX}` : "as many"} panes around the text you read and mark: other Bibles, commentaries and your notes, all following the verse you're on. Each one remembers its passage, version and sermon desk.${panesFit() ? "" : " <b>Make the window wider to see the panes.</b>"}</p>
+      <p class="lab">Your workspaces</p>${WS.list.map(x => `<div class="cmtrow row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div style="min-width:0"><b>${esc(x.name)}</b>${x.id === w.id ? ' <span class="vok">Open</span>' : ""}<div class="hint">${x.panes.length ? `${x.panes.length} pane${x.panes.length === 1 ? "" : "s"}${x.lay?.rows?.length > 1 ? ` in ${x.lay.rows.length} rows` : ""}` : "No panes"}${x.b && bk(x.b) ? ` · ${esc(bookName(x.b))} ${x.c}` : ""}</div></div>
         <div class="row" style="gap:6px;flex:none">${x.id === w.id ? "" : `<button class="btn sm pri" data-wsopen="${esc(x.id)}">Open</button>`}<button class="btn sm" data-wsren="${esc(x.id)}">Rename</button>${WS.list.length > 1 ? `<button class="mini" data-wsdel="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${TRASH}</button>` : ""}</div></div>`).join("")}
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-wsnew>New workspace…</button><button class="btn sm" data-wsempty>New, with no panes…</button></div>
       <p class="lab">Panes in “${esc(w.name)}”</p>
-      ${radios("wslay2", WS_LAYOUTS, w.layout)}
-      <p class="hint">Columns: side by side. Stacked: one above another. Grid: rows and columns.</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${WS_PRESETS.map(([k, l]) => `<button class="btn sm" data-wspre="${k}">${l}</button>`).join("")}</div>
+      <p class="hint">Start from one of these, then arrange each pane with the ⋯ menu at its top: move it left, right, up or down, stack it with its neighbour, or give it a full-width row under the text. Drag the edges between panes to resize them. The link button on a pane unlinks it, so it stays on its own passage while you read on.</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">${w.panes.length < PANES_MAX ? '<button class="btn sm pri" data-wsadd>+ Add a pane</button>' : ""}${w.panes.length ? '<button class="btn sm" data-wsclear>Close all panes</button>' : ""}</div>
-      <p class="hint">Choose what each pane shows from the menu at its top. The text at the left is where you mark; the panes follow it. On the Mac, ⌘1 to ⌘9 open your workspaces in order.</p>`;
+      <p class="hint">Choose what each pane shows from the menu at its top. The text is where you mark; linked panes follow it. On the Mac, ⌘1 to ⌘9 open your workspaces in order.</p>`;
   };
   draw();
   p.addEventListener("click", e => {
@@ -6058,21 +6171,22 @@ function openWorkspaces(){
     else if (t.dataset.wsnew != null) { wsAsk(); draw(); }
     else if (t.dataset.wsempty != null) { const n = prompt("Name the new workspace:", ""); if (n?.trim()) { wsNew(n, true); draw(); } }
     else if (t.dataset.wsadd != null) { paneAdd(); draw(); }
+    else if (t.dataset.wspre) layPreset2(t.dataset.wspre);
     else if (t.dataset.wsclear != null) { wsCur().panes = []; wsSave(); dockChanged(); draw(); }
   });
-  p.addEventListener("change", e => { if (e.target.name === "wslay2") { wsCur().layout = e.target.value; wsSave(); paneSig = ""; dockChanged(); } });
 }
 function panesInit(){
   const pz = $("#panes"), mb = $("#mainbar");
   const onChange = e => {
     const t = e.target;
     if (t.id === "wssel") { const v = t.value; if (v === "__new") { t.value = WS.cur; wsAsk(); } else if (v === "__manage") { t.value = WS.cur; openWorkspaces(); } else wsSwitch(v); return; }
-    if (t.id === "wslay") { wsCur().layout = t.value; wsSave(); paneSig = ""; dockChanged(); return; }
+    if (t.id === "wslay") { const v = t.value; t.value = ""; if (v) layPreset2(v); return; }
+    if (t.dataset.pm != null) { const v = t.value; t.value = ""; if (v) { layMove(wsCur(), t.dataset.pm, v); wsSave(); paneSig = ""; dockChanged(); } return; }
     if (t.dataset.pi != null) {
-      const i = +t.dataset.pi;
-      if (t.value === "__cmt") { t.value = paneVal(wsCur().panes[i]); openCommentaries(); return; }
-      if (t.value === "__ver") { t.value = paneVal(wsCur().panes[i]); openBibles(); return; }
-      wsCur().panes[i] = paneOf(t.value); wsSave(); paneSig = ""; panesBuild();
+      const w = wsCur(), i = w.panes.findIndex(p => p.k === t.dataset.pi); if (i < 0) return;
+      if (t.value === "__cmt") { t.value = paneVal(w.panes[i]); openCommentaries(); return; }
+      if (t.value === "__ver") { t.value = paneVal(w.panes[i]); openBibles(); return; }
+      const o = w.panes[i]; w.panes[i] = Object.assign(paneOf(t.value), {k: o.k}, o.l === false ? {l: false, b: o.b, c: o.c} : {}); wsSave(); paneSig = ""; panesBuild();
     }
   };
   pz.addEventListener("change", onChange); mb.addEventListener("change", onChange);
@@ -6087,13 +6201,35 @@ function panesInit(){
     const t = e.target;
     if (t.closest("[data-padd]")) return paneAdd();
     if (t.closest("[data-pclose]")) { wsCur().panes = []; wsSave(); dockChanged(); return; }
-    const x = t.closest("[data-px]"); if (x) { wsCur().panes.splice(+x.dataset.px, 1); wsSave(); paneSig = ""; dockChanged(); return; }
+    if (t.closest("[data-mver]")) return openBibles();
+    const x = t.closest("[data-px]"); if (x) { const w = wsCur(); w.panes = w.panes.filter(p => p.k !== x.dataset.px); wsSave(); paneSig = ""; dockChanged(); return; }
+    const pl = t.closest("[data-pl]"); if (pl) { const p = wsCur().panes.find(q => q.k === pl.dataset.pl); if (!p) return;
+      if (p.l === false) { delete p.l; delete p.b; delete p.c; } else Object.assign(p, {l: false, b: cur.b, c: cur.c});
+      wsSave(); paneSig = ""; panesBuild(); return; }
+    const pn = t.closest("[data-pnav]"); if (pn) { const p = wsCur().panes.find(q => q.k === pn.closest(".pane")?.dataset.pk); const nx = p && chapterStep(p.b, p.c, +pn.dataset.pnav);
+      if (nx) { p.b = nx.b; p.c = nx.c; wsSave(); paneSig = ""; panesBuild(); } return; }
     const n = t.closest("[data-dnote]"); if (n) { const o = notes.find(y => y.id === n.dataset.dnote); if (o) openNote(o); return; }
     const r = t.closest("[data-ref]"); if (r) { const k = +r.dataset.ref; if (k) goVk(k); return; }
     if (t.closest("a")) e.preventDefault();
-    const v = t.closest("[data-v]"); if (v && +v.dataset.v) flashVerse(+v.dataset.v);
+    const v = t.closest("[data-v]"); if (v && +v.dataset.v && !v.closest(".unl")) flashVerse(+v.dataset.v);
   });
-  addEventListener("resize", () => { if (wsCur().panes.length) { paneSig = ""; dockChanged(); } });
+  // drag the edge between two panes (or rows) to share the room differently
+  pz.addEventListener("pointerdown", e => {
+    const sp = e.target.closest(".psplit"); if (!sp) return;
+    e.preventDefault(); sp.setPointerCapture(e.pointerId); sp.classList.add("on");
+    const s = JSON.parse(sp.dataset.sp), L = wsCur().lay, W = pz.clientWidth, H = pz.clientHeight;
+    const row = L.rows[s.ri], col = s.t === "s" ? row.cols[s.ci] : null;
+    const get = s.t === "r" ? j => L.rows[j].h : s.t === "c" ? j => row.cols[j].w : j => col.hs[j];
+    const set = s.t === "r" ? (j, v) => L.rows[j].h = v : s.t === "c" ? (j, v) => row.cols[j].w = v : (j, v) => col.hs[j] = v;
+    const i = s.t === "r" ? s.ri : s.t === "c" ? s.ci : s.si, total = s.t === "r" ? H : s.t === "c" ? W : row.h * H;
+    const isM = j => s.t === "c" ? row.cols[j].ks.includes("m") : s.t === "r" && j === 0;
+    const minA = (isM(i - 1) ? (s.t === "c" ? 340 : 200) : 120) / total, minB = (isM(i) ? 340 : 120) / total;
+    const a0 = get(i - 1), b0 = get(i), p0 = s.t === "c" ? e.clientX : e.clientY;
+    const mv = ev => { let d = ((s.t === "c" ? ev.clientX : ev.clientY) - p0) / total; d = Math.max(minA - a0, Math.min(b0 - minB, d)); set(i - 1, a0 + d); set(i, b0 - d); panesPlace(true); };
+    const up = () => { sp.removeEventListener("pointermove", mv); sp.removeEventListener("pointerup", up); sp.removeEventListener("pointercancel", up); sp.classList.remove("on"); wsSave(); dockChanged(); };
+    sp.addEventListener("pointermove", mv); sp.addEventListener("pointerup", up); sp.addEventListener("pointercancel", up);
+  });
+  addEventListener("resize", () => { if (wsCur().panes.length) dockChanged(); });
   // whatever you scroll with leads: the text (wheel, keys, its scrollbar) or the pane under the pointer
   for (const ev of ["wheel", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, e => { if (!e.target.closest?.("#panes, #dock .dbody.txt")) scrollDriver = "main"; }, {passive: true, capture: true});
   addEventListener("scroll", () => { if (scrollDriver === "main") linkFromMain(); }, {passive: true});
