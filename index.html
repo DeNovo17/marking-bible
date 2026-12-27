@@ -103,9 +103,9 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 :root[data-chnum=drop]:not([data-vn=margin]):not([data-vn=none]) .vn[data-ch]{font-size:0;float:left;vertical-align:baseline;padding:0;margin:0;background:none;box-shadow:none}
 :root[data-chnum=drop]:not([data-vn=margin]):not([data-vn=none]) .vn[data-ch]::before{content:attr(data-ch);font:700 calc(var(--fs) * 2.7 * var(--vnz,1))/.9 var(--tf);color:var(--vnc);display:block;padding:.06em .14em 0 0;margin-right:.08em}
 /* ---- references, notes and tags, as Display → Refs sets them */
-:root[data-refline=solid] :is(p.shr,.tskb,.pl,#dock,.panel) .xr{text-decoration-style:solid}
-:root[data-refline=none] :is(p.shr,.tskb,.pl,#dock,.panel) .xr{text-decoration:none}
-:root[data-refline=plain] :is(p.shr,.tskb,.pl,#dock,.panel) .xr{text-decoration:none;color:inherit}
+:root[data-refline=solid] :is(p.shr,.tskb,.pl,#dock,#panes,.panel) .xr{text-decoration-style:solid}
+:root[data-refline=none] :is(p.shr,.tskb,.pl,#dock,#panes,.panel) .xr{text-decoration:none}
+:root[data-refline=plain] :is(p.shr,.tskb,.pl,#dock,#panes,.panel) .xr{text-decoration:none;color:inherit}
 :root[data-pref=off] p.shr{display:none}
 :root[data-pref=text] p.shr{font:italic calc(var(--fs) * .78)/1.5 var(--tf)}
 :root[data-reffam] :is(p.shr,.xr,.xrl b){font-family:var(--reffam)}
@@ -255,14 +255,33 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #panes .pbar button{font-size:13px}
 #panes .pgrid{flex:1;min-height:0;display:grid;gap:1px;background:var(--line)}
 #panes .pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
-#panes .phd{display:flex;gap:4px;align-items:center;padding:5px 6px 5px 8px;border-bottom:1px solid var(--line)}
+#panes .phd,#mainbar{display:flex;gap:4px;align-items:center;height:44px;box-sizing:border-box;padding:0 6px 0 8px;border-bottom:1px solid var(--line);flex:none}
+#panes .pbar{display:none!important}
+#mainbar{position:fixed;top:var(--hdrh,56px);left:0;right:var(--dockw);z-index:16;background:var(--bg);gap:8px;padding:0 10px;font:13px Inter,system-ui,sans-serif}
+#mainbar[hidden]{display:none}
+:root.mac #mainbar{top:0}
+:root[data-desk] #mainbar{left:var(--deskw)}
+#mainbar .mver{font:600 13px Inter,system-ui,sans-serif;color:var(--accent);background:none;border:0;padding:6px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+#mainbar .grow{flex:1}
+#mainbar select{font-size:13px;min-height:30px;max-width:180px}
+#mainbar .seg label span{padding:4px 8px;font-size:12px}
+#mainbar .btn{white-space:nowrap}
+#mainbar .plink[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#mainbar select{flex:none}
+#mainbar #wssel{max-width:150px}
+#panes .pbody.txt > .sub{font:14px/1.5 Inter,system-ui,sans-serif;margin:0 0 22px}
+#panes .pbody.txt > .sub + :is(.sh,p){margin-top:0}
+:root.panesopen main{padding-top:72px}
+:root.mac.panesopen main{padding-top:80px}
+#panes .pbody.txt{padding-top:28px!important}
+:root.mac #panes .pbody.txt{padding-top:36px!important}
 #panes .phd select{flex:1;min-width:0;font-size:13px;min-height:30px;border:0;background:none;font-weight:600;color:var(--accent);padding-left:2px}
 #panes .phd button{width:28px;height:28px;border:0;background:none;color:var(--soft);font-size:17px;border-radius:6px;cursor:pointer;flex:none}
 #panes .phd button:hover{background:light-dark(#0000000d,#ffffff12);color:var(--ink)}
 #panes .pbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 10px 30px}
 #panes .pbody.txt{padding:10px 22px 60vh}
 #panes .pbody.txt .vs{cursor:default}
-#panes .pbody.txt .sh:first-child{margin-top:.2em}
+#panes .pbody.txt > h1{margin:0 0 4px}
 #harm{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;outline:0}
 :root.harmopen .scrim{z-index:61}:root.harmopen .panel{z-index:62}:root.harmopen .toast{z-index:63}
 #harm .hhd{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -782,7 +801,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :is(#dock,#panes) .dnote h4{margin:0 0 2px;font:600 13px Inter,system-ui,sans-serif;color:var(--accent)}
 :is(#dock,#panes) .dnote p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 :is(#dock,#panes) .dnote .q{font:italic 15px/1.45 var(--tf);color:var(--soft)}
-#dock .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
+#dock .xr,#panes .dce .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 :is(#dock,#panes) .dce h5{margin:8px 0 4px;font:600 14px Inter,system-ui,sans-serif}
 :is(#dock,#panes) .dce table{border-collapse:collapse;margin:4px 0 8px}:is(#dock,#panes) .dce td{padding:2px 8px 2px 0;vertical-align:top}
 :is(#dock,#panes) .dce sup{color:var(--soft);font-size:.7em}
@@ -929,6 +948,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
  <div id="nextch"></div>
 </main>
 <aside id="desk" hidden aria-label="Sermon desk"></aside>
+<div id="mainbar" hidden></div>
 <aside id="panes" hidden aria-label="Panes"><div class="pbar"></div><div class="pgrid"></div></aside>
 <aside id="dock" hidden aria-label="Study pane"></aside>
 <button id="edgeprev" class="edgenav" aria-label="Previous chapter" title="Previous chapter (← or ⌘[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1733,7 +1753,7 @@ document.fonts?.ready.then(() => drawLinks());
 
 function renderIntro(){
   const el = $("#intro");
-  if (!store.ready || keys.length) { el.innerHTML = ""; return; }
+  if (!store.ready || keys.length || window.markingNative) { el.innerHTML = ""; return; }
   el.innerHTML = `<div class="banner"><h3>Set up your marking key</h3>
    <p style="margin:0 0 12px">Each mark bundles a color, a style and a symbol, so one tap stamps all three. Start from a sample key you can edit, or build your own.</p>
    <div class="row"><button class="btn pri" id="starter">Use the sample key</button><button class="btn" id="ownkey">Create my own</button></div></div>`;
@@ -4864,9 +4884,9 @@ function dockLayout(){
   if (panesOn()) {   // a workspace's panes take the right side in place of the study pane
     root.dataset.dock = "right"; root.classList.remove("dockmin"); root.classList.add("panesopen"); d.hidden = true; pz.hidden = false; b.setAttribute("aria-pressed", "true");
     root.style.setProperty("--dockw", panesWidth() + "px"); root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
-    panesBuild(); return;
+    $("#mainbar").hidden = false; panesBuild(); return;
   }
-  root.classList.remove("panesopen"); pz.hidden = true;
+  root.classList.remove("panesopen"); pz.hidden = true; $("#mainbar").hidden = true;
   if (!DK.open) { delete root.dataset.dock; root.classList.remove("dockmin"); d.hidden = true; b.setAttribute("aria-pressed", "false"); return; }
   root.dataset.dock = dockSide(); root.classList.toggle("dockmin", !!DK.min); d.hidden = false; b.setAttribute("aria-pressed", "true");
   root.style.setProperty("--dockh", Math.min(80, Math.max(20, DK.h)) + "vh");
@@ -5773,15 +5793,18 @@ function paneAdd(p){
 let paneSig = "";
 function panesBuild(){
   const w = wsCur(), pz = $("#panes"), n = w.panes.length;
-  const sig = JSON.stringify([w.id, w.layout, w.panes.map(paneVal), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
+  const sig = JSON.stringify([VER, linkOn(), w.id, w.layout, w.panes.map(paneVal), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
   if (sig === paneSig) return; paneSig = sig;
-  pz.querySelector(".pbar").innerHTML = `<select id="wssel" aria-label="Workspace">${WS.list.map(x => `<option value="${esc(x.id)}"${x.id === w.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">New workspace…</option><option value="__manage">Manage workspaces…</option></select>
-    <div class="playout">${radios("wslay", WS_LAYOUTS, w.layout)}</div><span class="grow"></span>
-    ${n < PANES_MAX ? '<button class="btn sm" data-padd title="Add a pane">+ Pane</button>' : ""}<button class="btn sm" data-pclose title="Close all panes in this workspace">Close panes</button>`;
+  $("#mainbar").innerHTML = `<button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button><span class="grow"></span><select id="wssel" aria-label="Workspace">${WS.list.map(x => `<option value="${esc(x.id)}"${x.id === w.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">New workspace…</option><option value="__manage">Manage workspaces…</option></select>
+    <select id="wslay" aria-label="Layout of the panes" title="Layout">${WS_LAYOUTS.map(([k, l]) => `<option value="${k}"${k === w.layout ? " selected" : ""}>${l}</option>`).join("")}</select>
+    <button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the Bible panes move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the Bible panes."}">${linkOn() ? "✓ Linked" : "Linked"}</button>
+    ${n < PANES_MAX ? '<button class="btn sm" data-padd title="Add a pane">+ Pane</button>' : ""}<button class="btn sm" data-pclose title="Close all panes in this workspace">Close</button>`;
   const g = pz.querySelector(".pgrid");
   const cols = w.layout === "cols" ? n : w.layout === "stack" ? 1 : n <= 2 ? n : n <= 4 ? 2 : 3;
   g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; g.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},minmax(0,1fr))`;
-  const opts = val => `<optgroup label="Bibles">${VERS.filter(v => !v.apoc).map(v => `<option value="b:${v.id}"${"b:" + v.id === val ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</optgroup>`
+  const opts = val => (/^[bc]:/.test(val) && !(val[0] === "b" ? VERS.some(v => "b:" + v.id === val) : shelfCmts().some(m => "c:" + m.id === val))   // not loaded yet, or not in the library: name it anyway
+      ? `<option value="${esc(val)}" selected>${esc(val[0] === "b" ? verAbbr(val.slice(2)) : myCmts.find(m => m.id === val.slice(2))?.name || webCmts?.find?.(m => m.id === val.slice(2))?.name || val.slice(2))}</option>` : "")
+    + `<optgroup label="Bibles">${VERS.filter(v => !v.apoc).map(v => `<option value="b:${v.id}"${"b:" + v.id === val ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</optgroup>`
     + (shelfCmts().length ? `<optgroup label="Commentaries">${shelfCmts().map(m => `<option value="c:${esc(m.id)}"${"c:" + m.id === val ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>` : "")
     + `<optgroup label="Your work"><option value="n"${val === "n" ? " selected" : ""}>Notes on this chapter</option></optgroup><optgroup label=" "><option value="__cmt">Add a commentary…</option><option value="__ver">Add a Bible…</option></optgroup>`;
   const spare = (cols - n % cols) % cols;   // the last pane fills a row's empty cells
@@ -5795,6 +5818,7 @@ function panesBuild(){
 let paneRaf = 0;
 function paneSync(){
   if (!panesOn() || !chapterData) return;
+  panesBuild();   // nothing to do unless the menus are out of date (the commentary list loaded, a version was added)
   cancelAnimationFrame(paneRaf);
   paneRaf = requestAnimationFrame(async () => {
     const v = dockVerse(), w = wsCur();
@@ -5802,7 +5826,7 @@ function paneSync(){
       const body = document.querySelector(`#panes [data-pb="${i}"]`); if (!body) return;
       const key = [paneVal(p), VER, cur.b, cur.c].join("|");
       if (body._key !== key) { body._key = key; body.scrollTop = 0; await paneRender(p, body); }
-      if (body.classList.contains("txt") && linkable()) return;
+      if (body.classList.contains("txt") && (linkable() || !linkOn())) return;   // linked: lined up below; unlinked: left where you put it
       paneFollow(body, v);
     }));
     if (scrollDriver === "main") linkFromMain();
@@ -5817,10 +5841,11 @@ function paneFollow(body, v){
 // A Bible pane is laid out as the main text is: its headings, paragraphs, verse numbers, font and spacing.
 // A version without paragraph marks takes the main text's paragraphs.
 function paneChapterHTML(b, c, vs){
-  const own = vs.some(o => o.p), main = new Set(own ? [] : (chapterData?.c[c - 1] || []).filter(o => o.p).map(o => o.v));
+  const mv = chapterData?.c[c - 1] || [], own = !mv.some(o => o.p), main = new Set(mv.filter(o => o.p).map(o => o.v));   // the text's paragraphs, so the panes read like it
+  const red = vs.some(o => o.f?.some(x => x[2] === "j")) ? null : new Set(mv.filter(o => o.f?.some(x => x[2] === "j" && x[0] === 0 && x[1] >= o.t.split(" ").length - 1)).map(o => o.v));
   const lines = document.documentElement.dataset.layout === "lines" || (PAR && PAR !== VER);
   let h = "", open = false;
-  const verse = o => `<span class="vs" data-v="${o.v}"><sup class="vn">${o.v}</sup>${parVerseHTML(o)}</span>`;
+  const verse = o => `<span class="vs" data-v="${o.v}"><sup class="vn">${o.v}</sup>${parVerseHTML(red?.has(o.v) ? {...o, f: [...(o.f || []), [0, o.t.split(" ").length - 1, "j"]]} : o)}</span>`;
   for (const o of vs) {
     const hd = headsHTML(b, c, o); if (hd) { if (open) { h += "</p>"; open = false; } h += hd; }
     if (o.s) { if (open) { h += "</p>"; open = false; } h += `<p class="sup" data-v="${o.v}">${esc(o.s)}</p>`; }
@@ -5833,21 +5858,22 @@ function paneChapterHTML(b, c, vs){
 }
 // ---- linked scrolling: the same verse stays level in the text and in every Bible pane, whichever one you scroll
 let scrollDriver = "main", linkT = 0;
-const LINK_Y = () => ($("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on
+const LINK_Y = () => (document.documentElement.classList.contains("panesopen") ? $("#mainbar").getBoundingClientRect().bottom : $("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on: as far below the text's bar as below each pane's
 function anchorIn(els, y){   // the verse crossing the line y, and how far through it the line falls
   let last = null;
   for (const el of els) { const r = el.getBoundingClientRect(); if (!r.height) continue;
     if (r.top <= y && r.bottom > y) return {v: +el.dataset.v, f: (y - r.top) / r.height};
-    if (r.top > y) return last ? {v: last, f: .999} : {v: +el.dataset.v, f: 0};
+    if (r.top > y) return last ? {v: last, f: .999} : {v: +el.dataset.v, f: 0, off: r.top - y};   // above the first verse: keep the same gap
     last = +el.dataset.v; }
   return last ? {v: last, f: .999} : null;
 }
 function alignTo(body, a, y){
   const el = body.querySelector(`.vs[data-v="${a.v}"]`) || [...body.querySelectorAll(".vs")].filter(x => +x.dataset.v <= a.v).pop(); if (!el) return;
-  const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - y;
+  const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - y - (a.off || 0);
   if (Math.abs(d) > .5) { linkT = Date.now(); body.scrollTop += d; }
 }
-const linkable = () => panesOn() && readMode() !== "pages" && chapterData;
+const linkOn = () => LS.get("kjvmark.link", true) !== false;
+const linkable = () => linkOn() && panesOn() && readMode() !== "pages" && chapterData;
 const bibleBodies = () => [...document.querySelectorAll('#panes .pbody.txt')];
 function linkFromMain(){
   if (!linkable()) return;
@@ -5858,7 +5884,7 @@ function linkFromPane(src){
   if (!linkable()) return;
   const sr = src.getBoundingClientRect(), ys = sr.top + 90, a = anchorIn(src.querySelectorAll(".vs"), ys); if (!a) return;
   const el = document.querySelector(`#text .vs[data-v="${a.v}"]`);
-  if (el) { const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - LINK_Y(); if (Math.abs(d) > .5) { linkT = Date.now(); scrollBy(0, d); } }
+  if (el) { const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - LINK_Y() - (a.off || 0); if (Math.abs(d) > .5) { linkT = Date.now(); scrollBy(0, d); } }
   for (const body of bibleBodies()) if (body !== src) alignTo(body, a, body.getBoundingClientRect().top + 90);
 }
 async function paneRender(p, body){
@@ -5871,7 +5897,7 @@ async function paneRender(p, body){
     let bk; try { bk = await loadBook(b, p.v); } catch { body.innerHTML = `<p class="dempty">The ${esc(verAbbr(p.v))} couldn't load. Check your connection.</p>`; return; }
     if (stale()) return;
     body.classList.add("txt");
-    body.innerHTML = paneChapterHTML(b, c, bk.c[c - 1] || []) || `<p class="dempty">${esc(bookName(b))} ${c} isn't in the ${esc(verAbbr(p.v))}.</p>`;
+    body.innerHTML = `<h1>${esc(bookName(b))} ${c}</h1><p class="sub">${esc(verInfo(p.v).name)}</p>` + paneChapterHTML(b, c, bk.c[c - 1] || []) || `<p class="dempty">${esc(bookName(b))} ${c} isn't in the ${esc(verAbbr(p.v))}.</p>`;
   } else if (p.t === "notes") {
     const here = notes.filter(n => n.v && ((bOf(n.v) === b && cOf(n.v) === c) || (n.ve && n.v < vkeyOf(b, c, 0) && n.ve >= vkeyOf(b, c, 0)))).sort((x, y) => x.v - y.v || (x.s || 0) - (y.s || 0));
     body.innerHTML = here.length ? here.map(n => { const v = bOf(n.v) === b && cOf(n.v) === c ? vOf(n.v) : 1, ve = n.ve && bOf(n.ve) === b && cOf(n.ve) === c ? vOf(n.ve) : n.ve ? 999 : v;
@@ -5938,17 +5964,25 @@ function openWorkspaces(){
   p.addEventListener("change", e => { if (e.target.name === "wslay2") { wsCur().layout = e.target.value; wsSave(); paneSig = ""; dockChanged(); } });
 }
 function panesInit(){
-  const pz = $("#panes");
-  pz.addEventListener("change", e => {
+  const pz = $("#panes"), mb = $("#mainbar");
+  const onChange = e => {
     const t = e.target;
     if (t.id === "wssel") { const v = t.value; if (v === "__new") { t.value = WS.cur; wsAsk(); } else if (v === "__manage") { t.value = WS.cur; openWorkspaces(); } else wsSwitch(v); return; }
-    if (t.name === "wslay") { wsCur().layout = t.value; wsSave(); paneSig = ""; dockChanged(); return; }
+    if (t.id === "wslay") { wsCur().layout = t.value; wsSave(); paneSig = ""; dockChanged(); return; }
     if (t.dataset.pi != null) {
       const i = +t.dataset.pi;
       if (t.value === "__cmt") { t.value = paneVal(wsCur().panes[i]); openCommentaries(); return; }
       if (t.value === "__ver") { t.value = paneVal(wsCur().panes[i]); openBibles(); return; }
       wsCur().panes[i] = paneOf(t.value); wsSave(); paneSig = ""; panesBuild();
     }
+  };
+  pz.addEventListener("change", onChange); mb.addEventListener("change", onChange);
+  mb.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-mver]")) return openBibles();
+    if (t.closest("[data-plink]")) { const on = !linkOn(); LS.set("kjvmark.link", on); paneSig = ""; panesBuild(); if (on) { scrollDriver = "main"; linkFromMain(); } return; }
+    if (t.closest("[data-padd]")) return paneAdd();
+    if (t.closest("[data-pclose]")) { wsCur().panes = []; wsSave(); dockChanged(); }
   });
   pz.addEventListener("click", e => {
     const t = e.target;
