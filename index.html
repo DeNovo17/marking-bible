@@ -254,7 +254,14 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #panes .pbar .seg label span{padding:4px 8px;font-size:12px}
 #panes .pbar button{font-size:13px}
 #panes .pgrid{flex:1;min-height:0;display:grid;gap:1px;background:var(--line)}
-#panes .pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+#panes .pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg);overflow:hidden;position:relative}   /* nothing spills into the next pane */
+#panes .phd{overflow:hidden}
+#panes .pbody{container-type:inline-size}
+#panes .pbody.txt > h1{font-size:clamp(26px,13cqi,44px)}   /* a narrow pane's title shrinks rather than being cut off */
+#mainbar{container-type:inline-size;overflow:hidden}
+@container (max-width:600px){#mainbar .mver{display:none}}
+@container (max-width:470px){#mainbar .lng{display:none}}
+@container (min-width:471px){#mainbar .sht{display:none}}
 #panes .phd,#mainbar{display:flex;gap:4px;align-items:center;height:44px;box-sizing:border-box;padding:0 6px 0 8px;border-bottom:1px solid var(--line);flex:none}
 #panes .pbar{display:none!important}
 #mainbar{position:fixed;top:var(--hdrh,56px);left:0;right:var(--dockw);z-index:16;background:var(--bg);gap:8px;padding:0 10px;font:13px Inter,system-ui,sans-serif}
@@ -268,7 +275,9 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #mainbar .btn{white-space:nowrap}
 #mainbar .plink[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 #mainbar select{flex:none}
-#mainbar #wssel{max-width:150px}
+#mainbar #wssel{max-width:150px;min-width:70px;flex:0 1 auto;width:auto}
+#mainbar #wslay{flex:0 1 auto;min-width:60px}
+#mainbar .btn{flex:none}
 #panes .pbody.txt > .sub{font:14px/1.5 Inter,system-ui,sans-serif;margin:0 0 22px}
 #panes .pbody.txt > .sub + :is(.sh,p){margin-top:0}
 :root:is(.panesopen,.dockbar) main{padding-top:72px}
@@ -288,7 +297,7 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #dock .dbody.txt > .sub + :is(.sh,p){margin-top:0}
 #dock .subver{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:0 2px 0 0;margin:0;min-height:0;max-width:100%;cursor:pointer}
 #dock .subver:hover{color:var(--accent)}
-#panes .phd select{flex:1;min-width:0;font-size:13px;min-height:30px;border:0;background:none;font-weight:600;color:var(--accent);padding-left:2px}
+#panes .phd select{flex:1 1 0;width:0;min-width:0;font-size:13px;min-height:30px;border:0;background:none;font-weight:600;color:var(--accent);padding-left:2px}
 #panes .phd button{width:28px;height:28px;border:0;background:none;color:var(--soft);font-size:17px;border-radius:6px;cursor:pointer;flex:none}
 #panes .phd button:hover{background:light-dark(#0000000d,#ffffff12);color:var(--ink)}
 #panes .pbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 10px 30px}
@@ -301,8 +310,17 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #harm .hhd > b{font:700 22px/1 "Crimson Pro",Georgia,serif;margin-right:4px}
 #harm .hhd .x{margin-left:auto}
 #harm .hhd select{font-size:14px;min-height:34px;max-width:46vw}
-#harm .hbody{flex:1;display:flex;min-height:0}
-#harm .hout{width:300px;flex:none;overflow:auto;border-right:1px solid var(--line);padding:6px 0 30px;font:14px/1.35 Inter,system-ui,sans-serif}
+#harm .hbody{flex:1;display:flex;flex-direction:column;min-height:0}
+/* The list of sections runs across the top, so the passages below get the full width */
+#harm .hout{flex:none;box-sizing:border-box;height:var(--houth,26vh);min-height:90px;overflow:auto hidden;border-bottom:1px solid var(--line);padding:2px 8px 6px;font:14px/1.35 Inter,system-ui,sans-serif;
+  columns:280px auto;column-fill:auto;column-gap:10px;column-rule:1px solid var(--line)}   /* entries run down, then on to the next column: scroll sideways */
+#harm .hout button{break-inside:avoid}
+#harm .hout h3,#harm .hout h4{break-after:avoid;break-inside:avoid}
+#harm.hlistoff .hout{display:none}
+#harm .hgrip{flex:none;height:10px;margin-top:-5px;margin-bottom:-5px;position:relative;z-index:1;cursor:ns-resize;touch-action:none}
+#harm.hlistoff .hgrip{display:none}
+#harm .hlist{font:600 13px Inter,system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--accent);cursor:pointer}
+#harm .hlist[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 #harm .hout h3{margin:14px 14px 4px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 #harm .hout h4{margin:10px 14px 2px;font:600 12px/1.3 Inter,system-ui,sans-serif;color:var(--accent)}
 #harm .hout button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;padding:5px 14px;color:var(--ink);font:inherit;border-radius:0;cursor:pointer;align-items:baseline}
@@ -336,7 +354,7 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #harm .hempty{color:var(--soft);padding:30px 0}
 @media (max-width:760px){
  #harm .hbody{flex-direction:column}
- #harm .hout{display:none}
+ #harm .hout,#harm .hgrip,#harm .hlist{display:none!important}
  #harm #hjump{display:block;width:100%;max-width:none;order:9}
  #harm .hmain{padding:14px 14px 50px}
  #harm .hcols{display:block!important}
@@ -760,7 +778,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 /* ---- the study pane: a second view tied to the chapter you read (bottom in portrait, right side in landscape) */
 #dock{position:fixed;z-index:18;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 -6px 24px #0002}
 #dock[hidden]{display:none}
-:root[data-dock=bottom] #dock{left:0;right:0;bottom:var(--bnavh);height:var(--dockh,42vh);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+:root[data-dock=bottom] #dock{left:0;right:0;bottom:var(--bnavh);height:min(var(--dockh,42vh),calc(100vh - var(--bnavh) - var(--hdrh,56px) - 6px));border-top:1px solid var(--line);border-radius:16px 16px 0 0}
 :root[data-dock=right] #dock{right:0;top:var(--hdrh,56px);bottom:var(--bnavh);width:var(--dockw,420px);border-left:1px solid var(--line);box-shadow:-6px 0 24px #0002;padding-right:env(safe-area-inset-right,0px)}
 :root[data-dock=bottom].dockmin #dock{height:60px}
 :root[data-dock=right].dockmin #dock{width:48px}
@@ -983,6 +1001,9 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 // ================================================================ basics
 const $ = s => document.querySelector(s);
 const MAC = document.documentElement.classList.contains("mac");   // inside the Mac app
+// The iPhone app is for reading, following sermons and notes: no Parallels view (the links in the text stay), maps, workspaces or sermon building.
+// The iPad app has everything the Mac has, a little smaller (up to 4 panes).
+const PHONE = window.markingNative?.platform === "iphone", IPAD = window.markingNative?.platform === "ipad";
 const nativePost = m => { try { window.webkit?.messageHandlers?.native?.postMessage(m); } catch {} };
 const esc = s => String(s).replace(/\u200B /g, "\u200B").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Words joined by a dash ("said—and") are split into two words when a book loads: the first keeps the dash and ends in an
@@ -2217,7 +2238,7 @@ function openPop(){
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
     if (!MAPP) loadMaps().catch(() => {});
     const placeHere = single && !sel.seg ? placeForWord(sel.vk, (vo.t.split(" ")[sel.s] || "")) : -1;
-    if (placeHere >= 0) acts.push(`<button data-act="map" data-place="${placeHere}"><svg viewBox="0 0 24 24">${PICON.map}</svg>Map</button>`);
+    if (placeHere >= 0 && !PHONE) acts.push(`<button data-act="map" data-place="${placeHere}"><svg viewBox="0 0 24 24">${PICON.map}</svg>Map</button>`);
     if (deskSermon() || liveSermon()) acts.splice(hasMark ? 1 : 0, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
@@ -3332,9 +3353,9 @@ function openMenu(){
       ${row("search", "search", "Search", "Words or a reference")}
       ${row("bibles", "bibles", "Bibles", esc(verInfo(VER).name) + (PAR && PAR !== VER ? " + " + esc(verAbbr(PAR)) : ""))}
       ${row("cmt", "cmt", "Commentaries", shelfCmts().length ? `${shelfCmts().length} in your list · ${myCmts.filter(m => m.src === "web").length} to choose from` : "Read beside the text")}
-      ${row("harm", "harm", "Parallels", "The Gospels in order, side by side")}
-      ${row("ws", "ws", "Workspaces", "Panes beside the text: Bibles, commentaries, notes")}
-      ${row("maps", "map", "Maps", "Places in this chapter · your own maps")}
+      ${PHONE ? "" : row("harm", "harm", "Parallels", "The Gospels in order, side by side")}
+      ${PHONE ? "" : row("ws", "ws", "Workspaces", "Panes beside the text: Bibles, commentaries, notes")}
+      ${PHONE ? "" : row("maps", "map", "Maps", "Places in this chapter · your own maps")}
       ${row("dict", "lex", "Dictionaries", "Bible dictionaries and topical indexes: add or import")}
       ${row("lex", "lex", "Lexicons", "Strong's" + LEXICONS.filter(l => lexOpt()[l.id]).map(l => " · " + l.short).join(""))}
       <hr>
@@ -3541,8 +3562,8 @@ const srcChip = n => n.src?.k === "sermon" ? `<button class="srcchip" data-sermo
 
 function openSermons(){
   const live = liveSermon();
-  const p = openPanel(head("Sermons") + `<p class="hint" style="margin-top:-4px">Follow a sermon as it's preached, adding the passages, points and key thoughts as they come. Or prepare your own sermon or study; on an iPad or computer it opens in the sermon desk beside the Bible.</p>
-    <div class="row" style="margin:10px 0 6px;gap:8px"><button class="btn pri" id="snew">+ Follow a sermon</button><button class="btn" id="sprep">+ Prepare a sermon or study</button></div>
+  const p = openPanel(head("Sermons") + `<p class="hint" style="margin-top:-4px">Follow a sermon as it's preached, adding the passages, points and key thoughts as they come.${PHONE ? "" : " Or prepare your own sermon or study; on an iPad or computer it opens in the sermon desk beside the Bible."}</p>
+    <div class="row" style="margin:10px 0 6px;gap:8px"><button class="btn pri" id="snew">+ Follow a sermon</button>${PHONE ? "" : '<button class="btn" id="sprep">+ Prepare a sermon or study</button>'}</div>
     ${inboxS()?.items.length ? `<button class="mtoday" data-open="inbox"><small>Saved for a sermon</small><b>${inboxS().items.length} saved</b><span>${esc(inboxS().items.slice(-3).map(x => x.v ? refOf(x.v, x.ve) : (x.x || "").slice(0, 30)).join(" · "))}</span></button>` : ""}
     ${live ? `<button class="mtoday" data-open="${esc(live.id)}"><small>● Following now</small><b>${esc(sermonName(live))}</b><span>${esc(sermonLine(live))} · ${live.items.length} note${live.items.length === 1 ? "" : "s"}</span></button>` : ""}
     ${sermons.length > 4 ? `<input type="search" id="sf" placeholder="Find a sermon, preacher or passage" style="margin:8px 0">` : ""}<div id="sl"></div>`, true);
@@ -3753,7 +3774,7 @@ const DESK_MIN = 900;
 let DS = Object.assign({open: false, id: "", w: 400, tray: true, type: "note"}, LS.get("kjvmark.desk", {}));
 let deskMenu = null, deskDirty = false, deskSaveT = 0;
 const deskSave = () => LS.set("kjvmark.desk", DS);
-const deskFits = () => innerWidth >= DESK_MIN;
+const deskFits = () => !PHONE && innerWidth >= DESK_MIN;
 const deskOn = () => !!DS.open && deskFits();
 const mySermons = () => sermons.filter(s => s.mine && !s.inbox).sort((a, b) => (b.u || b.t || 0) - (a.u || a.t || 0));
 const inboxS = () => sermons.find(s => s.inbox);
@@ -4937,6 +4958,7 @@ function dockLayout(){
   if (bar) $("#mainbar").innerHTML = `<button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button><span class="grow"></span>`
     + (DK.tab === "bible" ? `<button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the study pane's Bible move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the study pane's Bible."}">${linkOn() ? "✓ Linked" : "Linked"}</button>` : "");
   root.style.setProperty("--dockh", Math.min(80, Math.max(20, DK.h)) + "vh");
+  root.style.setProperty("--hdrh", $("header").offsetHeight + "px");   // the pane never slides under the header (taller around an iPhone's notch)
   root.style.setProperty("--dockw", Math.round(Math.min(innerWidth * .55, Math.max(260, DK.w))) + "px");
   root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
 }
@@ -5375,6 +5397,7 @@ const myMapsTx = async (mode, fn) => { const db = await fontDB(); return new Pro
 const myMaps = async () => { try { return ((await myMapsTx("readonly", st => st.getAll())) || []).sort((a, b) => a.name.localeCompare(b.name)); } catch { return []; } };
 
 async function openMaps(opt = {}){
+  if (PHONE) return;
   $("#maps")?.remove();
   const el = document.createElement("div"); el.id = "maps"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Maps"); el.tabIndex = -1;
   el.innerHTML = `<div class="mhd"><b>Maps</b><div class="seg mtabs">${radios("mtab", [["ch", "This chapter"], ["all", "All places"], ["mine", "Your maps"]], opt.tab || "ch")}</div><button class="x" data-mx aria-label="Close">×</button></div>
@@ -5685,17 +5708,31 @@ const rangeRef = ([a, z]) => `${refBook(bOf(a))} ${cOf(a)}:${vOf(a)}` + (z === a
 const shortRange = ([a, z]) => `${cOf(a)}:${vOf(a)}` + (z === a ? "" : cOf(z) === cOf(a) ? `–${vOf(z)}` : `–${cOf(z)}:${vOf(z)}`);
 
 async function openParallels(){
+  if (PHONE) return;
   $("#harm")?.remove();
   const el = document.createElement("div"); el.id = "harm"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Parallels"); el.tabIndex = -1;
   const st = Object.assign({tab: "gos", n: "1", f: "all", q: 0, qf: "q"}, LS.get("kjvmark.harm", {}));
   if (!HFILTERS.some(([k]) => k === st.f)) st.f = "all";
   if (!["gos", "ot"].includes(st.tab)) st.tab = "gos";
   el.innerHTML = `<div class="hhd"><b>Parallels</b><div class="htabs">${radios("htab", [["gos", "Gospels"], ["ot", "OT in the NT"]], st.tab)}</div>
-    <select id="hfilt" aria-label="Which ones"></select>
+    <select id="hfilt" aria-label="Which ones"></select><button class="hlist" data-hlist title="Show or hide the list of sections"></button>
     <button class="x" data-hx aria-label="Close">×</button><select id="hjump" aria-label="Section"></select></div>
-    <div class="hbody"><nav class="hout" aria-label="Sections"></nav><div class="hmain"><p class="hempty">Loading…</p></div></div>`;
+    <div class="hbody"><nav class="hout" aria-label="Sections"></nav><div class="hgrip" title="Drag to make the list taller or shorter"></div><div class="hmain"><p class="hempty">Loading…</p></div></div>`;
   document.body.append(el); el.focus(); document.documentElement.classList.add("harmopen");
   const out = el.querySelector(".hout"), main = el.querySelector(".hmain");
+  // The section list above the passages: shown or hidden, and as tall as you drag it.
+  const hl = LS.get("kjvmark.hlist", {on: true, h: 26});
+  const listShow = () => { el.classList.toggle("hlistoff", !hl.on); const b = el.querySelector("[data-hlist]"); b.setAttribute("aria-pressed", hl.on); b.textContent = hl.on ? "Hide list" : "Show list";
+    el.style.setProperty("--houth", Math.min(60, Math.max(12, hl.h)) + "vh"); if (hl.on) out.querySelector("button.on")?.scrollIntoView({block: "nearest"}); };
+  el.querySelector("[data-hlist]").onclick = () => { hl.on = !hl.on; LS.set("kjvmark.hlist", hl); listShow(); };
+  out.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { out.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});   // a mouse wheel scrolls the list sideways
+  const hg = el.querySelector(".hgrip");
+  hg.addEventListener("pointerdown", e => { e.preventDefault(); hg.setPointerCapture(e.pointerId);
+    const top = out.getBoundingClientRect().top;
+    const mv = ev => { hl.h = (ev.clientY - top) / innerHeight * 100; el.style.setProperty("--houth", Math.min(60, Math.max(12, hl.h)) + "vh"); };
+    const up = () => { hg.removeEventListener("pointermove", mv); hg.removeEventListener("pointerup", up); hg.removeEventListener("pointercancel", up); hl.h = Math.min(60, Math.max(12, hl.h)); LS.set("kjvmark.hlist", hl); };
+    hg.addEventListener("pointermove", mv); hg.addEventListener("pointerup", up); hg.addEventListener("pointercancel", up); });
+  listShow();
   const key = e => {
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }
     if (e.target.closest("input:not([type=radio]),textarea,select")) return;
@@ -5823,13 +5860,13 @@ async function openParallels(){
 // commentaries, your notes. Bible panes and commentaries follow the verse you're reading. Each workspace also remembers
 // its passage, version and the sermon desk, so "Sermon prep" and "Morning reading" can each be set up once.
 // kjvmark.ws: {cur, list: [{id, name, layout: cols|stack|grid, panes: [{t: "bible", v} | {t: "cmt", id} | {t: "notes"}], b, c, ver, desk, deskId, dock}]}
-const PANES_MIN = 1000, PANES_MAX = 5;
+const PANES_MIN = 1000, PANES_MAX = IPAD ? 4 : 5;
 const WS_LAYOUTS = [["cols", "Columns"], ["stack", "Stacked"], ["grid", "Grid"]];
 let WS = LS.get("kjvmark.ws", null);
 if (!WS?.list?.length) WS = {cur: "w1", list: [{id: "w1", name: "Main", layout: "cols", panes: []}]};
 const wsCur = () => WS.list.find(w => w.id === WS.cur) || WS.list[0];
 const wsSave = () => { LS.set("kjvmark.ws", WS); nativeState(); };
-const panesFit = () => innerWidth >= PANES_MIN;
+const panesFit = () => !PHONE && innerWidth >= PANES_MIN;
 const panesOn = () => panesFit() && wsCur().panes.length > 0;
 const paneVal = p => p.t === "bible" ? "b:" + p.v : p.t === "cmt" ? "c:" + p.id : "n";
 const paneOf = v => v.startsWith("b:") ? {t: "bible", v: v.slice(2)} : v.startsWith("c:") ? {t: "cmt", id: v.slice(2)} : {t: "notes"};
@@ -5852,14 +5889,15 @@ function paneAdd(p){
 let paneSig = "";
 function panesBuild(){
   const w = wsCur(), pz = $("#panes"), n = w.panes.length;
-  const sig = JSON.stringify([VER, linkOn(), w.id, w.layout, w.panes.map(paneVal), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
+  const sig = JSON.stringify([VER, linkOn(), w.id, w.layout, Math.floor(panesWidth() / 40), w.panes.map(paneVal), VERS.map(v => v.id), shelfCmts().map(c => c.id), WS.list.map(x => [x.id, x.name])]);
   if (sig === paneSig) return; paneSig = sig;
   $("#mainbar").innerHTML = `<button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button><span class="grow"></span><select id="wssel" aria-label="Workspace">${WS.list.map(x => `<option value="${esc(x.id)}"${x.id === w.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="__new">New workspace…</option><option value="__manage">Manage workspaces…</option></select>
     <select id="wslay" aria-label="Layout of the panes" title="Layout">${WS_LAYOUTS.map(([k, l]) => `<option value="${k}"${k === w.layout ? " selected" : ""}>${l}</option>`).join("")}</select>
-    <button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the Bible panes move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the Bible panes."}">${linkOn() ? "✓ Linked" : "Linked"}</button>
-    ${n < PANES_MAX ? '<button class="btn sm" data-padd title="Add a pane">+ Pane</button>' : ""}<button class="btn sm" data-pclose title="Close all panes in this workspace">Close</button>`;
+    <button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the Bible panes move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the Bible panes."}">${linkOn() ? "✓" : ""}<span class="lng">${linkOn() ? " " : ""}Linked</span><span class="sht">${linkOn() ? "" : "Link"}</span></button>
+    ${n < PANES_MAX ? '<button class="btn sm" data-padd title="Add a pane">+<span class="lng"> Pane</span></button>' : ""}<button class="btn sm" data-pclose title="Close all panes in this workspace"><span class="lng">Close</span><span class="sht" aria-label="Close">×</span></button>`;
   const g = pz.querySelector(".pgrid");
-  const cols = w.layout === "cols" ? n : w.layout === "stack" ? 1 : n <= 2 ? n : n <= 4 ? 2 : 3;
+  let cols = w.layout === "cols" ? n : w.layout === "stack" ? 1 : n <= 2 ? n : n <= 4 ? 2 : 3;
+  if (w.layout === "cols" && n > 2 && panesWidth() / n < 280) cols = Math.ceil(n / 2);   // too narrow side by side: two rows
   g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; g.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},minmax(0,1fr))`;
   const opts = val => (/^[bc]:/.test(val) && !(val[0] === "b" ? VERS.some(v => "b:" + v.id === val) : shelfCmts().some(m => "c:" + m.id === val))   // not loaded yet, or not in the library: name it anyway
       ? `<option value="${esc(val)}" selected>${esc(val[0] === "b" ? verAbbr(val.slice(2)) : myCmts.find(m => m.id === val.slice(2))?.name || webCmts?.find?.(m => m.id === val.slice(2))?.name || val.slice(2))}</option>` : "")
