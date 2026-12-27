@@ -271,10 +271,23 @@ svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg
 #mainbar #wssel{max-width:150px}
 #panes .pbody.txt > .sub{font:14px/1.5 Inter,system-ui,sans-serif;margin:0 0 22px}
 #panes .pbody.txt > .sub + :is(.sh,p){margin-top:0}
-:root.panesopen main{padding-top:72px}
-:root.mac.panesopen main{padding-top:80px}
-#panes .pbody.txt{padding-top:28px!important}
-:root.mac #panes .pbody.txt{padding-top:36px!important}
+:root:is(.panesopen,.dockbar) main{padding-top:72px}
+:root.mac:is(.panesopen,.dockbar) main{padding-top:80px}
+#panes .pbody.txt,#dock .dbody.txt{padding-top:28px!important}
+:root.mac :is(#panes .pbody.txt,#dock .dbody.txt){padding-top:36px!important}
+/* the study pane's Bible tab reads like the text: one toolbar across the window, the same title, paragraphs and spacing */
+:root.dockbar #dock .dhead{height:44px;box-sizing:border-box;padding:0 6px}
+:root.dockbar #dock .dtab{min-height:32px}
+:root.dockbar #dock .dbtn{min-height:32px;min-width:32px}
+#dock .dbody.txt{padding:10px 22px 60vh}
+#dock .dbody.txt .vs{cursor:default}
+#dock .dbody.txt > h1{margin:0 0 4px}
+:root[data-dock=bottom] #dock .dbody.txt{padding:14px 16px 40vh!important}
+:root[data-dock=bottom] #dock .dbody.txt > h1{font-size:28px}
+#dock .dbody.txt > .sub{font:14px/1.5 Inter,system-ui,sans-serif;margin:0 0 22px}
+#dock .dbody.txt > .sub + :is(.sh,p){margin-top:0}
+#dock .subver{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:0 2px 0 0;margin:0;min-height:0;max-width:100%;cursor:pointer}
+#dock .subver:hover{color:var(--accent)}
 #panes .phd select{flex:1;min-width:0;font-size:13px;min-height:30px;border:0;background:none;font-weight:600;color:var(--accent);padding-left:2px}
 #panes .phd button{width:28px;height:28px;border:0;background:none;color:var(--soft);font-size:17px;border-radius:6px;cursor:pointer;flex:none}
 #panes .phd button:hover{background:light-dark(#0000000d,#ffffff12);color:var(--ink)}
@@ -776,6 +789,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 #dock .dbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dock .dbtn:hover,#dock .dtab:hover{background:light-dark(#0000000d,#ffffff12)}
 #dock .dsub{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px 0}
+#dock .dsub[hidden]{display:none}
 #dock .dsub select{flex:1;min-width:0;min-height:36px;font-size:14px;padding:4px 8px}
 #dock .dbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px 14px 24px;-webkit-overflow-scrolling:touch}
 :root.dockmin #dock .dbody,:root.dockmin #dock .dsub{display:none}
@@ -4912,13 +4926,16 @@ if (MAC && !localStorage.getItem("kjvmark.dock")) DK.open = true;   // on the Ma
 function dockLayout(){
   const root = document.documentElement, d = $("#dock"), b = $("#dockb"), pz = $("#panes");
   if (panesOn()) {   // a workspace's panes take the right side in place of the study pane
-    root.dataset.dock = "right"; root.classList.remove("dockmin"); root.classList.add("panesopen"); d.hidden = true; pz.hidden = false; b.setAttribute("aria-pressed", "true");
+    root.dataset.dock = "right"; root.classList.remove("dockmin", "dockbar"); root.classList.add("panesopen"); d.hidden = true; pz.hidden = false; b.setAttribute("aria-pressed", "true");
     root.style.setProperty("--dockw", panesWidth() + "px"); root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
     $("#mainbar").hidden = false; panesBuild(); return;
   }
-  root.classList.remove("panesopen"); pz.hidden = true; $("#mainbar").hidden = true;
+  root.classList.remove("panesopen", "dockbar"); pz.hidden = true; $("#mainbar").hidden = true;
   if (!DK.open) { delete root.dataset.dock; root.classList.remove("dockmin"); d.hidden = true; b.setAttribute("aria-pressed", "false"); return; }
   root.dataset.dock = dockSide(); root.classList.toggle("dockmin", !!DK.min); d.hidden = false; b.setAttribute("aria-pressed", "true");
+  const bar = dockSide() === "right" && !DK.min; root.classList.toggle("dockbar", bar); $("#mainbar").hidden = !bar;
+  if (bar) $("#mainbar").innerHTML = `<button class="mver" data-mver title="Choose the version you read and mark">${esc(verAbbr())} · ${esc(verInfo(VER).name)}</button><span class="grow"></span>`
+    + (DK.tab === "bible" ? `<button class="btn sm plink" data-plink aria-pressed="${linkOn()}" title="${linkOn() ? "Scrolling is linked: the text and the study pane's Bible move together. Click to scroll them separately." : "Scrolling separately. Click to link the text and the study pane's Bible."}">${linkOn() ? "✓ Linked" : "Linked"}</button>` : "");
   root.style.setProperty("--dockh", Math.min(80, Math.max(20, DK.h)) + "vh");
   root.style.setProperty("--dockw", Math.round(Math.min(innerWidth * .55, Math.max(260, DK.w))) + "px");
   root.style.setProperty("--hdrh", $("header").offsetHeight + "px");
@@ -4944,24 +4961,26 @@ function dockHead(){
 function dockWire(d){
   d.addEventListener("click", e => {
     const t = e.target.closest("[data-dtab]");
-    if (t) { DK.tab = t.dataset.dtab; const wasMin = DK.min; DK.min = false; dockSave(); dockKey = ""; if (wasMin) dockChanged(); else { dockHead(); dockSync(); } return; }
+    if (t) { DK.tab = t.dataset.dtab; DK.min = false; dockSave(); dockKey = ""; dockChanged(); return; }
     const k = e.target.closest("[data-dk]")?.dataset.dk;
     if (k === "min") { DK.min = !DK.min; dockSave(); dockChanged(); return; }
     if (k === "close") { toggleDock(false); return; }
     if (k === "cmtadd") { openCommentaries(); return; }
+    if (k === "veradd") { openBibles(); return; }
     const n = e.target.closest("[data-dnote]"); if (n) { const x = notes.find(y => y.id === n.dataset.dnote); if (x) openNote(x); return; }
     const xr = e.target.closest("[data-ref]"); if (xr) { const k = +xr.dataset.ref; dockTouch = 0; if (k) goVk(k, () => { dockTouch = 0; dockSync(); }); return; }
     if (e.target.closest("a")) e.preventDefault();
     const v = e.target.closest("[data-v]"); if (v && +v.dataset.v) { dockTouch = 0; flashVerse(+v.dataset.v); }
   });
   d.addEventListener("change", e => {
+    if (e.target.id === "dver" && e.target.value === "__add") { e.target.value = dockVer(); openBibles(); return; }
     if (e.target.id === "dver") { DK.ver = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
     if (e.target.id === "dcmt" && e.target.value === "__more") { e.target.value = dockCmt(); openCommentaries(); return; }
     if (e.target.id === "dcmt") { DK.cmt = e.target.value; dockSave(); dockKey = ""; dockTouch = 0; dockSync(); }
   });
   const body = d.querySelector(".dbody");
-  for (const ev of ["pointerdown", "wheel", "touchstart"]) body.addEventListener(ev, () => dockTouch = Date.now(), {passive: true});
-  body.addEventListener("scroll", () => { if (Date.now() - dockTouch < 1500) dockTouch = Date.now(); }, {passive: true});
+  for (const ev of ["pointerdown", "wheel", "touchstart"]) body.addEventListener(ev, () => { dockTouch = Date.now(); if (body.classList.contains("txt")) scrollDriver = body; }, {passive: true});
+  body.addEventListener("scroll", () => { if (Date.now() - dockTouch < 1500) dockTouch = Date.now(); if (scrollDriver === body) linkFromPane(body); }, {passive: true});
   // Drag the grip to resize; a tap collapses or opens the pane.
   const g = d.querySelector(".dgrab");
   g.addEventListener("pointerdown", e => {
@@ -4990,6 +5009,7 @@ const dockCmt = () => shelfCmts().some(c => c.id === DK.cmt) ? DK.cmt : shelfCmt
 let dockRaf = 0;
 function dockSync(){
   paneSync();
+  const mv = !panesOn() && $("#mainbar .mver"); if (mv) mv.textContent = `${verAbbr()} · ${verInfo(VER).name}`;
   if (panesOn() || !DK.open || DK.min || !chapterData) return;
   cancelAnimationFrame(dockRaf);
   dockRaf = requestAnimationFrame(async () => {
@@ -5000,6 +5020,12 @@ function dockSync(){
 }
 function dockFollow(v){
   const body = $("#dock .dbody"); if (!body) return;
+  if (body.classList.contains("txt")) {
+    if (dockSide() === "right") { if (linkable() && scrollDriver === "main") linkFromMain(); return; }   // at the side: linked, or left where you put it
+    const el = [...body.querySelectorAll(".vs")].filter(x => +x.dataset.v <= v).pop();   // at the bottom (phones): it follows the verse you're on
+    if (el && Date.now() - dockTouch > 1500) body.scrollTop = Math.max(0, el.offsetTop - body.offsetTop - 6);
+    return;
+  }
   let first = null;
   body.querySelectorAll("[data-v]").forEach(el => { const a = +el.dataset.v, z = +(el.dataset.ve || a), on = v >= a && v <= z; el.classList.toggle("on", on); if (on && !first) first = el; });
   if (!first) first = [...body.querySelectorAll("[data-v]")].filter(el => +el.dataset.v <= v).pop();
@@ -5012,14 +5038,17 @@ async function dockRender(){
     const ver = dockVer();
     sub.hidden = false;
     if (isApoc()) { sub.hidden = true; body.innerHTML = '<p class="dempty">The Apocrypha is in one version only, so there is no second version to show beside it. Notes and commentaries are in the other tabs.</p>'; return; }
-    sub.innerHTML = `<select id="dver" aria-label="Version in the study pane">${VERS.filter(v => v.id !== VER && !v.apoc).map(v => `<option value="${v.id}"${v.id === ver ? " selected" : ""}>${esc(v.abbr)} · ${esc(v.name)}</option>`).join("")}</select>`;
-    if (VERS.length < 2) { body.innerHTML = '<p class="dempty">Only one version is on this device.</p>'; return; }
+    sub.hidden = true; sub.innerHTML = ""; body.classList.remove("txt");
+    const pick = `<select id="dver" class="subver" aria-label="Version in the study pane" title="Choose the version in the study pane">${VERS.filter(v => v.id !== VER && !v.apoc).map(v => `<option value="${v.id}"${v.id === ver ? " selected" : ""}>${esc(v.name)}</option>`).join("")}<option value="__add">Add a Bible…</option></select>`;
+    if (VERS.length < 2) { body.innerHTML = `<p class="dempty">Only one version is in your library. <button class="btn sm" data-dk="veradd">Add a Bible…</button></p>`; return; }
     body.innerHTML = '<p class="dempty">Loading…</p>';
     let bk; try { bk = await loadBook(b, ver); } catch { body.innerHTML = `<p class="dempty">The ${esc(verAbbr(ver))} couldn't load. Check your connection, or download it in Bibles for use offline.</p>`; return; }
     if (cur.b !== b || cur.c !== c) return;
-    body.innerHTML = `<p class="dempty" style="padding:2px 4px 6px">${esc(bookName(b))} ${c} · ${esc(verInfo(ver).name)}</p>` + (bk.c[c - 1] || []).map(o => (o.s ? `<p class="dv dsup" data-v="${o.v}">${esc(o.s)}</p>` : "") + `<p class="dv" data-v="${o.v}"><b>${o.v}</b>${parVerseHTML(o)}</p>`).join("");
+    body.classList.add("txt");
+    body.innerHTML = `<h1>${esc(bookName(b))} ${c}</h1><p class="sub">${pick}</p>` + (paneChapterHTML(b, c, bk.c[c - 1] || []) || `<p class="dempty">${esc(bookName(b))} ${c} isn't in the ${esc(verAbbr(ver))}.</p>`);
+    if (linkable()) linkFromMain();
   } else if (DK.tab === "notes") {
-    sub.hidden = true; sub.innerHTML = "";
+    sub.hidden = true; sub.innerHTML = ""; body.classList.remove("txt");
     const here = notes.filter(n => n.v && ((bOf(n.v) === b && cOf(n.v) === c) || (n.ve && n.v < vkeyOf(b, c, 0) && n.ve >= vkeyOf(b, c, 0)))).sort((x, y) => x.v - y.v || (x.s || 0) - (y.s || 0));
     if (!here.length) { body.innerHTML = `<p class="dempty">No notes on ${esc(bookName(b))} ${c} yet. Tap a word in the text and choose Note to add one; it will show here.</p>`; return; }
     const vs = chapterData.c[c - 1] || [];
@@ -5032,7 +5061,7 @@ async function dockRender(){
     }).join("");
   } else {
     const id = dockCmt();
-    sub.hidden = false;
+    sub.hidden = false; body.classList.remove("txt");
     sub.innerHTML = (shelfCmts().length ? `<select id="dcmt" aria-label="Commentary in the study pane">${shelfCmts().map(m => `<option value="${esc(m.id)}"${m.id === id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}<option value="__more">＋ Add more commentaries…</option></select>` : `<span class="hint" style="flex:1">No commentaries yet</span>`) + `<button class="btn sm" data-dk="cmtadd">${myCmts.length ? "Manage" : "Add one"}</button>`;
     if (!id) { body.innerHTML = '<p class="dempty">Add a commentary to read it beside the text. You can import your own: a MySword or MyBible commentary, an unlocked e-Sword file, or a simple spreadsheet or text file with a reference before each comment.</p>'; return; }
     body.innerHTML = '<p class="dempty">Loading…</p>';
@@ -5888,7 +5917,7 @@ function paneChapterHTML(b, c, vs){
 }
 // ---- linked scrolling: the same verse stays level in the text and in every Bible pane, whichever one you scroll
 let scrollDriver = "main", linkT = 0;
-const LINK_Y = () => (document.documentElement.classList.contains("panesopen") ? $("#mainbar").getBoundingClientRect().bottom : $("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on: as far below the text's bar as below each pane's
+const LINK_Y = () => (!$("#mainbar").hidden ? $("#mainbar").getBoundingClientRect().bottom : $("header").offsetParent ? $("header").offsetHeight : 0) + 90;   // the line verses line up on: as far below the text's bar as below each pane's
 function anchorIn(els, y){   // the verse crossing the line y, and how far through it the line falls
   let last = null;
   for (const el of els) { const r = el.getBoundingClientRect(); if (!r.height) continue;
@@ -5903,8 +5932,8 @@ function alignTo(body, a, y){
   if (Math.abs(d) > .5) { linkT = Date.now(); body.scrollTop += d; }
 }
 const linkOn = () => LS.get("kjvmark.link", true) !== false;
-const linkable = () => linkOn() && panesOn() && readMode() !== "pages" && chapterData;
-const bibleBodies = () => [...document.querySelectorAll('#panes .pbody.txt')];
+const linkable = () => linkOn() && (panesOn() || document.documentElement.classList.contains("dockbar")) && readMode() !== "pages" && chapterData;
+const bibleBodies = () => [...document.querySelectorAll(panesOn() ? '#panes .pbody.txt' : '#dock .dbody.txt')];
 function linkFromMain(){
   if (!linkable()) return;
   const y = LINK_Y(), a = anchorIn(document.querySelectorAll("#text .vs"), y); if (!a) return;
@@ -5914,7 +5943,9 @@ function linkFromPane(src){
   if (!linkable()) return;
   const sr = src.getBoundingClientRect(), ys = sr.top + 90, a = anchorIn(src.querySelectorAll(".vs"), ys); if (!a) return;
   const el = document.querySelector(`#text .vs[data-v="${a.v}"]`);
-  if (el) { const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - LINK_Y() - (a.off || 0); if (Math.abs(d) > .5) { linkT = Date.now(); scrollBy(0, d); } }
+  if (el) { const r = el.getBoundingClientRect(), d = r.top + a.f * r.height - LINK_Y() - (a.off || 0); if (Math.abs(d) > .5) { linkT = Date.now(); scrollBy(0, d); }
+    const r2 = el.getBoundingClientRect(), left = r2.top + a.f * r2.height - LINK_Y() - (a.off || 0);   // the text ran out of room (its top or end): the pane stops there too
+    if (Math.abs(left) > 2) src.scrollTop -= left; }
   for (const body of bibleBodies()) if (body !== src) alignTo(body, a, body.getBoundingClientRect().top + 90);
 }
 async function paneRender(p, body){
@@ -6010,7 +6041,7 @@ function panesInit(){
   mb.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-mver]")) return openBibles();
-    if (t.closest("[data-plink]")) { const on = !linkOn(); LS.set("kjvmark.link", on); paneSig = ""; panesBuild(); if (on) { scrollDriver = "main"; linkFromMain(); } return; }
+    if (t.closest("[data-plink]")) { const on = !linkOn(); LS.set("kjvmark.link", on); paneSig = ""; if (panesOn()) panesBuild(); else dockLayout(); if (on) { scrollDriver = "main"; linkFromMain(); } return; }
     if (t.closest("[data-padd]")) return paneAdd();
     if (t.closest("[data-pclose]")) { wsCur().panes = []; wsSave(); dockChanged(); }
   });
@@ -6026,7 +6057,7 @@ function panesInit(){
   });
   addEventListener("resize", () => { if (wsCur().panes.length) { paneSig = ""; dockChanged(); } });
   // whatever you scroll with leads: the text (wheel, keys, its scrollbar) or the pane under the pointer
-  for (const ev of ["wheel", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, e => { if (!e.target.closest?.("#panes")) scrollDriver = "main"; }, {passive: true, capture: true});
+  for (const ev of ["wheel", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, e => { if (!e.target.closest?.("#panes, #dock .dbody.txt")) scrollDriver = "main"; }, {passive: true, capture: true});
   addEventListener("scroll", () => { if (scrollDriver === "main") linkFromMain(); }, {passive: true});
 }
 panesInit();
