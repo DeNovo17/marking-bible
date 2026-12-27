@@ -1221,7 +1221,7 @@ function toast(msg, undo){
 window.markingUpdateReady = () => {
   if ($("#updbar")) return;
   const el = document.createElement("div"); el.id = "updbar"; el.setAttribute("role", "status");
-  el.innerHTML = '<span>An update to Marking Bible is ready.</span><button class="btn sm pri" data-u="go">Reload</button><button class="btn sm" data-u="later">Later</button>';
+  el.innerHTML = '<span>An update is ready.</span><button class="btn sm pri" data-u="go">Reload</button><button class="btn sm" data-u="later">Later</button>';
   el.onclick = e => { const u = e.target.closest("[data-u]")?.dataset.u; if (u === "go") location.reload(); else if (u) el.remove(); };
   document.body.append(el);
 };
