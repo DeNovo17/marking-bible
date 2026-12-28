@@ -575,7 +575,7 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 :root[data-mode=pages] #title{font-size:28px;margin-bottom:8px}
 :root[data-mode=pages] #subtitle,:root[data-mode=pages] .pager{display:none}
 #pagebar{display:none}
-:root[data-mode=pages] #pagebar{display:flex;align-items:center;justify-content:center;gap:18px;height:56px;color:var(--soft);font-size:14px}
+:root[data-mode=pages] #pagebar{display:flex;align-items:center;justify-content:center;gap:18px;height:40px;color:var(--soft);font-size:14px}
 :root[data-mode=pages] #pagebar .btn{min-width:56px;font-size:20px}
 #histbar{position:fixed;z-index:19;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;pointer-events:none}
 #histbar[hidden]{display:none}
@@ -702,7 +702,15 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .fsel{display:flex;align-items:center;gap:10px;font:500 14px Inter,system-ui,sans-serif;color:var(--soft)}
 .fsel select{flex:1}
 .dprev .mtitle{font:700 24px/1.2 var(--tf);color:var(--title,var(--accent))}
-.crow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;min-height:48px;text-align:left;font-size:15px}
+.crow{display:flex;align-items:center;gap:6px;width:100%;border-bottom:1px solid var(--line);min-height:48px;font-size:15px}
+.crow .cpl{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:8px 2px;cursor:pointer;position:relative}
+.crow .cpl input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}   /* the whole row opens the color picker */
+.crow .mini{flex:none}
+.dprev .dfocus{outline:2px dashed var(--accent);outline-offset:2px;border-radius:3px}
+.dprev .mpage.dfocus,.dprev .txt.dfocus,.dprev .mbar.dfocus,.dprev .mmain.dfocus,.dprev .mmw.dfocus{outline-offset:-3px}
+.dprev .dpulse{animation:dpulse 1.1s ease 2}
+@keyframes dpulse{50%{outline-color:transparent;background-color:light-dark(#c79a3b33,#c79a3b44)}}
+.dprev .dchg{color:var(--accent);text-transform:none;letter-spacing:0}
 .crow .grow{flex:1}.crow small{color:var(--soft);font-size:12px}
 .crow .sw{width:28px;height:28px;border:1px solid var(--line)}
 .cedit{padding:10px 0 14px;border-bottom:1px solid var(--line)}
@@ -768,12 +776,15 @@ body{--bnavh:calc(58px + env(safe-area-inset-bottom,0px))}
  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0000000f}
 #bnav button{display:flex;align-items:center;gap:4px;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 15px Inter,system-ui,sans-serif;padding:0 10px}
 #bnav button:hover{background:light-dark(#0000000a,#ffffff10)}
-#bnav #prev{justify-self:start}#bnav #next{justify-self:end}
+#bnav #bback{justify-self:start;max-width:100%;min-width:0}#bnav #bfwd{justify-self:end;max-width:100%;min-width:0}
+#bnav :is(#bback,#bfwd) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bnav :is(#bback,#bfwd):disabled{opacity:.35;cursor:default}
+#bnav :is(#bback,#bfwd):disabled:hover{background:none}
 #bnav .ico{color:var(--accent)}
 #bnav #dockb{padding:0 18px;border:1px solid var(--line);border-radius:22px;font-weight:600;color:var(--accent)}
 #bnav #dockb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 #bnav #dockb[aria-pressed=true] .ico{color:var(--bg)}
-@media (max-width:340px){#bnav #prev span,#bnav #next span{display:none}}
+@media (max-width:340px){#bnav #bback span,#bnav #bfwd span{display:none}}
 body:has(#pickbar:not(:empty)) #bnav{display:none}
 main{padding-bottom:calc(var(--bnavh) + 100px)}
 #histbar{bottom:calc(var(--bnavh) + 12px)}
@@ -925,6 +936,12 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :root.mac[data-pad=narrow] main{padding-left:48px;padding-right:48px}
 /* chapter arrows at the edges of the text, as page turns are in Apple Books */
 .edgenav{display:none}
+:root:not([data-mode=pages]) .edgenav{display:none!important}
+:root[data-mode=pages] main{padding-left:max(46px,env(safe-area-inset-left,0px));padding-right:max(46px,env(safe-area-inset-right,0px))}   /* room for the page arrows beside the text */
+:root[data-mode=pages] .edgenav{display:flex;position:fixed;top:50%;z-index:17;width:36px;height:72px;margin-top:-36px;padding:0;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:var(--accent);opacity:.55;cursor:pointer}
+:root[data-mode=pages] .edgenav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-mode=pages] #edgeprev{left:max(6px,env(safe-area-inset-left,0px))}
+:root[data-mode=pages] #edgenext{right:max(6px,env(safe-area-inset-right,0px))}
 :root.mac .edgenav{display:flex;position:fixed;top:50%;z-index:17;width:36px;height:72px;margin-top:-36px;padding:0;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:var(--soft);opacity:.3;transition:opacity .15s,background-color .15s,color .15s;cursor:pointer}
 :root.mac .edgenav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :root.mac .edgenav:hover{opacity:1;background:light-dark(#0000000d,#ffffff14);color:var(--accent)}
@@ -1000,7 +1017,7 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 <header>
  <div class="hside"><button id="menub" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="hmid">
-  <div class="hrow"><button id="hprev" class="hnav" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="where" aria-label="Choose book and chapter">Genesis 1</button><button id="hnext" class="hnav" aria-label="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="hrow"><button id="hprev" class="hnav" aria-label="Previous chapter" title="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button id="where" aria-label="Choose book and chapter">Genesis 1</button><button id="hnext" class="hnav" aria-label="Next chapter" title="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <button id="verb" aria-label="Bible versions">KJV</button>
  </div>
  <div class="hside"><button id="dispb" aria-label="Display settings" style="font:600 18px var(--tf)">Aa</button><button id="searchb" aria-label="Search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button></div>
@@ -1021,12 +1038,12 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 <div id="mainbar" hidden></div>
 <aside id="panes" hidden aria-label="Panes"><div class="pbar"></div><div class="pgrid"></div></aside>
 <aside id="dock" hidden aria-label="Study pane"></aside>
-<button id="edgeprev" class="edgenav" aria-label="Previous chapter" title="Previous chapter (← or ⌘[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button id="edgenext" class="edgenav" aria-label="Next chapter" title="Next chapter (→ or ⌘])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-<nav id="bnav" aria-label="Chapters">
- <button id="prev" aria-label="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
+<button id="edgeprev" class="edgenav" aria-label="Previous page" title="Previous page (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="edgenext" class="edgenav" aria-label="Next page" title="Next page (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<nav id="bnav" aria-label="Passages">
+ <button id="bback" aria-label="Back" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
  <div class="bmid"><button id="deskb" hidden aria-pressed="false" aria-label="Sermon desk: build a sermon or study beside the text" title="Sermon desk (W)"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M12.5 9h5M12.5 12.5h5M12.5 16h3"/></svg><span>Desk</span></button><button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button></div>
- <button id="next" aria-label="Next chapter"><span>Next</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <button id="bfwd" aria-label="Forward" disabled><span>Forward</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
 <div id="histbar" hidden></div>
 <div id="pickbar"></div>
@@ -1755,7 +1772,7 @@ const pageCount = () => { const t = $("#text"), st = pageStride(); return Math.m
 function sizePages(){
   const t = $("#text");
   if (readMode() !== "pages") { t.style.height = ""; $("#pagebar").innerHTML = ""; return; }
-  const top = t.getBoundingClientRect().top + scrollY, bar = 64 + $("#bnav").offsetHeight;   // measured from the top of the page, which is where a page view sits
+  const top = t.getBoundingClientRect().top + scrollY, bar = 48 + $("#bnav").offsetHeight;   // measured from the top of the page, which is where a page view sits
   const dk = document.documentElement.dataset.dock === "bottom" ? $("#dock").offsetHeight + 24 : 0;   // the study pane below the text
   t.style.height = Math.max(dk ? 80 : 240, innerHeight - top - bar - 6 - dk) + "px";
 }
@@ -1763,8 +1780,7 @@ function showPage(n, smooth){
   const t = $("#text"); pageNo = Math.max(0, Math.min(pageCount() - 1, n));
   t.scrollTo({left: pageNo * pageStride(), behavior: smooth ? "smooth" : "instant"});
   const total = pageCount();
-  $("#pagebar").innerHTML = `<button class="btn sm" id="pgprev" aria-label="Previous page">‹</button><span>${pageNo === 0 && total === 1 ? "1 page" : `Page ${pageNo + 1} of ${total}`}</span><button class="btn sm" id="pgnext" aria-label="Next page">›</button>`;
-  $("#pgprev").onclick = () => turnPage(-1); $("#pgnext").onclick = () => turnPage(1);
+  $("#pagebar").innerHTML = `<span>${pageNo === 0 && total === 1 ? "1 page" : `Page ${pageNo + 1} of ${total}`}</span>`;
   dockSync();
 }
 function turnPage(d){
@@ -1942,7 +1958,13 @@ function histGo(d){
 const shortRef = vk => { const b = bOf(vk), nm = innerWidth < 430 && bookName(b).length > 9 ? bk(b)[2] : (b === 19 ? "Psalm" : bookName(b)); return `${nm} ${cOf(vk)}${vOf(vk) ? ":" + vOf(vk) : ""}`; };
 function renderHistBar(){
   const bar = $("#histbar"); if (!bar) return;
-  const back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
+  let back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
+  if (!MAC) {
+    const bb = $("#bback"), bf = $("#bfwd");
+    bb.disabled = !back; bb.querySelector("span").textContent = back ? shortRef(back) : "Back"; bb.setAttribute("aria-label", back ? `Back to ${refOf(back)}` : "Back");
+    bf.disabled = !fwd; bf.querySelector("span").textContent = fwd ? shortRef(fwd) : "Forward"; bf.setAttribute("aria-label", fwd ? `Forward to ${refOf(fwd)}` : "Forward");
+    back = fwd = 0;
+  }
   const live = store.ready ? liveSermon() : null;
   bar.innerHTML = (back ? `<button id="hback" aria-label="Back to ${esc(refOf(back))}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>${live || (searchBack && lastSearch) ? "" : "Back to "}${esc(shortRef(back))}</span></button>` : "<i></i>")
     + (live ? `<button id="hserm" aria-label="Back to your sermon notes"><span class="dot"></span><span>${esc(sermonName(live))}</span></button>`
@@ -3347,6 +3369,21 @@ async function openRefs(vk){
 }
 
 // ================================================================ book & chapter picker
+// The navigator: book, then chapter, then verse.
+async function openVersePicker(book, ch){
+  let n = 0;
+  try { const bkd = await loadBook(book, isApoc() ? "kjv" : VER); n = (bkd.c[ch - 1] || []).length; } catch {}
+  if (!n) { closePanel(); return go(book, ch); }
+  const on = book === cur.b && ch === cur.c ? readingSpot() : 0;
+  const p = openPanel(head(esc(bookName(book)) + " " + ch) + `<p class="lab">Verse</p><div class="grid ch">${Array.from({length: n}, (_, i) => `<button data-v="${i + 1}"${on && vOf(on) === i + 1 ? ' class="on"' : ""}>${i + 1}</button>`).join("")}</div>
+    <p class="row" style="gap:14px"><button class="link" data-back>← Chapters</button><button class="link" data-all>← All books</button></p>`, true);
+  p.onclick = e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.v) { closePanel(); go(book, ch, +t.dataset.v); }
+    else if (t.dataset.back !== undefined) openPicker(book);
+    else if (t.dataset.all !== undefined) openPicker();
+  };
+}
 function openPicker(book){
   let h = head(book ? esc(bookName(book)) : isApoc() ? "Apocrypha" : "Books");
   if (!book && isApoc()) {
@@ -3357,14 +3394,14 @@ function openPicker(book){
     h += `<p class="lab">Old Testament</p>${grid("OT")}<p class="lab" style="margin-top:16px">New Testament</p>${grid("NT")}`;
   } else {
     const f = firstCh(book);
-    h += `<div class="grid ch">${Array.from({length: bk(book)[3] - f + 1}, (_, i) => `<button data-c="${i + f}"${book === cur.b && i + f === cur.c ? ' class="on"' : ""}>${i + f}</button>`).join("")}</div>
+    h += `<p class="lab">Chapter</p><div class="grid ch">${Array.from({length: bk(book)[3] - f + 1}, (_, i) => `<button data-c="${i + f}"${book === cur.b && i + f === cur.c ? ' class="on"' : ""}>${i + f}</button>`).join("")}</div>
       <p><button class="link" data-back>← All books</button></p>`;
   }
   const p = openPanel(h, true);
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.b) { const nb = +t.dataset.b; if (bk(nb)[3] === firstCh(nb)) { closePanel(); go(nb, firstCh(nb)); } else openPicker(nb); }
-    else if (t.dataset.c) { closePanel(); go(book, +t.dataset.c); }
+    if (t.dataset.b) { const nb = +t.dataset.b; if (bk(nb)[3] === firstCh(nb)) openVersePicker(nb, firstCh(nb)); else openPicker(nb); }
+    else if (t.dataset.c) openVersePicker(book, +t.dataset.c);
     else if (t.dataset.back !== undefined) openPicker();
   };
 }
@@ -3394,7 +3431,6 @@ function openMenu(){
   const p = openPanel(`<div class="ph"><h2>Menu</h2><button class="x" data-close aria-label="Close">×</button></div>
     ${td ? `<button class="mtoday" data-m="today"><small>Today's reading · ${esc(pl.name)}</small><b>${esc(td.label)}</b><span>${td.left ? `Day ${td.day + 1}${td.behind ? ` · ${td.behind} day${td.behind === 1 ? "" : "s"} behind` : ""}` : "All done for today ✓"}</span></button>` : ""}
     <nav class="mnav">
-      ${row("book", "book", "Books & chapters", esc(bookName(cur.b) + " " + cur.c))}
       ${row("search", "search", "Search", "Words or a reference")}
       ${row("bibles", "bibles", "Bibles", esc(verInfo(VER).name) + (PAR && PAR !== VER ? " + " + esc(verAbbr(PAR)) : ""))}
       ${row("cmt", "cmt", "Commentaries", shelfCmts().length ? `${shelfCmts().length} in your list · ${myCmts.filter(m => m.src === "web").length} to choose from` : "Read beside the text")}
@@ -4622,8 +4658,9 @@ pickListColor = navWrap(pickListColor); openChain = navWrap(openChain); openAddT
 openDisplay = navWrap(openDisplay); openPlans = navWrap(openPlans); planGallery = navWrap(planGallery); openPlanEditor = navWrap(openPlanEditor); openSermons = navWrap(openSermons); openBibles = navWrap(openBibles); openCompare = navWrap(openCompare); openSermon = navWrap(openSermon); openRefPick = navWrap(openRefPick); practice = navWrap(practice);
 
 // ================================================================ wiring
-$("#prev").onclick = $("#prev2").onclick = () => step(-1);
-$("#next").onclick = $("#next2").onclick = () => step(1);
+$("#prev2").onclick = () => step(-1);
+$("#next2").onclick = () => step(1);
+$("#bback").onclick = () => histGo(-1); $("#bfwd").onclick = () => histGo(1);
 $("#where").onclick = () => openPicker();
 $("#menub").onclick = () => openMenu();
 $("#dispb").onclick = () => openDisplay();
@@ -4632,6 +4669,7 @@ $("#deskb").onclick = () => toggleDesk();
 $("#verb").onclick = () => openBibles();
 $("#searchb").onclick = () => openSearch();
 $("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
+$("#edgeprev").onclick = () => turnPage(-1); $("#edgenext").onclick = () => turnPage(1);
 // Swipe sideways across the text to turn the chapter.
 { let sx = 0, sy = 0, st = 0;
   $("main").addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = e.touches.length === 1 ? Date.now() : 0; }, {passive: true});
@@ -4819,11 +4857,28 @@ function previewHTML(k){
 const fontMenu = (key, label, autoLabel) => `<label class="fsel">${label}<select data-dset="${key}">${[["auto", autoLabel], ["sans", "Clean (sans serif)"], ["text", "Same as the text"], ...Object.entries(FONTS).map(([k, v]) => [k, v[0]])]
   .map(([v, l]) => `<option value="${esc(v)}"${String(D[key]) === v ? " selected" : ""} style="font-family:${esc(fontStack(v) || "inherit")}">${esc(l)}</option>`).join("")}</select></label>`;
 const togs = list => `<div class="togs">${list.map(([k, label, style, title]) => `<button class="tog" data-dtog="${k}" aria-pressed="${D[k] === "on"}" title="${esc(title)}" aria-label="${esc(title)}" style="${style}">${label}</button>`).join("")}</div>`;
-function openDisplay(openRow){
+// For each setting, what it changes in the preview: outlined there so it's clear what you're adjusting.
+const FOCUS = {page: [".mpage", "Background"], ink: [".txt", "Text"], bar: [".mbar", "Header band"], barink: [".mbar span", "Header text and icons"], title: [".mtitle,.mpage h1", "Book title"],
+  accent: [".btn", "Accent"], vnc: [".vn", "Verse numbers"], redc: [".j", "Words of Christ"], ital: [".txt i", "Added words"], refc: [".xr,.nt,.qx", "References, notes and tags"],
+  dfont: [".txt", "Font"], dfs: [".txt", "Text size"], fsm: [".txt", "Text size"], fsp: [".txt", "Text size"], dlh: [".txt p", "Line spacing"], dlayout: [".txt p", "Layout"], dpstart: [".txt p", "Paragraph starts"], dtalign: [".txt p", "Alignment"],
+  dpad: [".mmain", "Side margins"], dmw: [".mmw", "Text width"], dttl: [".mpage h1,.mtitle", "Chapter title"],
+  dheads: [".sh", "Section headings"], dhz: [".sh", "Heading size"], dhst: [".sh", "Heading style"], hfont: [".sh", "Heading font"], hital: [".sh", "Italic headings"], hund: [".sh", "Underlined headings"], dhal: [".sh", "Heading place"],
+  dvn: [".vn", "Verse numbers"], dvnz: [".vn", "Verse number size"], vnf: [".vn", "Verse number font"], vnital: [".vn", "Italic verse numbers"], vnund: [".vn", "Underlined verse numbers"], vnold: [".vn", "Old-style figures"],
+  dvnw: [".vn", "Verse number weight"], dvnwrap: [".vn", "Around the number"], dvnshape: [".vn", "Verse number shape"], dvngap: [".vn", "Space after the number"], dchnum: [".vn[data-ch],.vn:first-of-type", "Start of a chapter"],
+  dred: [".j", "Words of Christ"], drefbk: [".xr", "References"], drefsep: [".xr", "References"], drefline: [".xr", "Reference links"], reffont: [".xr", "Reference font"], refital: [".xr", "Italic references"], refbold: [".xr", "Bold references"], refcaps: [".xr", "Small-capital references"],
+  dpref: [".shr", "Parallel passages"], dquotes: [".qx", "Quotation marks"], dntm: [".nt", "Note marks"], dmarks: [".txt [style*=--mk],.txt .mk,.txt mark", "Your marks"], dhlk: [".txt [style*=--mk],.txt .mk", "Highlights"], dsymk: [".txt .behind", "Symbols behind a word"]};
+let dispFocus = "";
+function markFocus(pv, pulse){
+  const f = FOCUS[dispFocus]; if (!f) return;
+  const els = pv.querySelectorAll(f[0]); if (!els.length) return;   // not in this sample
+  els.forEach(el => { el.classList.add("dfocus"); if (pulse) el.classList.add("dpulse"); });
+  const cap = pv.querySelector(".dcap"); if (cap) cap.innerHTML = `Preview · <b class="dchg">Changing: ${esc(f[1])}</b>`;
+}
+function openDisplay(openRow, keepFocus){
+  if (!keepFocus) dispFocus = "";
   const preview = `<div class="dprev" aria-hidden="true">${previewHTML(dispSamp[dispTab] || TAB_SAMPLE[dispTab])}</div>`;
-  const rows = COLOR_ROWS.map(([k, label]) => `<button class="crow" data-row="${k}" aria-expanded="${openRow === k}"><span class="grow">${label}<br><small>${hexOk(D[k]) ? "Your color" : "From the theme"}</small></span><i class="sw" style="background:${colorNow(k)}"></i></button>`
-    + (openRow === k ? `<div class="cedit"><div class="cgrid">${SWATCHES.map(c => `<button data-col="${c}" style="background:${c}" aria-label="${c}"${D[k] === c ? ' class="on"' : ""}></button>`).join("")}</div>
-      <div class="row" style="margin-top:10px"><label class="row" style="gap:8px"><input type="color" class="cpick" id="ccustom" value="${hexOk(D[k]) ? D[k] : colorNow(k)}"><span class="hint" style="margin:0">Any color</span></label><span style="flex:1"></span><button class="btn sm" data-col="">Use the theme's</button></div></div>` : "")).join("");
+  const rows = COLOR_ROWS.map(([k, label]) => `<div class="crow${openRow === k ? " on" : ""}" data-crow="${k}"><label class="cpl"><span class="grow">${label}<br><small>${hexOk(D[k]) ? "Your color" : "From the theme"}</small></span><i class="sw" style="background:${colorNow(k)}"></i><input type="color" class="cpick" data-ccol="${k}" value="${colorNow(k)}" aria-label="Choose a color for ${esc(label)}"></label>`
+    + (hexOk(D[k]) ? `<button class="mini" data-colrow="${k}" title="Use the theme's color" aria-label="Use the theme's color for ${esc(label)}">↺</button>` : "") + `</div>`).join("");
   const T = dispTab;
   let h = `<div class="stick">${head("Display")}${preview}<div class="tabs">${radios("dtab", [["theme", "Theme"], ["colors", "Colors"], ["text", "Text"], ["verses", "Verses"], ["refs", "Refs"]], T)}</div></div>`;
   if (T === "theme") h += `<div class="sec" style="border:0">${radios("dtheme", THEMES, D.theme)}
@@ -4893,6 +4948,7 @@ function openDisplay(openRow){
       <p class="hint">The mark after a word with a margin note or footnote. Tap it to read the note.${D.ntm === "off" ? " With the marks hidden, the notes can't be opened." : ""}</p>
       <button class="btn sm" data-dreset="refs">Reset references</button></div>`;
   const p = openPanel(h, true);
+  if (keepFocus) markFocus(p.querySelector(".dprev"), false);
   const warn = () => {
     const pairs = [["ink", "page", 4.5, "The text and background"], ["barink", "bar", 4.5, "The header text and band"], ["title", "page", 3, "The book title and background"],
       ["vnc", "page", 3, "Verse numbers and the background"], ["redc", "page", 3, "Words of Christ and the background"], ["ital", "page", 3, "Added words and the background"]];
@@ -4900,17 +4956,22 @@ function openDisplay(openRow){
     w.innerHTML = pairs.map(([a, b2, need, what]) => { const r = contrast(colorNow(a), colorNow(b2)); return r < need ? `<p class="warn">${what} are hard to tell apart (${r.toFixed(1)}:1).</p>` : ""; }).join("");
   };
   const fit = () => { const w = p.querySelector(".dprev .mwin"); if (w) w.style.transform = `scale(${w.parentElement.clientWidth / 1200})`; };
-  const showSample = k => { if (!k) return; dispSamp[dispTab] = k; const pv = p.querySelector(".dprev"); if (pv) { pv.innerHTML = previewHTML(k); fit(); } };
+  const showSample = k => { if (!k) return; dispSamp[dispTab] = k; const pv = p.querySelector(".dprev"); if (pv) { pv.innerHTML = previewHTML(k); fit(); markFocus(pv, false); } };
+  // what's being changed is outlined in the preview, and named above it
+  const focusOn = f => { if (!f || !FOCUS[f]) return; const changed = f !== dispFocus; dispFocus = f; const pv = p.querySelector(".dprev"); if (pv) markFocus(pv, changed); };
   requestAnimationFrame(fit);
   const set = (k, v) => { D[k] = v; applyDisplay(); showSample(dispSamp[dispTab] || TAB_SAMPLE[dispTab]); };
   const sampleFor = el => { if (!el) return null; const c = el.closest("label, button, input, select, .crow"); if (!c) return null;
     if (c.closest(".crow, .cedit") || c.dataset.row || c.dataset.col !== undefined) return "look";
     const inp = c.matches("label") ? c.querySelector("input, select") : c;
     return SAMP_OF[inp?.name] || SAMP_OF[inp?.id] || SAMP_OF[inp?.dataset?.dset] || SAMP_OF[inp?.dataset?.dtog] || SAMP_OF[c.id] || null; };
-  p.addEventListener("pointerdown", e => { const k = sampleFor(e.target); if (k) showSample(k); });
-  p.addEventListener("focusin", e => { const k = sampleFor(e.target); if (k) showSample(k); });
+  const focusFor = el => { const c = el?.closest("label, button, input, select, .crow"); if (!c) return null; const inp = c.matches("label") ? c.querySelector("input, select") : c;
+    return inp?.dataset?.ccol || c.closest(".crow")?.dataset.crow || inp?.name || inp?.dataset?.dset || inp?.dataset?.dtog || inp?.id || c.id || null; };
+  const touch = e => { const k = sampleFor(e.target), f = focusFor(e.target); if (k) showSample(k); focusOn(f); };
+  p.addEventListener("pointerdown", touch);
+  p.addEventListener("focusin", touch);
   // Rebuild in place; if a color row just opened below the fold, scroll only enough to show its palette.
-  const redraw = row => { const y = p.scrollTop; openDisplay(row); const np = $(".panel"); if (!np) return; np.scrollTop = y;
+  const redraw = row => { const y = p.scrollTop; openDisplay(row, true); const np = $(".panel"); if (!np) return; np.scrollTop = y;
     const ed = np.querySelector(".cedit"); if (ed) { const over = ed.getBoundingClientRect().bottom - np.getBoundingClientRect().bottom + 12; if (over > 0) np.scrollTop += over; } };
   p.addEventListener("change", e => {
     const t = e.target;
@@ -4943,8 +5004,8 @@ function openDisplay(openRow){
     if (t.id === "dfs") set("fs", +t.value);
     if (t.id === "dvnz") set("vnz", +t.value);
     if (t.id === "dhlk" || t.id === "dsymk") { showSample("marks"); set(t.id === "dhlk" ? "hlk" : "symk", +t.value); if (t.id === "dhlk") { clearTimeout(hlkT); hlkT = setTimeout(() => renderText(), 120); } }
-    if (t.id === "ccustom") { set(openRow, t.value); const row = p.querySelector(`[data-row="${openRow}"]`); row.querySelector(".sw").style.background = t.value; row.querySelector("small").textContent = "Your color";
-      p.querySelectorAll(".cgrid .on").forEach(x => x.classList.remove("on")); warn(); }
+    if (t.dataset.ccol) { const k = t.dataset.ccol, row = t.closest(".crow"); focusOn(k); set(k, t.value); row.querySelector(".sw").style.background = t.value; row.querySelector("small").textContent = "Your color";
+      if (!row.querySelector("[data-colrow]")) row.insertAdjacentHTML("beforeend", `<button class="mini" data-colrow="${k}" title="Use the theme's color" aria-label="Use the theme's color">↺</button>`); warn(); }
   });
   p.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
@@ -4954,8 +5015,7 @@ function openDisplay(openRow){
       const old = Object.fromEntries(ks.map(k => [k, D[k]])); ks.forEach(k => D[k] = DDEF[k] ?? (k === "heads" ? "on" : k === "quotes" ? "on" : undefined)); applyDisplay(); renderAll(); redraw();
       toast("Back to the usual settings.", () => { Object.assign(D, old); applyDisplay(); renderAll(); if ($(".dprev")) redraw(); }); return; }
     if (t.dataset.fontrm) { removeFont(t.dataset.fontrm).then(() => { if ($(".dprev")) redraw(); }); return; }
-    if (t.dataset.row) return redraw(openRow === t.dataset.row ? null : t.dataset.row);
-    if (t.dataset.col !== undefined) { set(openRow, t.dataset.col); return redraw(openRow); }
+    if (t.dataset.colrow) { focusOn(t.dataset.colrow); set(t.dataset.colrow, ""); return redraw(t.dataset.colrow); }
     if (t.id === "fsm" || t.id === "fsp") { set("fs", D.fs + (t.id === "fsp" ? 1 : -1)); p.querySelector("#dfs").value = D.fs; return; }
     if (t.id === "cclear") { COLOR_ROWS.forEach(r => D[r[0]] = ""); applyDisplay(); return redraw(); }
     if (t.id === "tsave") {
@@ -6761,7 +6821,6 @@ if (MAC) {
     const w = e.target.closest("#text .w,#text .vn"); if (w) w.click();
   });
   addEventListener("resize", () => nativeState());
-  $("#edgeprev").onclick = () => step(-1); $("#edgenext").onclick = () => step(1);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
