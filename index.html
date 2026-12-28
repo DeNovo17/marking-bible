@@ -1959,7 +1959,8 @@ const shortRef = vk => { const b = bOf(vk), nm = innerWidth < 430 && bookName(b)
 function renderHistBar(){
   const bar = $("#histbar"); if (!bar) return;
   let back = hi > 0 ? hist[hi - 1] : 0, fwd = hi < hist.length - 1 ? hist[hi + 1] : 0;
-  if (!MAC) {
+  if (MAC) { back = fwd = 0; nativeState(); }   // the Mac's toolbar has Back and Forward
+  else {
     const bb = $("#bback"), bf = $("#bfwd");
     bb.disabled = !back; bb.querySelector("span").textContent = back ? shortRef(back) : "Back"; bb.setAttribute("aria-label", back ? `Back to ${refOf(back)}` : "Back");
     bf.disabled = !fwd; bf.querySelector("span").textContent = fwd ? shortRef(fwd) : "Forward"; bf.setAttribute("aria-label", fwd ? `Forward to ${refOf(fwd)}` : "Forward");
@@ -6797,14 +6798,15 @@ function nativeState(){
   if (!window.markingNative) return;
   try {
     if (!nativeBooksSent && BOOKS.length) { nativeBooksSent = true; nativePost({books: BOOKS.map(x => [x[0], x[1], x[3], x[2]]), apoc: APOC.map(x => [x[0], x[1], x[3], x[2]])}); }
-    const s = {b: cur.b, c: cur.c, label: `${bookName(cur.b)} ${cur.c}`, ver: verAbbr(), verName: verInfo(VER).name, dock: !!DK.open, desk: deskOn(), deskFits: deskFits(), marks: D.marks !== "off", ws: WS.list.map(w => [w.id, w.name]), wsCur: WS.cur, panes: wsCur().panes.length, panesFit: panesFit()};
+    const s = {b: cur.b, c: cur.c, label: `${bookName(cur.b)} ${cur.c}`, back: hi > 0 ? shortRef(hist[hi - 1]) : "", fwd: hi < hist.length - 1 ? shortRef(hist[hi + 1]) : "", ver: verAbbr(), verName: verInfo(VER).name, dock: !!DK.open, desk: deskOn(), deskFits: deskFits(), marks: D.marks !== "off", ws: WS.list.map(w => [w.id, w.name]), wsCur: WS.cur, panes: wsCur().panes.length, panesFit: panesFit()};
     const k = JSON.stringify(s); if (k !== nativeLast) { nativeLast = k; nativePost({state: s}); }
   } catch {}
 }
 // Maps and the pulpit view cover the window; something chosen in the app's sidebar or menus closes them first (as Escape does)
 function closeViews(){ for (const id of ["maps", "pulpit", "harm"]) if (document.getElementById(id)) document.body.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); }
 window.markingApp = {
-  go: (b, c) => go(b, c), step: d => step(d),
+  go: (b, c, v) => go(b, c, v || 0), step: d => step(d), hist: d => histGo(d),
+  async verses(b, c){ try { return ((await loadBook(b, b > 66 ? "kjv" : VER)).c[c - 1] || []).length; } catch { return 0; } },
   open(m){ if (!($("#harm") && (m === "bibles" || m === "display"))) closeViews(); closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
     notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu, parallels: openParallels, workspaces: openWorkspaces}[m]; if (f) f(); },
     ws: id => wsSwitch(typeof id === "number" ? WS.list[id]?.id : id), wsNew: () => wsAsk(), paneAdd: () => paneAdd(),
