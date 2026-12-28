@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612282200">
+<meta name="marking-page" content="202612282300">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4727,6 +4727,23 @@ async function keptCount(cache, urls){
 }
 async function dropKept(cache, urls){ if (NLIB) { try { await nlib({drop: urls}); } catch {} } else if (OFFLINE) { try { await caches.delete(cache); } catch {} } }
 // Every version this app offers. In the apps only the KJV (and its Apocrypha) is built in; the others are added.
+// Kept copies of files that have since been corrected on the website: fetched again once, when online.
+// [stamp, [paths]] (add one when a data file is fixed; the stamp only grows)
+const FIXED = [["202612282300", ["data/mounce.json", "data/dict/tcr.json", "data/dict/amtract.json", "data/dict/torrey.json", "data/dict/isbe.json"]]];
+async function refreshKept(){
+  const done = LS.get("kjvmark.fixed", ""), todo = FIXED.filter(([s]) => s > done);
+  if (!todo.length || !KEEP || !navigator.onLine) return;
+  let ok = true;
+  for (const u of [...new Set(todo.flatMap(x => x[1]))]) {
+    try {
+      if (NLIB) { if (!+(await nlib({count: [u]}))) continue; await nlib({drop: [u]}); }
+      else { let hit = false; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.delete(u, {ignoreSearch: true})) hit = true; } if (!hit) continue; }
+      if (!(await fetch(u)).ok) ok = false;
+    } catch { ok = false; }
+  }
+  if (ok) LS.set("kjvmark.fixed", todo.at(-1)[0]);
+}
+setTimeout(() => refreshKept().catch(() => {}), 5000);
 let VCAT = [];
 const verAdded = id => !NLIB || id === "kjv" || isUserVer(id) || !!LS.get("kjvmark.lib.v." + id, 0);
 const allBooksOf = id => isApoc(id) ? APOCALL : BOOKS;   // a version's books whether or not it's added yet
