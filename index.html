@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612281930">
+<meta name="marking-page" content="202612282200">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -760,6 +760,7 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pl .pg{font-size:14px;line-height:1.4}.pl .gform{font-size:18px}.pl .gform[dir=rtl]{font-size:20px}
 .pl .lsec{margin:10px 0 2px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 .pl .lexe{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.lexe.thy > div{margin-top:.35em}.lexe.thy .t1{margin-left:1.1em}.lexe.thy .t2{margin-left:2.2em}.lexe.thy button.link{min-height:0;padding:0;font:inherit}
 .pl .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 .mtext{font:20px/1.65 var(--tf);margin:4px 0 10px}
 .covered{filter:blur(7px);user-select:none}
@@ -2268,11 +2269,13 @@ function placePop(noScroll){
 // form and grammar, and fuller lexicon entries (Abbott-Smith for Greek, a brief lexicon after BDB for Hebrew).
 let MORPH = null, gramReg = null, lexReg = null; const gramParts = {}, lexParts = {};
 // Which extras the word popover shows. Strong's is always there; grammar is on unless turned off; the two lexicons are opt-in.
-const lexOpt = () => ({gram: !window.webkit?.messageHandlers?.lib, grk: false, heb: false, mnc: false, ...LS.get("kjvmark.lex", {})});
+const lexOpt = () => ({gram: !window.webkit?.messageHandlers?.lib, grk: false, heb: false, mnc: false, thy: false, ...LS.get("kjvmark.lex", {})});
 const LEXICONS = [
   {id: "mnc", lang: "G", name: "Mounce, Concise Greek-English Dictionary of the New Testament", year: "1993", short: "Mounce", file: "data/mounce.json", size: 8e5,
    about: "William D. Mounce's concise dictionary: a short definition of each New Testament word, how many times it occurs, and key references. Copyright 1993, all rights reserved; shared freely by Dr. Mounce for non-commercial use (teknia.com/greek-dictionary).",
    credit: "Mounce Concise Greek-English Dictionary, Copyright 1993 All Rights Reserved, www.teknia.com/greek-dictionary"},
+  {id: "thy", lang: "G", name: "Thayer's Greek-English Lexicon of the New Testament", year: "1889", short: "Thayer", reg: "data/thayer.json", dir: "data/thayer",
+   about: "Joseph Henry Thayer's lexicon, the classic full Greek lexicon of the New Testament: forms, word origins, each sense with its references, comparisons with words of like meaning, and uses in the Septuagint and other Greek writers. Public domain; from CrossWire's SWORD module."},
   {id: "grk", lang: "G", name: "Abbott-Smith, Greek Lexicon of the New Testament", year: "1922", short: "Abbott-Smith",
    about: "G. Abbott-Smith's Manual Greek Lexicon of the New Testament: fuller than Strong's, with how each word is used, references and notes comparing words of like meaning. A standard student lexicon for a century; public domain, prepared by STEPBible."},
   {id: "heb", lang: "H", name: "Hebrew lexicon (after Brown-Driver-Briggs)", year: "STEPBible", short: "Hebrew lexicon",
@@ -2290,6 +2293,12 @@ async function gramFor(vk){
 }
 let mounceP = null;
 const mounceFor = n => (mounceP ||= getJSON("data/mounce.json").catch(e => { mounceP = null; throw e; })).then(m => m[n] || null);
+let thayerReg = null; const thayerParts = {};
+async function thayerFor(n){
+  thayerReg ||= await getJSON("data/thayer.json");
+  const k = +n.slice(1), i = thayerReg.findIndex(([a, z]) => k >= +a.slice(1) && k <= +z.slice(1)); if (n[0] !== "G" || i < 0) return null;
+  return (await keepPart(thayerParts, i, `data/thayer/p${i + 1}.json`))[n] || null;
+}
 const numKey = n => (n[0] === "G" ? 100000 : 0) + +n.slice(1);
 async function lexFor(n){
   lexReg ||= await getJSON("data/lexs.json");
@@ -2393,10 +2402,11 @@ function openPop(){
   const fillLex = () => { nums.slice(0, 3).forEach(n => { const el = pop.querySelector(`[data-num="${CSS.escape(n)}"]`); if (el) el.innerHTML = full ? lexHTML(n, sd[n]) : lexShort(n, sd[n]); }); };
   const lo = lexOpt();
   const top = nums.slice(0, 3);
-  if (nums.length && !long && (lo.gram || lo.grk || lo.heb || lo.mnc)) Promise.all([lo.gram ? loadMorph() : 0, lo.gram ? gramFor(sel.vk) : [],
+  if (nums.length && !long && (lo.gram || lo.grk || lo.heb || lo.mnc || lo.thy)) Promise.all([lo.gram ? loadMorph() : 0, lo.gram ? gramFor(sel.vk) : [],
       Promise.all(top.map(n => lo[n[0] === "G" ? "grk" : "heb"] ? lexFor(n).catch(() => null) : null)),
-      Promise.all(top.map(n => lo.mnc && n[0] === "G" ? mounceFor(n).catch(() => null) : null))]).then(([, forms, lx, mn]) => {
-    top.forEach((n, i) => { sd[n] = {forms: forms.filter(f => f.n === n), lex: lx[i], mnc: mn[i]}; });
+      Promise.all(top.map(n => lo.mnc && n[0] === "G" ? mounceFor(n).catch(() => null) : null)),
+      Promise.all(top.map(n => lo.thy && n[0] === "G" ? thayerFor(n).catch(() => null) : null))]).then(([, forms, lx, mn, th]) => {
+    top.forEach((n, i) => { sd[n] = {forms: forms.filter(f => f.n === n), lex: lx[i], mnc: mn[i], thy: th[i]}; });
     if ($("#pop") === pop && pop.contains(pop.querySelector(".pls")) && STRONGS) { fillLex(); placePop(true); }
   }).catch(() => {});
   if (nums.length && !long) loadStrongs().then(() => {
@@ -2467,6 +2477,7 @@ function lexHTML(n, sd){
    ${more ? `<button class="link" data-more>Word origin and senses</button><p class="more" hidden>${esc(more)}</p>` : ""}` : ""}
    ${forms.length ? `<p class="lsec">In this verse</p>${forms.map(f => gramLine(f, true)).join("")}` : ""}
    ${sd?.mnc ? `<p class="lsec">Mounce, Concise Greek Dictionary</p>${sd.mnc.map(m => `<p>${sd.mnc.length > 1 ? `<span lang="grc">${esc(m[0])}</span> · ` : ""}${esc(m[3])}${m[2] ? ` <span class="hint">(${m[2]}× in the NT)</span>` : ""}</p>`).join("")}<p class="hint" style="font-size:12px">${esc(LEXICONS[0].credit)}</p>` : ""}
+   ${sd?.thy ? `<p class="lsec">Thayer's Greek-English Lexicon</p><div class="lexe thy">${sd.thy}</div><p class="hint" style="font-size:12px">Thayer (1889), public domain · CrossWire Bible Society</p>` : ""}
    ${ent ? `<p class="lsec">${esc(LEXICONS.find(l => l.id === (n[0] === "G" ? "grk" : "heb")).name)}</p>${ent[3] ? `<p><b>${esc(ent[3].replace(/^:\s*/, ""))}</b></p>` : ""}<div class="lexe">${ent[4]}</div>`
       + (others.length ? `<p class="hint">Other meanings of ${esc(n)}: ${others.map(x => esc(x[3].replace(/^:\s*/, ""))).join("; ")}</p>` : "") : ""}
    ${ent || forms.length ? `<p class="hint" style="font-size:12px">${ent ? "Lexicon" + (forms.length ? " and grammar" : "") : "Grammar"}: STEPBible.org, Tyndale House (CC BY 4.0)</p>` : ""}`;
@@ -3650,7 +3661,7 @@ function wsBind(p, q, ver, hits){
     if (t.dataset.wsb) { const b = +t.dataset.wsb; if (!hits.some(h => h.b === b)) return; setFil({l: bookName(b), b, f: h => h.b === b}); p.querySelector("#wsocc")?.scrollIntoView({block: "start", behavior: "smooth"}); return; }
     if (t.dataset.wsn !== undefined) { if (!t.dataset.wsn) return setFil({l: "No Strong's number", f: h => !h.n}); navStack.push(navCur); return openWordStudy({n: t.dataset.wsn, ver}); }
     if (t.dataset.wsfull !== undefined) { const el = p.querySelector(".wsfull"); el.hidden = !el.hidden; t.textContent = el.hidden ? "Full dictionary entry" : "Hide the full entry";
-      if (!el.hidden && !el.innerHTML) { el.innerHTML = '<p class="hint">Loading…</p>'; const lex = await lexFor(q.n).catch(() => null), mnc = q.n[0] === "G" ? await mounceFor(q.n).catch(() => null) : null; el.innerHTML = lexHTML(q.n, {lex, mnc, forms: []}); } return; }
+      if (!el.hidden && !el.innerHTML) { el.innerHTML = '<p class="hint">Loading…</p>'; const lex = await lexFor(q.n).catch(() => null), mnc = q.n[0] === "G" ? await mounceFor(q.n).catch(() => null) : null, thy = q.n[0] === "G" ? await thayerFor(q.n).catch(() => null) : null; el.innerHTML = lexHTML(q.n, {lex, mnc, thy, forms: []}); } return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; return; }
     if (t.dataset.wsoth !== undefined) {
       const box = p.querySelector("#wsoth"), others = VERS.filter(v => v.strongs && v.id !== ver);
@@ -5652,8 +5663,9 @@ function openLexicons(){
   const sw = (id, on, label) => `<label class="row" style="gap:8px;cursor:pointer;margin-top:6px"><input type="checkbox" data-lexopt="${id}"${on ? " checked" : ""}> ${label}</label>`;
   const draw = async () => {
     const o = lexOpt(), reg = await getJSON("data/lexs.json").catch(() => null), greg = await getJSON("data/gram.json").catch(() => null);
+    for (const l of LEXICONS) if (l.reg && !l.parts) l.parts = await getJSON(l.reg).catch(() => null);
     const mb = b => Math.max(1, Math.round(b / 1e6)) + " MB";
-    const size = l => l.size || (reg ? reg.filter(([a]) => a[0] === l.lang).reduce((t, x) => t + x[2], 0) : 0);
+    const size = l => l.size || (l.parts ? l.parts.reduce((t, x) => t + x[2], 0) : 0) || (l.reg ? 0 : reg ? reg.filter(([a]) => a[0] === l.lang).reduce((t, x) => t + x[2], 0) : 0);
     const dlLabel = NLIB ? "Add" : "Download for offline";
     const gramRow = `<div style="padding:6px 0${NLIB ? ";border-bottom:1px solid var(--line)" : ""}"><b>Grammar of each word</b><div class="hint">The Hebrew or Greek word as it stands in the verse, with its parsing (tense, voice, mood, person, number) and what that form means. From STEPBible, Tyndale House (CC BY 4.0).</div>
       ${sw("gram", o.gram, "Show in the word popover")}${KEEP && greg ? `<div style="margin-top:6px"><button class="btn sm" data-lexdl="gram">${dlLabel} · ${mb(greg.reduce((t, x) => t + x[2], 0))}</button></div>` : ""}</div>`;
@@ -5661,11 +5673,12 @@ function openLexicons(){
       <div style="padding:6px 0;${NLIB ? "" : "border-bottom:1px solid var(--line)"}"><b>Strong's Exhaustive Concordance dictionary</b><div class="hint">1890 · The Hebrew and Greek dictionary behind the numbers. Always shown when you tap a word.</div></div>
       ${NLIB ? "" : gramRow}</div>
       <div class="sec"><p class="lab">${NLIB ? "Add to your library" : "Optional"}</p>${NLIB ? gramRow : ""}${LEXICONS.map(l => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(l.name)}</b><div class="hint">${esc(l.year)} · ${esc(l.about)}</div>
-        ${sw(l.id, o[l.id], "Show in the word popover, under Strong's")}${KEEP && (reg || l.file) ? `<div style="margin-top:6px"><button class="btn sm" data-lexdl="${l.id}">${dlLabel} · ${mb(size(l))}</button></div>` : ""}</div>`).join("")}
-      <p class="hint">Turned-on lexicons appear when you tap Show full entry. ${NLIB ? `One you add downloads to ${HERE} and works with no connection.` : `Each part loads the first time it's needed${OFFLINE ? ", or download one to use it with no connection" : ""}.`} Abbott-Smith, the Hebrew lexicon and the grammar: STEPBible.org, Tyndale House, Cambridge (CC BY 4.0). ${esc(LEXICONS[0].credit)}.</p></div>`;
+        ${sw(l.id, o[l.id], "Show in the word popover, under Strong's")}${KEEP && (l.reg ? l.parts : reg || l.file) ? `<div style="margin-top:6px"><button class="btn sm" data-lexdl="${l.id}">${dlLabel} · ${mb(size(l))}</button></div>` : ""}</div>`).join("")}
+      <p class="hint">Turned-on lexicons appear when you tap Show full entry. ${NLIB ? `One you add downloads to ${HERE} and works with no connection.` : `Each part loads the first time it's needed${OFFLINE ? ", or download one to use it with no connection" : ""}.`} Thayer: public domain, from CrossWire Bible Society. Abbott-Smith, the Hebrew lexicon and the grammar: STEPBible.org, Tyndale House, Cambridge (CC BY 4.0). ${esc(LEXICONS[0].credit)}.</p></div>`;
     if (KEEP) p.querySelectorAll("[data-lexdl]").forEach(async b => { const urls = dlUrls(b.dataset.lexdl, reg, greg); if (await keptCount("step-v1", urls) >= urls.length) { b.textContent = `✓ On ${HERE}`; b.disabled = true; } });
   };
-  const dlUrls = (id, reg, greg) => LEXICONS.find(l => l.id === id)?.file ? [LEXICONS.find(l => l.id === id).file] : id === "gram" ? ["data/morph.json", ...greg.map((_, i) => `data/gram/p${i + 1}.json`)]
+  const dlUrls = (id, reg, greg) => LEXICONS.find(l => l.id === id)?.reg ? [LEXICONS.find(l => l.id === id).reg, ...(LEXICONS.find(l => l.id === id).parts || []).map((_, i) => `${LEXICONS.find(l => l.id === id).dir}/p${i + 1}.json`)]
+    : LEXICONS.find(l => l.id === id)?.file ? [LEXICONS.find(l => l.id === id).file] : id === "gram" ? ["data/morph.json", ...greg.map((_, i) => `data/gram/p${i + 1}.json`)]
     : reg.map((x, i) => [x, i]).filter(([x]) => x[0][0] === LEXICONS.find(l => l.id === id).lang).map(([, i]) => `data/lexs/p${i + 1}.json`);
   draw();
   p.addEventListener("change", e => { const id = e.target.dataset?.lexopt; if (!id) return; LS.set("kjvmark.lex", {...lexOpt(), [id]: e.target.checked}); });
@@ -5673,6 +5686,7 @@ function openLexicons(){
     const dl = e.target.closest("[data-lexdl]"); if (!dl) return;
     dl.disabled = true; const [reg, greg] = await Promise.all([getJSON("data/lexs.json"), getJSON("data/gram.json")]).catch(() => []);
     if (!reg) { dl.disabled = false; toast("Couldn't connect. Try again."); return; }
+    const lx = LEXICONS.find(l => l.id === dl.dataset.lexdl); if (lx?.reg && !lx.parts) lx.parts = await getJSON(lx.reg).catch(() => null);
     const urls = dlUrls(dl.dataset.lexdl, reg, greg); let n = 0, bad = 0;
     await Promise.all(urls.map(u => fetch(u).then(r => { if (!r.ok) bad++; }).catch(() => bad++).finally(() => { n++; if (panelAlive(p)) dl.textContent = `Downloading ${Math.round(n / urls.length * 100)}%`; })));
     if (panelAlive(p)) { dl.textContent = bad ? "Try again" : `✓ On ${HERE}`; dl.disabled = !bad; }
