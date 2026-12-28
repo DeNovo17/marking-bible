@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612290100">
+<meta name="marking-page" content="202612290200">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1759,7 +1759,7 @@ function renderText(){
   renderNeighbors(); if (readMode() === "pages") pagesAfterRender();
 }
 // ---------------------------------------------------------------- reading modes
-const readMode = () => ["scroll", "pages"].includes(D.mode) ? D.mode : "chapter";
+const readMode = () => D.mode === "chapter" ? "chapter" : "scroll";
 function chapterStep(b, c, d){
   const L = booksOf(), lo = L[0]?.[0] || 1, hi = L[L.length - 1]?.[0] || 66;
   c += d;
@@ -4949,7 +4949,7 @@ const SWATCHES = ["#ffffff", "#fbf6ea", "#f6eedc", "#f1e4c6", "#eeeeeb", "#e9f2e
   "#1d3b2a", "#2e5d3a", "#2e8b57", "#7fb88f", "#138a8a", "#0f4c5c", "#0a111b", "#16212f",
   "#1d2c4c", "#2f5d8a", "#1f5fbf", "#3a9ad9", "#8fb6e8", "#2d1b4e", "#4b2a7b", "#7b3fa0"];
 const THEMES = [["auto", "Match device"], ["light", "Light"], ["sepia", "Sepia"], ["paper", "Paper"], ["dark", "Dark"], ["night", "Night blue"], ["black", "Black"]];
-const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on",
+const DDEF = {mode: "scroll", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on",
   vnz: 100, vnf: "auto", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain", vnital: "off", vnund: "off", vnold: "off", vnwrap: "none",   // verse numbers
   reffont: "auto", refital: "off", refbold: "off", refcaps: "off", hfont: "auto", hital: "off", hund: "off",
   refline: "dotted", refbk: "full", refsep: ":", pref: "small", ntm: "dagger",                          // references
@@ -4959,6 +4959,9 @@ const DDEF = {mode: "chapter", theme: "auto", font: "schoolbook", fs: 21, lh: "2
 const STYLE_KEYS = ["hlk", "symk", "vn", "vnz", "vnf", "vnw", "vnshape", "vngap", "chnum", "vnital", "vnund", "vnold", "vnwrap", "reffont", "refital", "refbold", "refcaps", "hfont", "hital", "hund", "refline", "refbk", "refsep", "pref", "ntm", "quotes", "hz", "hst", "hal", "talign", "pstart", "pad", "ttl", "lh", "mw", "layout"];
 const LOOK = ["theme", "font", ...COLOR_ROWS.map(r => r[0]), ...STYLE_KEYS];   // what a saved theme remembers
 let D = {...DDEF, fs: LS.get("kjvmark.fs", 21), ...LS.get("kjvmark.disp", {})};
+// Continuous scroll is now the way to read, with chapter by chapter as the choice; turning pages is gone.
+if (!LS.get("kjvmark.mode2", false)) { D.mode = "scroll"; LS.set("kjvmark.mode2", true); LS.set("kjvmark.disp", D); }
+if (D.mode === "pages") D.mode = "scroll";
 if (D.vnc === "soft") D.vnc = "#9a9a9a";
 if (D.vnf === "sans") D.vnf = "auto";   // earlier: "sans" (the usual) or "text"
 // A font for part of the page: auto (as the app sets it), sans (clean), text (the text's font), or one of FONTS
@@ -5066,7 +5069,7 @@ function previewHTML(k){
   if (k === "mode") {
     const m = readMode(), box = (id, label, inner) => `<div class="mmode${m === id ? " on" : ""}"><div class="mfr">${inner}</div><small>${label}</small></div>`;
     const lines = n => Array.from({length: n}, (_, i) => `<i style="width:${70 + (i * 37) % 30}%"></i>`).join("");
-    return page(`<div class="mmodes">${box("chapter", "Chapter by chapter", `<b>Gen 1</b>${lines(6)}<em>Next ›</em>`)}${box("scroll", "Continuous scroll", `<b>Gen 1</b>${lines(3)}<b>Gen 2</b>${lines(3)}<em>↓</em>`)}${box("pages", "Turn pages", `<div class="mpg">${lines(5)}</div><div class="mpg">${lines(5)}</div><em>‹ ›</em>`)}</div>`);
+    return page(`<div class="mmodes">${box("scroll", "Continuous scroll", `<b>Gen 1</b>${lines(3)}<b>Gen 2</b>${lines(3)}<em>↓</em>`)}${box("chapter", "Chapter by chapter", `<b>Gen 1</b>${lines(6)}<em>Next ›</em>`)}</div>`);
   }
   if (k === "width") {
     const narrow = !MAC && innerWidth < (+D.mw || 720) + 40;
@@ -5138,8 +5141,8 @@ function openDisplay(openRow, keepFocus){
       <p class="hint" style="margin:10px 0 4px">Symbols behind a word</p><div class="row"><span class="hint" style="margin:0">Faint</span><input type="range" id="dsymk" min="15" max="100" step="5" value="${D.symk}" style="flex:1" aria-label="Strength of symbols behind words"><span class="hint" style="margin:0">Full</span></div>
       <p class="hint">Symbols before, after, above and below a word are always full strength. A faint symbol behind a word keeps the word easier to read.</p>
       <button class="btn sm" data-dreset="marks">Reset</button></div>`;
-  if (T === "text") h += `<div class="sec" style="border:0"><p class="lab">Reading</p>${radios("dmode", [["chapter", "Chapter by chapter"], ["scroll", "Continuous scroll"], ["pages", "Turn pages"]], readMode())}
-      <p class="hint" style="margin:4px 0 0">${readMode() === "scroll" ? "Keep scrolling: the next chapter follows on, and the one before is above." : readMode() === "pages" ? "Swipe sideways, or use ‹ ›, to turn pages. The last page leads into the next chapter." : "One chapter at a time, with Previous and Next at the end."}</p></div>
+  if (T === "text") h += `<div class="sec" style="border:0"><p class="lab">Reading</p>${radios("dmode", [["scroll", "Continuous scroll"], ["chapter", "Chapter by chapter"]], readMode())}
+      <p class="hint" style="margin:4px 0 0">${readMode() === "scroll" ? "Keep scrolling: the next chapter follows on, and the one before is above." : "One chapter at a time, with Previous and Next at the end."}</p></div>
     <div class="sec"><p class="lab">Font</p>${radios("dfont", Object.entries(FONTS).map(([k, v]) => [k, v[0]]), FONTS[D.font] ? D.font : DDEF.font, (v, l) => `<b style="font-weight:inherit;font-family:${esc(FONTS[v][2] || `'${FONTS[v][1]}',serif`)}">${esc(l)}</b>`)}
       <p class="lab" style="margin-top:14px">Your own fonts</p>
       ${myFonts.map(f => `<div class="onw"><span class="grow" style="font-family:'U-${esc(f.id)}',serif;font-size:18px">${esc(f.name)}</span><button class="btn sm" data-fontrm="${esc(f.id)}">Remove</button></div>`).join("")}
