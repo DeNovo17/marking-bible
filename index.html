@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612290030">
+<meta name="marking-page" content="202612290100">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -825,7 +825,10 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 :root[data-dock=right].dockmin header{margin-right:-48px}
 :root[data-dock=right] #histbar{right:calc(var(--dockw,420px) + 10px)}
 :root[data-dock=right].dockmin #histbar{right:58px}
-#dock .dgrab{flex:none;height:14px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+#dock .dgrab{flex:none;height:14px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* a finger needs a bigger target than the bar shows: the grip reaches above the pane's edge and into the header gap */
+@media (pointer:coarse){#dock .dgrab{height:24px}#dock .dgrab::after{content:"";position:absolute;left:0;right:0;top:-18px;bottom:-4px}
+  :root[data-dock=right] #dock .dgrab{width:28px;left:-14px}:root[data-dock=right] #dock .dgrab::after{top:0;bottom:0;left:-4px;right:-4px}}
 #dock .dgrab::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line)}
 :root[data-dock=right] #dock .dgrab{position:absolute;left:-7px;top:0;bottom:0;width:14px;height:auto;cursor:ew-resize}
 :root[data-dock=right] #dock .dgrab::before{width:4px;height:40px}
@@ -5353,15 +5356,16 @@ function dockWire(d){
   g.addEventListener("pointerdown", e => {
     e.preventDefault(); g.setPointerCapture(e.pointerId);
     const x0 = e.clientX, y0 = e.clientY; let moved = false;
+    const r0 = d.getBoundingClientRect(), h0 = DK.min ? Math.max(r0.height, innerHeight * .2) : r0.height, w0 = DK.min ? 260 : r0.width;   // the size where you took hold
     const move = ev => {
-      if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 6) moved = true;
+      if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > (ev.pointerType === "touch" ? 4 : 6)) moved = true;
       if (!moved) return;
       if (DK.min) DK.min = false;
-      if (dockSide() === "right") DK.w = innerWidth - ev.clientX; else DK.h = (innerHeight - ev.clientY) / innerHeight * 100;
+      if (dockSide() === "right") DK.w = w0 + (x0 - ev.clientX); else DK.h = (h0 + (y0 - ev.clientY)) / innerHeight * 100;   // follows the finger, no jump
       dockLayout(); dockHead();
     };
-    const up = () => { g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
-      if (!moved) DK.min = !DK.min;
+    const up = ev => { g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+      if (!moved && ev.type === "pointerup") DK.min = !DK.min;   // a cancelled touch (the system took it) isn't a tap
       DK.h = Math.min(80, Math.max(20, DK.h)); DK.w = Math.min(innerWidth * .55, Math.max(260, DK.w)); dockSave(); dockChanged(); };
     g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
   });
