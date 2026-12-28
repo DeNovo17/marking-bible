@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612282300">
+<meta name="marking-page" content="202612290030">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -760,7 +760,7 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pl .pg{font-size:14px;line-height:1.4}.pl .gform{font-size:18px}.pl .gform[dir=rtl]{font-size:20px}
 .pl .lsec{margin:10px 0 2px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 .pl .lexe{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-.lexe.thy > div{margin-top:.35em}.lexe.thy .t1{margin-left:1.1em}.lexe.thy .t2{margin-left:2.2em}.lexe.thy button.link{min-height:0;padding:0;font:inherit}
+.lexe.mylex{margin-bottom:8px}.lexe.mylex p{margin:.3em 0}.lexe.thy > div{margin-top:.35em}.lexe.thy .t1{margin-left:1.1em}.lexe.thy .t2{margin-left:2.2em}.lexe.thy button.link{min-height:0;padding:0;font:inherit}
 .pl .xr{color:var(--refc,var(--accent));cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
 .mtext{font:20px/1.65 var(--tf);margin:4px 0 10px}
 .covered{filter:blur(7px);user-select:none}
@@ -2402,11 +2402,12 @@ function openPop(){
   const fillLex = () => { nums.slice(0, 3).forEach(n => { const el = pop.querySelector(`[data-num="${CSS.escape(n)}"]`); if (el) el.innerHTML = full ? lexHTML(n, sd[n]) : lexShort(n, sd[n]); }); };
   const lo = lexOpt();
   const top = nums.slice(0, 3);
-  if (nums.length && !long && (lo.gram || lo.grk || lo.heb || lo.mnc || lo.thy)) Promise.all([lo.gram ? loadMorph() : 0, lo.gram ? gramFor(sel.vk) : [],
+  if (nums.length && !long) Promise.all([lo.gram ? loadMorph() : 0, lo.gram ? gramFor(sel.vk) : [],
       Promise.all(top.map(n => lo[n[0] === "G" ? "grk" : "heb"] ? lexFor(n).catch(() => null) : null)),
       Promise.all(top.map(n => lo.mnc && n[0] === "G" ? mounceFor(n).catch(() => null) : null)),
-      Promise.all(top.map(n => lo.thy && n[0] === "G" ? thayerFor(n).catch(() => null) : null))]).then(([, forms, lx, mn, th]) => {
-    top.forEach((n, i) => { sd[n] = {forms: forms.filter(f => f.n === n), lex: lx[i], mnc: mn[i], thy: th[i]}; });
+      Promise.all(top.map(n => lo.thy && n[0] === "G" ? thayerFor(n).catch(() => null) : null)),
+      Promise.all(top.map(n => myLexFor(n).catch(() => [])))]).then(([, forms, lx, mn, th, my]) => {
+    top.forEach((n, i) => { sd[n] = {forms: forms.filter(f => f.n === n), lex: lx[i], mnc: mn[i], thy: th[i], my: my[i]}; });
     if ($("#pop") === pop && pop.contains(pop.querySelector(".pls")) && STRONGS) { fillLex(); placePop(true); }
   }).catch(() => {});
   if (nums.length && !long) loadStrongs().then(() => {
@@ -2477,6 +2478,7 @@ function lexHTML(n, sd){
    ${more ? `<button class="link" data-more>Word origin and senses</button><p class="more" hidden>${esc(more)}</p>` : ""}` : ""}
    ${forms.length ? `<p class="lsec">In this verse</p>${forms.map(f => gramLine(f, true)).join("")}` : ""}
    ${sd?.mnc ? `<p class="lsec">Mounce, Concise Greek Dictionary</p>${sd.mnc.map(m => `<p>${sd.mnc.length > 1 ? `<span lang="grc">${esc(m[0])}</span> · ` : ""}${esc(m[3])}${m[2] ? ` <span class="hint">(${m[2]}× in the NT)</span>` : ""}</p>`).join("")}<p class="hint" style="font-size:12px">${esc(LEXICONS[0].credit)}</p>` : ""}
+   ${(sd?.my || []).map(x => `<p class="lsec">${esc(x.name)}</p>${x.h.map(h => `<div class="lexe mylex">${h}</div>`).join("")}`).join("")}
    ${sd?.thy ? `<p class="lsec">Thayer's Greek-English Lexicon</p><div class="lexe thy">${sd.thy}</div><p class="hint" style="font-size:12px">Thayer (1889), public domain · CrossWire Bible Society</p>` : ""}
    ${ent ? `<p class="lsec">${esc(LEXICONS.find(l => l.id === (n[0] === "G" ? "grk" : "heb")).name)}</p>${ent[3] ? `<p><b>${esc(ent[3].replace(/^:\s*/, ""))}</b></p>` : ""}<div class="lexe">${ent[4]}</div>`
       + (others.length ? `<p class="hint">Other meanings of ${esc(n)}: ${others.map(x => esc(x[3].replace(/^:\s*/, ""))).join("; ")}</p>` : "") : ""}
@@ -3661,7 +3663,7 @@ function wsBind(p, q, ver, hits){
     if (t.dataset.wsb) { const b = +t.dataset.wsb; if (!hits.some(h => h.b === b)) return; setFil({l: bookName(b), b, f: h => h.b === b}); p.querySelector("#wsocc")?.scrollIntoView({block: "start", behavior: "smooth"}); return; }
     if (t.dataset.wsn !== undefined) { if (!t.dataset.wsn) return setFil({l: "No Strong's number", f: h => !h.n}); navStack.push(navCur); return openWordStudy({n: t.dataset.wsn, ver}); }
     if (t.dataset.wsfull !== undefined) { const el = p.querySelector(".wsfull"); el.hidden = !el.hidden; t.textContent = el.hidden ? "Full dictionary entry" : "Hide the full entry";
-      if (!el.hidden && !el.innerHTML) { el.innerHTML = '<p class="hint">Loading…</p>'; const lex = await lexFor(q.n).catch(() => null), mnc = q.n[0] === "G" ? await mounceFor(q.n).catch(() => null) : null, thy = q.n[0] === "G" ? await thayerFor(q.n).catch(() => null) : null; el.innerHTML = lexHTML(q.n, {lex, mnc, thy, forms: []}); } return; }
+      if (!el.hidden && !el.innerHTML) { el.innerHTML = '<p class="hint">Loading…</p>'; const lex = await lexFor(q.n).catch(() => null), mnc = q.n[0] === "G" ? await mounceFor(q.n).catch(() => null) : null, thy = q.n[0] === "G" ? await thayerFor(q.n).catch(() => null) : null, my = await myLexFor(q.n).catch(() => []); el.innerHTML = lexHTML(q.n, {lex, mnc, thy, my, forms: []}); } return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; return; }
     if (t.dataset.wsoth !== undefined) {
       const box = p.querySelector("#wsoth"), others = VERS.filter(v => v.strongs && v.id !== ver);
@@ -5691,6 +5693,7 @@ function openLexicons(){
       ${NLIB ? "" : gramRow}</div>
       <div class="sec"><p class="lab">${NLIB ? "Add to your library" : "Optional"}</p>${NLIB ? gramRow : ""}${LEXICONS.map(l => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(l.name)}</b><div class="hint">${esc(l.year)} · ${esc(l.about)}</div>
         ${sw(l.id, o[l.id], "Show in the word popover, under Strong's")}${KEEP && (l.reg ? l.parts : reg || l.file) ? `<div style="margin-top:6px"><button class="btn sm" data-lexdl="${l.id}">${dlLabel} · ${mb(size(l))}</button></div>` : ""}</div>`).join("")}
+      ${(await loadDicts()).filter(m => m.lex).length ? `<div class="sec"><p class="lab">Your lexicons</p>${(await loadDicts()).filter(m => m.lex).map(m => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(m.name)}</b><div class="hint">${m.n.toLocaleString()} entries · imported, kept on ${HERE} only. Remove it in Dictionaries.</div>${sw("my:" + m.id, !LS.get("kjvmark.mylexoff", []).includes(m.id), "Show in the word popover, under Strong's")}</div>`).join("")}</div>` : `<p class="hint">You can also import a lexicon of your own (a MySword or e-Sword one keyed by Strong's numbers) in Dictionaries → Import a dictionary.</p>`}
       <p class="hint">Turned-on lexicons appear when you tap Show full entry. ${NLIB ? `One you add downloads to ${HERE} and works with no connection.` : `Each part loads the first time it's needed${OFFLINE ? ", or download one to use it with no connection" : ""}.`} Thayer: public domain, from CrossWire Bible Society. Abbott-Smith, the Hebrew lexicon and the grammar: STEPBible.org, Tyndale House, Cambridge (CC BY 4.0). ${esc(LEXICONS[0].credit)}.</p></div>`;
     if (KEEP) p.querySelectorAll("[data-lexdl]").forEach(async b => { const urls = dlUrls(b.dataset.lexdl, reg, greg); if (await keptCount("step-v1", urls) >= urls.length) { b.textContent = `✓ On ${HERE}`; b.disabled = true; } });
   };
@@ -5698,7 +5701,9 @@ function openLexicons(){
     : LEXICONS.find(l => l.id === id)?.file ? [LEXICONS.find(l => l.id === id).file] : id === "gram" ? ["data/morph.json", ...greg.map((_, i) => `data/gram/p${i + 1}.json`)]
     : reg.map((x, i) => [x, i]).filter(([x]) => x[0][0] === LEXICONS.find(l => l.id === id).lang).map(([, i]) => `data/lexs/p${i + 1}.json`);
   draw();
-  p.addEventListener("change", e => { const id = e.target.dataset?.lexopt; if (!id) return; LS.set("kjvmark.lex", {...lexOpt(), [id]: e.target.checked}); });
+  p.addEventListener("change", e => { const id = e.target.dataset?.lexopt; if (!id) return;
+    if (id.startsWith("my:")) { const off = LS.get("kjvmark.mylexoff", []).filter(x => x !== id.slice(3)); if (!e.target.checked) off.push(id.slice(3)); LS.set("kjvmark.mylexoff", off); return; }
+    LS.set("kjvmark.lex", {...lexOpt(), [id]: e.target.checked}); });
   p.addEventListener("click", async e => {
     const dl = e.target.closest("[data-lexdl]"); if (!dl) return;
     dl.disabled = true; const [reg, greg] = await Promise.all([getJSON("data/lexs.json"), getJSON("data/gram.json")]).catch(() => []);
@@ -5932,7 +5937,7 @@ async function openMaps(opt = {}){
 const dictsTx = async (mode, fn) => { const db = await fontDB(); return new Promise((res, rej) => { const tx = db.transaction("dicts", mode), q = fn(tx.objectStore("dicts")); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
 let dictList = null;   // [{id, name, about, n}] without the entries
 const dictCache = new Map();
-async function loadDicts(){ if (dictList) return dictList; try { dictList = ((await dictsTx("readonly", st => st.getAll())) || []).map(d => ({id: d.id, name: d.name, about: d.about, n: d.t.length})).sort((a, b) => a.name.localeCompare(b.name)); } catch { dictList = []; } return dictList; }
+async function loadDicts(){ if (dictList) return dictList; try { dictList = ((await dictsTx("readonly", st => st.getAll())) || []).map(d => ({id: d.id, name: d.name, about: d.about, n: d.t.length, lex: !!d.lx})).sort((a, b) => a.name.localeCompare(b.name)); } catch { dictList = []; } return dictList; }
 async function getDict(id){ if (dictCache.has(id)) return dictCache.get(id); const d = await dictsTx("readonly", st => st.get(id)); if (d) { dictCache.clear(); dictCache.set(id, d); } return d; }
 // e-Sword writes references as "Exo_4:14"; its abbreviations differ from the usual in places ("Jud" is Jude).
 const ESW = "Gen Exo Lev Num Deu Jos Jdg Rut 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezr Neh Est Job Psa Pro Ecc Son Isa Jer Lam Eze Dan Hos Joe Amo Oba Jon Mic Nah Hab Zep Hag Zec Mal Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Php Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jas 1Pe 2Pe 1Jo 2Jo 3Jo Jud Rev".split(" ");
@@ -5966,13 +5971,31 @@ async function importDict(file){
   rows = rows.filter(r => r[0] && r[1]).map(([t, h]) => [t, linkRefsHTML(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|\son\w+="[^"]*"/gi, ""))]);
   if (!rows.length) { toast("No topics were found in that file."); return null; }
   rows.sort((a, b) => a[0].localeCompare(b[0], undefined, {sensitivity: "base"}));
-  const ix = {};
-  rows.forEach(([, h], i) => { for (const m of h.matchAll(/data-ref="(\d+)"/g)) { const l = (ix[m[1]] ||= []); if (l.at(-1) !== i) l.push(i); } });
-  const d = {id: newId("d"), name: name.slice(0, 80), about, t: rows, ix};
+  const ix = {}, lx = lexIndex(rows);
+  if (!lx) rows.forEach(([, h], i) => { for (const m of h.matchAll(/data-ref="(\d+)"/g)) { const l = (ix[m[1]] ||= []); if (l.at(-1) !== i) l.push(i); } });
+  const d = {id: newId("d"), name: name.slice(0, 80), about, t: rows, ix, ...(lx ? {lx} : {})};
   try { await dictsTx("readwrite", st => st.put(d)); } catch { toast("It couldn't be kept on this device (not enough room?)."); return null; }
   dictList = null; await loadDicts();
-  toast(`Added ${d.name}: ${rows.length.toLocaleString()} topics.`);
+  toast(lx ? `Added ${d.name}: ${rows.length.toLocaleString()} entries. It shows under Strong's when you tap Show full entry.` : `Added ${d.name}: ${rows.length.toLocaleString()} topics.`);
   return d;
+}
+// A lexicon you import: a dictionary whose topics are Strong's numbers ("G25", "H0001", "g25a"), as MySword lexicons are.
+// → {G25: [row, ...]} or null when it isn't one
+function lexIndex(rows){
+  const lx = {}; let n = 0;
+  rows.forEach(([t], i) => { const m = String(t).trim().match(/^([GH])0*(\d{1,5})([a-z]?)$/i); if (m) { n++; (lx[m[1].toUpperCase() + m[2] + m[3].toLowerCase()] ||= []).push(i); } });
+  return n >= 50 && n >= rows.length * .7 ? lx : null;
+}
+// Your lexicons' entries for a number: [{id, name, h: [html, ...]}]. Kept in memory once read.
+const myLexCache = new Map();
+async function myLexFor(n){
+  const out = [], off = LS.get("kjvmark.mylexoff", []);
+  for (const m of await loadDicts()) {
+    if (!m.lex || off.includes(m.id)) continue;
+    let d = myLexCache.get(m.id); if (!d) { d = await dictsTx("readonly", st => st.get(m.id)).catch(() => null); if (!d) continue; myLexCache.set(m.id, d); }
+    const l = d.lx?.[n]; if (l?.length) out.push({id: m.id, name: m.name, h: l.map(i => d.t[i][1])});
+  }
+  return out;
 }
 // topics in your dictionaries that list this verse: [{id, name, i, topic}]
 async function dictTopicsFor(vk){
@@ -5987,7 +6010,7 @@ async function openDicts(open){
   const cat = await getJSON("data/dicts.json").catch(() => []), adding = new Set();
   const mbs = n => Math.max(0.1, n / 1e6).toFixed(n < 1e6 ? 1 : 0) + " MB";
   const addList = () => { const l = cat.filter(c => !dictList.some(m => m.id === "pd-" + c.id)); return l.length ? `<div class="sec"><p class="lab">Add a dictionary</p><p class="hint" style="margin-top:0">Free, public-domain dictionaries and topical indexes. One you add is kept on ${HERE} and works with no connection.</p>${l.map(c => `<div class="cmtrow"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(c.name)}</b><div class="hint">${esc(c.year)} · ${c.n.toLocaleString()} topics · ${esc(c.about)}</div></div><button class="btn sm" data-dadd="${esc(c.id)}" style="flex:none"${adding.has(c.id) ? " disabled" : ""}>${adding.has(c.id) ? "Adding…" : "Add · " + mbs(c.size)}</button></div></div>`).join("")}</div>` : ""; };
-  const listPage = () => `${head("Dictionaries")}${dictList.length ? '<p class="lab">In your library</p>' : ""}${dictList.length ? dictList.map(m => `<div class="cmtrow row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button class="link" style="text-align:left" data-dopen="${esc(m.id)}"><b>${esc(m.name)}</b><div class="hint">${m.n.toLocaleString()} topics</div></button><button class="mini" data-ddel="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div>`).join("") : `<p class="hint">None yet. Add one below, or import a Bible dictionary or topical index (like a chain reference) you have.</p>`}
+  const listPage = () => `${head("Dictionaries")}${dictList.length ? '<p class="lab">In your library</p>' : ""}${dictList.length ? dictList.map(m => `<div class="cmtrow row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button class="link" style="text-align:left" data-dopen="${esc(m.id)}"><b>${esc(m.name)}</b><div class="hint">${m.n.toLocaleString()} ${m.lex ? "entries · a lexicon, shown under Strong's" : "topics"}</div></button><button class="mini" data-ddel="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">${TRASH}</button></div>`).join("") : `<p class="hint">None yet. Add one below, or import a Bible dictionary or topical index (like a chain reference) you have.</p>`}
     ${addList()}
     <div class="sec"><p class="lab">Import</p><label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import a dictionary<input type="file" id="dfile" accept=".dctx,.dcti,.mybible,.sqlite3,.SQLite3" hidden></label>
     <ul class="hint" style="margin:8px 0 0;padding-left:18px;line-height:1.5"><li>e-Sword dictionaries and topical indexes (<b>.dctx</b>, <b>.dcti</b>) that aren't locked. If yours came as an installer (<b>.exe</b>), the file is inside it.</li><li>MySword dictionaries (<b>.dct.mybible</b>) and MyBible ones (<b>.dictionary.SQLite3</b>)</li></ul>
@@ -6020,7 +6043,7 @@ async function openDicts(open){
         dictList = null; await loadDicts(); toast(`Added ${d.name}`);
       } catch { toast("It couldn't be added. Check your connection and try again."); }
       adding.delete(id); if (panelAlive(p) && !cur2) draw(); return; }
-    const del = t.closest("[data-ddel]"); if (del) { const m = dictList.find(x => x.id === del.dataset.ddel); if (m && confirm(`Remove ${m.name} from this device?`)) { await dictsTx("readwrite", st => st.delete(m.id)); dictCache.delete(m.id); dictList = null; await loadDicts(); draw(); } return; }
+    const del = t.closest("[data-ddel]"); if (del) { const m = dictList.find(x => x.id === del.dataset.ddel); if (m && confirm(`Remove ${m.name} from this device?`)) { await dictsTx("readwrite", st => st.delete(m.id)); dictCache.delete(m.id); myLexCache.delete(m.id); dictList = null; await loadDicts(); draw(); } return; }
   });
   p.addEventListener("change", async e => { if (e.target.id !== "dfile") return; const f = e.target.files[0]; e.target.value = ""; const d = await importDict(f); if (d && panelAlive(p)) { cur2 = d; q = ""; topic = -1; draw(); } });
 }
