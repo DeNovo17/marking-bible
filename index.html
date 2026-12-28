@@ -191,9 +191,8 @@ svg.links g{opacity:.22;transition:opacity .2s}
 svg.links g.on{opacity:1}
 svg.links g.on path{stroke-width:2.6}
 svg.links text{font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.flash{animation:fl 1.6s ease-out}
-@keyframes fl{0%{background:light-dark(#c79a3b55,#c79a3b66)}100%{background:transparent}}
-@media (prefers-reduced-motion:reduce){.flash{animation:none;background:light-dark(#c79a3b33,#c79a3b44)}}
+.flash{animation:fl 1.4s ease-in-out}   /* a brief glow that fades; a fade isn't motion, so it plays with Reduce Motion on too */
+@keyframes fl{0%,25%{background:light-dark(#c79a3b40,#c79a3b55)}100%{background:transparent}}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:36px}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:500}
 .btn:hover{border-color:var(--soft)}
@@ -665,6 +664,9 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .seg.sh input:checked+span{border-color:var(--ink);background:none}
 .seg.sh .sw{width:20px;height:20px;flex:none}
 .seg .cust span{position:relative}
+.seg .cbig span{min-width:170px;justify-content:flex-start;gap:10px}
+.seg .cbig .sw{width:28px;height:28px}
+.seg .cbig .cnm{font-weight:500}
 .seg .cust input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .seg.icons span{flex:1;height:64px;min-height:0;padding:6px 2px 4px;justify-content:flex-start;flex-direction:column;gap:3px}
 .seg.icons small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 10px/1.15 Inter,system-ui,sans-serif;text-align:center;color:var(--soft);white-space:normal}
@@ -737,6 +739,12 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .pl .more{white-space:pre-line;font-size:14px}
 .pchip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:light-dark(#2a4f8f0d,#8fb3ea1a);position:relative;padding-right:24px}
 .pchip.on::after{content:"×";position:absolute;right:6px;top:50%;transform:translateY(-52%);font:600 15px Inter,sans-serif;color:var(--accent)}
+.pchip.mbtn{min-width:46px;justify-content:center;color:var(--accent);position:sticky;left:0;z-index:1;box-shadow:6px 0 8px -4px var(--bg)}
+.pchip.mbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pchip.mbtn.on2{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pall{padding:4px 2px 6px;max-width:min(460px,calc(100vw - 30px))}
+.pallg{display:flex;flex-wrap:wrap;gap:6px;max-height:min(34vh,260px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.pchip[hidden]{display:none}
 .pchip.ghost{color:var(--soft);font-size:20px;min-width:42px;justify-content:center}
 .pmode{display:flex;gap:6px;padding:2px 2px 6px}
 .pmode select{min-height:36px;font-size:14px;padding:4px 8px;flex:1 1 auto;max-width:100%}
@@ -776,15 +784,18 @@ body{--bnavh:calc(58px + env(safe-area-inset-bottom,0px))}
  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0000000f}
 #bnav button{display:flex;align-items:center;gap:4px;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 15px Inter,system-ui,sans-serif;padding:0 10px}
 #bnav button:hover{background:light-dark(#0000000a,#ffffff10)}
-#bnav #bback{justify-self:start;max-width:100%;min-width:0}#bnav #bfwd{justify-self:end;max-width:100%;min-width:0}
-#bnav :is(#bback,#bfwd) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bnav .bside{display:flex;gap:6px;justify-self:start}#bnav .bend{justify-self:end}
+#bnav .bside button{width:48px;justify-content:center;padding:0}
+#bnav .bside .ico{width:24px;height:24px}
+#bnav #dockb,#bnav #deskb{width:58px;justify-content:center;padding:0!important}
+:root:not(.mac) header .hnav{display:none}
 #bnav :is(#bback,#bfwd):disabled{opacity:.35;cursor:default}
 #bnav :is(#bback,#bfwd):disabled:hover{background:none}
 #bnav .ico{color:var(--accent)}
 #bnav #dockb{padding:0 18px;border:1px solid var(--line);border-radius:22px;font-weight:600;color:var(--accent)}
 #bnav #dockb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 #bnav #dockb[aria-pressed=true] .ico{color:var(--bg)}
-@media (max-width:340px){#bnav #bback span,#bnav #bfwd span{display:none}}
+@media (max-width:340px){#bnav .bside button{width:40px}}
 body:has(#pickbar:not(:empty)) #bnav{display:none}
 main{padding-bottom:calc(var(--bnavh) + 100px)}
 #histbar{bottom:calc(var(--bnavh) + 12px)}
@@ -1011,6 +1022,39 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
  #printout .sdoc h2{break-after:avoid}
  #printout .sdoc .ppass,#printout .sdoc blockquote{break-inside:avoid}
 }
+
+/* word study */
+@media (min-width:900px){.panel.wspanel{width:min(800px,70vw)}}
+.wshd{display:flex;gap:14px;align-items:center;margin:2px 0 6px}
+.wshd .lemma{font-size:36px;line-height:1.1}
+.wsmeta{gap:8px;align-items:center;margin:8px 0}
+.wsmeta select{width:auto}
+.wstiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.wst{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:2px;font:inherit}
+.wst b{font:700 21px/1.1 Inter,system-ui,sans-serif}.wst small{color:var(--soft);font-size:12px}
+button.wst b{color:var(--accent);font-size:16px}
+@media (max-width:480px){.wstiles{grid-template-columns:repeat(3,1fr);gap:6px}.wst{padding:6px 9px}.wst b{font-size:18px}.wst.wfirst{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px}
+  .wsrow{min-height:30px;padding:4px 6px}}
+.wspanel .lab{margin-top:18px}
+.wsrows{display:flex;flex-direction:column;gap:2px}
+.wsrow{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 84px;gap:10px;align-items:center;border:0;background:none;color:var(--ink);text-align:left;padding:6px 6px;border-radius:8px;font:inherit;min-height:36px}
+:root.phone .wsrow,.wsrow:not(:has(.wsbar)){grid-template-columns:1fr auto}
+.wsrow[hidden]{display:none}.wsrow:hover{background:var(--panel)}
+.wsrow .wsl small{display:block;color:var(--soft);font-size:12px}
+.wsbar{height:10px;display:block}.wsbar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.wsc{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.wsc small{display:inline-block;min-width:32px;margin-left:6px;color:var(--soft);font-weight:400;font-size:11px}
+.wschart{position:relative;margin:4px 0}.wschart svg{width:100%;height:auto;display:block}
+.wsbr{fill:var(--accent)}.wsbr.dim{opacity:.25}
+.wshit{fill:transparent;cursor:pointer}.wshit:hover{fill:light-dark(#0000000a,#ffffff10)}
+.wsax{stroke:var(--line)}.wsgrid{stroke:var(--line);stroke-dasharray:2 4}.wsdiv{stroke:var(--soft);stroke-dasharray:3 3}
+.wsyl,.wsxl{font:500 11px Inter,system-ui,sans-serif;fill:var(--soft)}
+.wstip{position:absolute;top:-6px;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12.5px Inter,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.wsocc{display:flex;flex-direction:column}
+.wso{border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:9px 4px;font:16px/1.45 var(--tf,Georgia),serif}
+.wso:hover{background:var(--panel)}.wso b{font:600 13px Inter,sans-serif;color:var(--accent);margin-right:4px}
+.wso mark{background:light-dark(#c79a3b40,#c79a3b55);color:inherit;border-radius:3px;padding:0 1px}
+.wsmore{margin:10px auto}
+.wsother{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1041,9 +1085,9 @@ main{padding-bottom:calc(var(--bnavh) + 100px)}
 <button id="edgeprev" class="edgenav" aria-label="Previous page" title="Previous page (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button id="edgenext" class="edgenav" aria-label="Next page" title="Next page (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <nav id="bnav" aria-label="Passages">
- <button id="bback" aria-label="Back" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
- <div class="bmid"><button id="deskb" hidden aria-pressed="false" aria-label="Sermon desk: build a sermon or study beside the text" title="Sermon desk (W)"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M12.5 9h5M12.5 12.5h5M12.5 16h3"/></svg><span>Desk</span></button><button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg><span>Parallel</span></button></div>
- <button id="bfwd" aria-label="Forward" disabled><span>Forward</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <div class="bside"><button id="bback" aria-label="Back" title="Back" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bprev" aria-label="Previous chapter" title="Previous chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
+ <div class="bmid"><button id="deskb" hidden aria-pressed="false" aria-label="Sermon desk: build a sermon or study beside the text" title="Sermon desk (W)"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M12.5 9h5M12.5 12.5h5M12.5 16h3"/></svg></button><button id="dockb" aria-label="Parallel: another version, notes or a commentary beside the text" title="Parallel: another version, notes or a commentary" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg></button></div>
+ <div class="bside bend"><button id="bnext" aria-label="Next chapter" title="Next chapter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button id="bfwd" aria-label="Forward" title="Forward" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </nav>
 <div id="histbar" hidden></div>
 <div id="pickbar"></div>
@@ -1962,8 +2006,8 @@ function renderHistBar(){
   if (MAC) { back = fwd = 0; nativeState(); }   // the Mac's toolbar has Back and Forward
   else {
     const bb = $("#bback"), bf = $("#bfwd");
-    bb.disabled = !back; bb.querySelector("span").textContent = back ? shortRef(back) : "Back"; bb.setAttribute("aria-label", back ? `Back to ${refOf(back)}` : "Back");
-    bf.disabled = !fwd; bf.querySelector("span").textContent = fwd ? shortRef(fwd) : "Forward"; bf.setAttribute("aria-label", fwd ? `Forward to ${refOf(fwd)}` : "Forward");
+    bb.disabled = !back; bb.title = back ? `Back to ${refOf(back)}` : "Back"; bb.setAttribute("aria-label", bb.title);
+    bf.disabled = !fwd; bf.title = fwd ? `Forward to ${refOf(fwd)}` : "Forward"; bf.setAttribute("aria-label", bf.title);
     back = fwd = 0;
   }
   const live = store.ready ? liveSermon() : null;
@@ -1987,6 +2031,7 @@ function showVerse(v){
 function flashVerse(v){
   const el = document.getElementById("v" + v); if (!el) return;
   if (readMode() === "pages") showPage(pageOf(el)); else { if (readMode() === "scroll") holdSwap = true; el.scrollIntoView({block: "center"}); } el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  el.addEventListener("animationend", () => el.classList.remove("flash"), {once: true});
 }
 function step(d){
   const n = chapterStep(cur.b, cur.c, d); if (n) go(n.b, n.c, 0, null, {seq: true});
@@ -2017,12 +2062,13 @@ function radios(name, list, val, render){
 }
 const swatch = (v, l) => `<i class="sw" style="background:${v}" title="${l}"></i>`;
 // Three rows of shades, then "Custom" (any color, from the system picker). none: label for an empty choice.
+// The color: tapping it opens the system color picker (the same grid as Display's colors). none / white: plain choices beside it.
 function colorPick(name, val, none = "", white = false){
   const extra = [...(none ? [["", none]] : []), ...(white ? [["#ffffff", "White"]] : [])];
-  const known = val === "" || COLORS.has(val) || val === "#ffffff";
-  const cv = !known && isHex(val) ? val : "#5a8fd0";
-  return `<div class="shades">${extra.length ? radios(name, extra, val, (v, l) => v ? swatch(v, l) + l : l) : ""}${SHADES.map(row => radios(name, row, val, swatch).replace('class="seg"', 'class="seg sh"')).join("")}
-    <div class="seg"><label class="cust"><input type="radio" name="${name}" value="${cv}"${known ? "" : " checked"} aria-label="Custom color"><span>${swatch(cv, "Custom")}Custom<input type="color" value="${cv}" aria-label="Choose any color"></span></label></div></div>`;
+  const plain = val === "" && !!none || val === "#ffffff" && white;
+  const cv = !plain && isHex(val) ? val.toLowerCase() : "#5a8fd0";
+  const nm = c => MARK_COLORS.find(x => x[0] === c)?.[1] || PALETTE.find(x => x[0] === c)?.[1] || c.toUpperCase();
+  return `<div class="shades"><div class="seg"><label class="cust cbig"><input type="radio" class="cr" name="${name}" value="${cv}"${plain ? "" : " checked"} aria-label="Color"><span>${swatch(cv, "Color")}<b class="cnm">${plain ? "Choose a color" : esc(nm(cv))}</b><input type="color" value="${cv}" aria-label="Choose a color"></span></label></div>${extra.length ? radios(name, extra, val, (v, l) => v ? swatch(v, l) + l : l) : ""}</div>`;
 }
 
 // ================================================================ selection & picking
@@ -2171,6 +2217,7 @@ function doAct(a){
 // ================================================================ the quick popover: actions above the word, Strong's below
 const PICON = {
   map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
+  study: '<path d="M3.5 5.5h6a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2h-6z"/><circle cx="16.5" cy="12.5" r="3.5"/><path d="M19 15l2.5 2.5"/>',
   mark: '<path d="M15.5 4.5l4 4L10 18H6v-4z"/><path d="M13 7l4 4M4 21h16"/>',
   note: '<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h6"/>',
   connect: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M7.5 13.5C9 8 15 8 16.5 13.5"/>',
@@ -2296,6 +2343,8 @@ function openPop(){
     const chip = k => `<button class="pchip${on.has(k.id) ? " on" : ""}" ${on.has(k.id) ? `data-off="${esc(k.id)}" aria-pressed="true" title="Tap to remove ${esc(k.name || "mark")} here"` : `data-apply="${esc(k.id)}" title="${esc(k.name || "Mark")}"`}>${sampleHTML(k, k.name || "Mark")}</button>`;
     const rec = LS.get("kjvmark.recent", []), rank = k => { const i = rec.indexOf(k.id); return i < 0 ? 1e6 + keys.indexOf(k) : i; };
     const ordered = [...keys.filter(k => on.has(k.id)), ...keys.filter(k => !on.has(k.id)).sort((a, b) => rank(a) - rank(b))];
+    // the word's menu shows only the marks on it and the ones you used last; the mark button opens them all
+    const chipsShort = [...keys.filter(k => on.has(k.id)), ...ordered.filter(k => !on.has(k.id)).slice(0, PHONE ? 5 : 7)];
     const btn = (a, label) => `<button data-act="${a}"><svg viewBox="0 0 24 24">${PICON[a]}</svg>${label}</button>`;
     const acts = single ? [btn("note", "Note"), btn("connect", "Connect"), btn("phrase", "Phrase"), btn("topic", "Topic"), btn("memorize", "Memorize")]
       : multi ? [btn("note", "Note"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")]
@@ -2304,6 +2353,7 @@ function openPop(){
     if (on.size) acts.unshift(btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
     else if (conns.length === 1) acts.unshift(`<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
+    if (single) acts.splice(acts.findIndex(x => x.includes('"refs"')), 0, btn("study", "Study"));
     if (!MAPP) loadMaps().catch(() => {});
     const placeHere = single && !sel.seg ? placeForWord(sel.vk, (vo.t.split(" ")[sel.s] || "")) : -1;
     if (placeHere >= 0 && !PHONE) acts.push(`<button data-act="map" data-place="${placeHere}"><svg viewBox="0 0 24 24">${PICON.map}</svg>Map</button>`);
@@ -2315,7 +2365,8 @@ function openPop(){
     if (!modes.some(([v]) => v === (applyMode === "str" ? "str:" + applyNum : applyMode))) applyMode = "word";
     const modeVal = applyMode === "str" ? "str:" + applyNum : applyMode;
     h += `<div class="pa" role="toolbar" aria-label="Mark ${what}"><div class="pmark">`
-      + (keys.length ? `<div class="pchips">${ordered.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}<button class="pchip ghost" data-act="editkey" aria-label="Edit your marking key">＋</button></div>`
+      + (keys.length ? `<div class="pchips"><button class="pchip mbtn" data-allmarks aria-expanded="false" aria-label="All your marks, and the marking key" title="All your marks, and the marking key"><svg viewBox="0 0 24 24">${PICON.mark}</svg></button>${chipsShort.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}</div>`
+          + `<div class="pall" hidden><div class="pallg">${ordered.map(chip).join("")}</div><div class="row" style="gap:14px;padding:6px 2px 2px"><button class="link" data-act="editkey">Set up the marking key</button></div></div>`
         : `<div class="pchips"><button class="pchip" data-act="mkkey">Set up your marking key</button></div>`)
       + (keys.length && modes.length > 1 ? `<div class="pmode"><select id="pmode" aria-label="What to mark">${modes.map(([v, l]) => `<option value="${esc(v)}"${v === modeVal ? " selected" : ""}>Mark: ${esc(l)}</option>`).join("")}</select>
           <select id="pscope" aria-label="Where"${applyMode === "word" ? " hidden" : ""}>${SCOPES.map(([v, l]) => `<option value="${v}"${applyScope === v ? " selected" : ""}>${v === "book" ? esc(bookName(cur.b)) + " only" : l}</option>`).join("")}</select></div>` : "")
@@ -2329,6 +2380,7 @@ function openPop(){
     h += `<div class="pl" role="region" aria-label="Strong's">${nums.length ? nums.slice(0, 3).map(n => `<div class="pls" data-num="${esc(n)}"><span class="num">${esc(n)}</span> <span class="hint">Loading…</span></div>`).join("")
         + (nums.length > 3 ? `<p class="hint">and ${nums.length - 3} more</p>` : "")
         + `<div class="row" style="gap:14px;flex-wrap:wrap"><button class="link" data-lexmore style="min-height:32px;padding:2px 0">Show full entry</button>`
+        + nums.slice(0, 3).map(n => `<button class="link" data-wsn="${esc(n)}" style="min-height:32px;padding:2px 0">Study ${esc(n)}</button>`).join("")
         + nums.slice(0, 3).map(n => `<button class="link" data-every="${esc(n)}" style="min-height:32px;padding:2px 0">Every ${esc(n)} in the ${esc(verInfo(VER).strongs ? verAbbr() : "KJV")}</button>`).join("") + `</div>`
         : `<p class="hint" style="margin:0 0 4px">${verInfo(VER).strongs ? "No Strong's number on this word." : `The ${esc(verAbbr())} has no Strong's numbers. Tap Compare to see this verse in a version that does.`}</p>`}</div>`;
   }
@@ -2359,9 +2411,12 @@ function openPop(){
     if (t.dataset.every) { closePop(); openSearch({q: t.dataset.every, run: true}); return; }
     if (t.dataset.lexmore !== undefined) { full = !full; t.textContent = full ? "Show less" : "Show full entry"; pop.querySelector(".pl").classList.toggle("full", full); if (STRONGS) fillLex(); placePop(!full); return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; t.textContent = m.hidden ? "Word origin and senses" : "Hide origin and senses"; placePop(true); return; }
+    if (t.dataset.allmarks !== undefined) { const a = pop.querySelector(".pall"); a.hidden = !a.hidden; t.setAttribute("aria-expanded", String(!a.hidden)); t.classList.toggle("on2", !a.hidden); t.parentElement.querySelectorAll(".pchip:not(.mbtn)").forEach(x => x.hidden = !a.hidden); placePop(true); return; }
     if (t.dataset.off) return eraseSel(t.dataset.off);
     if (t.dataset.unlink) { getSelection().removeAllRanges(); return unLink(t.dataset.unlink); }
     if (t.dataset.apply) { if (multi) return applyRange(t.dataset.apply); getSelection().removeAllRanges(); return applyKey(t.dataset.apply, words); }
+    if (t.dataset.wsn) { const n = t.dataset.wsn; closePop(); openWordStudy({n, alts: [...nums.map(x => ({n: x})), ...(eng ? [{w: eng}] : [])]}); return; }
+    if (t.dataset.act === "study") { closePop(); openWordStudy({...(nums[0] ? {n: nums[0]} : {w: eng}), alts: [...nums.map(x => ({n: x})), ...(eng ? [{w: eng}] : [])]}); return; }
     if (t.dataset.act) doAct(t.dataset.act);
   };
 }
@@ -3088,7 +3143,7 @@ function addStarter(){
   ];
   S.forEach(([name, color, style, fill, syms, rules], o) => {
     const k = {id: newId("k") + o, name, color, style, fill, syms, o, rules: rules.map(([t, v]) => ({t, v, sc: "all"})), ex: []};
-    keys.push(k); saveItem("keys", k);
+    keys.push(k); saveItem("keys", k); useRecent(k.id);
   });
   sortKeys(); renderAll(); toast("Sample key added. Edit any mark to make it yours.");
   loadStrongs().catch(() => {});
@@ -3176,7 +3231,7 @@ function openEditor(id){
     const nm = p.querySelector("#kname"); if (nm) nm.oninput = e => { k.name = e.target.value; };
     const yt = p.querySelector("#yt"); if (yt) yt.oninput = e => { if (k.syms[li]) { k.syms[li].t = e.target.value.trim(); prev(); } };
     p.oninput = e => { if (e.target.type === "color") pickCustom(e.target); };
-    const pickCustom = c => { const r = c.closest("label").querySelector("input[type=radio]"); r.value = c.value; r.checked = true; r.nextElementSibling.querySelector(".sw").style.background = c.value; r.dispatchEvent(new Event("change", {bubbles: true})); };
+    const pickCustom = c => { const r = c.closest("label").querySelector("input[type=radio]"); r.value = c.value; r.checked = true; r.nextElementSibling.querySelector(".sw").style.background = c.value; const n = r.nextElementSibling.querySelector(".cnm"); if (n) n.textContent = c.value.toUpperCase(); r.dispatchEvent(new Event("change", {bubbles: true})); };
     p.onchange = e => {
       if (e.target.type === "color") return pickCustom(e.target);
       const t = e.target;
@@ -3197,7 +3252,7 @@ function openEditor(id){
           ly.sym = t.value; p.querySelector("#ysname").textContent = SYMS[t.value][0]; p.querySelector("#ytrow").hidden = t.value !== "letter"; const b = p.querySelector(`[data-layer="${li}"] svg`); if (b) b.innerHTML = SYMS[ly.sym][1]; },
         ysz: () => ly.size = t.value,
         yc: () => ly.color = t.value, yp: () => ly.pos = t.value,
-        yss: () => { ly.ss = t.value; if (t.value === "two" && !ly.sf) { ly.sf = "#e8c21a"; p.querySelector('input[name=ysf][value="#e8c21a"]').checked = true; } p.querySelector("#ysfrow").hidden = t.value !== "two"; },
+        yss: () => { ly.ss = t.value; if (t.value === "two" && !ly.sf) { ly.sf = "#e8c21a"; const r = p.querySelector("input[name=ysf].cr"); r.value = "#e8c21a"; r.checked = true; r.nextElementSibling.querySelector(".sw").style.background = "#e8c21a"; r.nextElementSibling.querySelector(".cnm").textContent = "Yellow"; } p.querySelector("#ysfrow").hidden = t.value !== "two"; },
         ysf: () => ly.sf = t.value})[t.name]?.();
       prev();
     };
@@ -3220,7 +3275,7 @@ function openEditor(id){
         if (!needReady()) return;
         if (!stylesOf(k).length && !isHex(k.fill) && !symsOf(k).length) { toast("Choose a style, a fill or a symbol first, so the mark shows."); return; }
         k.name = k.name.trim() || "Untitled mark";
-        if (orig) { Object.assign(orig, k); for (const f of ["sym", "symStyle", "symFill", "pos", "gc", "oc"]) if (!(f in k)) delete orig[f]; } else keys.push(k);
+        if (orig) { Object.assign(orig, k); for (const f of ["sym", "symStyle", "symFill", "pos", "gc", "oc"]) if (!(f in k)) delete orig[f]; } else { keys.push(k); useRecent(k.id); }
         saveItem("keys", orig || k); sortKeys(); renderAll(); openKeys(); toast("Mark saved"); return;
       }
       if (t.id === "kdel") { openKeys(); deleteKeys([orig.id]); return; }
@@ -3439,6 +3494,7 @@ function openMenu(){
       ${PHONE ? "" : row("ws", "ws", "Workspaces", "Panes beside the text: Bibles, commentaries, notes")}
       ${PHONE ? "" : row("maps", "map", "Maps", "Places in this chapter · your own maps")}
       ${row("dict", "lex", "Dictionaries", "Bible dictionaries and topical indexes: add or import")}
+      ${row("study", "lex", "Word study", "A Hebrew, Greek or English word through the Bible")}
       ${row("lex", "lex", "Lexicons", "Strong's" + LEXICONS.filter(l => lexOpt()[l.id]).map(l => " · " + l.short).join(""))}
       <hr>
       ${row("key", "key", "Marking key", store.ready ? `${keys.length} mark${keys.length === 1 ? "" : "s"} · backup` : "")}
@@ -3451,9 +3507,158 @@ function openMenu(){
     </nav>`, true);
   p.classList.add("drawer");
   p.onclick = e => { const t = e.target.closest("[data-m]"); if (!t) return; const m = t.dataset.m;
-    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "maps") openMaps(); else if (m === "harm") { closePanel(); openParallels(); } else if (m === "ws") openWorkspaces(); else if (m === "dict") openDicts(); else if (m === "lex") openLexicons(); else if (m === "key") openKeys();
+    if (m === "book") openPicker(); else if (m === "search") openSearch(); else if (m === "bibles") openBibles(); else if (m === "cmt") openCommentaries(); else if (m === "maps") openMaps(); else if (m === "harm") { closePanel(); openParallels(); } else if (m === "ws") openWorkspaces(); else if (m === "dict") openDicts(); else if (m === "lex") openLexicons(); else if (m === "study") openWordStudy(); else if (m === "key") openKeys();
     else if (m === "notes" || m === "topics" || m === "memory") openStudy(m);
     else if (m === "plan") openPlans(); else if (m === "sermon") openSermons(); else if (m === "pray") openPrayers(); else if (m === "today") { closePanel(); goPiece(td.next || td.pieces[0]); } };
+}
+
+// ================================================================ word study
+// One Hebrew or Greek word (by its Strong's number), or one English word, through the whole Bible: what it means,
+// how the version renders it, how often and where it is used, and every verse. The Mac and iPad draw charts; the iPhone keeps to lists.
+const WS_CACHE = new Map();
+const wsKey = w => wstem(w).replace(/e$/, "");          // love, loves, loved, loveth, loving → "lov"
+const wsNorm = t => String(t).toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}' -]/gu, "").replace(/\s+/g, " ").trim();
+const wsNum = s => { const m = String(s || "").trim().match(/^([GH])0*(\d{1,5})[a-z]?$/i); return m ? m[1].toUpperCase() + m[2] : ""; };
+const wsLabel = q => q.n ? q.n + (STRONGS?.[q.n]?.[2] ? " " + STRONGS[q.n][2] : "") : `“${q.w}”`;
+async function wsGather(ver, q, prog){
+  const id = ver + "|" + (q.n || "w:" + wsKey(q.w)); if (WS_CACHE.has(id)) return WS_CACHE.get(id);
+  const lo = q.n ? (q.n[0] === "G" ? 40 : 1) : 1, hi = q.n ? (q.n[0] === "G" ? 66 : 39) : 66, key = q.w ? wsKey(q.w) : "";
+  const hits = []; let tagged = 0;
+  for (let b = lo; b <= hi; b++) {
+    if (!bk(b)) continue;
+    prog?.(b);
+    let d; try { d = await loadBook(b, ver); } catch { continue; }
+    (d.c || []).forEach((ch, ci) => (ch || []).forEach(vo => {
+      if (!vo?.t) return; const g = vo.g || []; if (g.length) tagged++;
+      const ws = vo.t.split(" "), vk = vkeyOf(b, ci + 1, vo.v);
+      if (q.n) { for (const [s, e, n] of g) if (n === q.n) hits.push({vk, b, s, e, r: wsNorm(ws.slice(s, e + 1).join(" ")) || "(not translated)", t: vo.t}); }
+      else ws.forEach((w, i) => { if (!key || wsKey(w) !== key) return; const tg = g.find(([s, e]) => i >= s && i <= e); hits.push({vk, b, s: i, e: i, r: wsNorm(w), n: tg ? tg[2] : "", t: vo.t}); });
+    }));
+  }
+  const r = {hits, tagged, lo, hi}; WS_CACHE.set(id, r); return r;
+}
+const wsCount = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
+// Bars of a count by book, Genesis to Revelation (or one testament). Hover names the book; a tap shows its verses.
+function wsChart(byBook, lo, hi){
+  const bs = []; for (let b = lo; b <= hi; b++) if (bk(b)) bs.push(b);
+  const W = 680, top = 16, base = 128, H = 150, bw = W / bs.length, max = Math.max(1, ...bs.map(b => byBook.get(b) || 0));
+  const TICK = {1: "Gen", 6: "Josh", 18: "Job", 23: "Isa", 28: "Hos", 40: "Matt", 44: "Acts", 45: "Rom", 58: "Heb", 66: "Rev"};
+  let g = `<line x1="0" x2="${W}" y1="${base + .5}" y2="${base + .5}" class="wsax"/><text x="0" y="10" class="wsyl">${max}</text><line x1="${String(max).length * 8 + 6}" x2="${W}" y1="${top + .5}" y2="${top + .5}" class="wsgrid"/>`;
+  bs.forEach((b, i) => {
+    const c = byBook.get(b) || 0, x = i * bw + 1, w = Math.max(1, bw - 2), h = c ? Math.max(3, c / max * (base - top)) : 0, r = Math.min(4, w / 2, h);
+    if (h) g += `<path class="wsbr" data-b="${b}" d="M${x} ${base}V${base - h + r}q0 -${r} ${r} -${r}h${w - 2 * r}q${r} 0 ${r} ${r}V${base}z"/>`;
+    if (TICK[b] && b >= lo) g += `<text x="${x}" y="${H - 4}" class="wsxl">${TICK[b]}</text>`;
+    if (b === 40 && lo < 40) g += `<line x1="${x - 1}" x2="${x - 1}" y1="${top}" y2="${base}" class="wsdiv"/>`;
+    g += `<rect class="wshit" data-wsb="${b}" x="${i * bw}" y="0" width="${bw}" height="${base}"><title>${esc(bookName(b))}: ${c}</title></rect>`;
+  });
+  return `<div class="wschart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How often it is used in each book">${g}</svg><div class="wstip" hidden></div></div>`;
+}
+// One verse, cut to the words around the hit, with the hit marked.
+function wsSnip(h){
+  const ws = h.t.split(" "), a = Math.max(0, h.s - 12), z = Math.min(ws.length, h.e + 13);
+  return (a ? "… " : "") + ws.slice(a, z).map((w, i) => i + a >= h.s && i + a <= h.e ? `<mark>${esc(w)}</mark>` : esc(w)).join(" ") + (z < ws.length ? " …" : "");
+}
+function wsRows(rows, total, attr, label, cap = 8){
+  const max = rows[0]?.[1] || 1, pc = c => { const x = c / total * 100; return x < 1 ? "<1%" : Math.round(x) + "%"; };
+  return rows.map(([k, c], i) => `<button class="wsrow" ${attr}="${esc(k)}"><span class="wsl">${label ? label(k) : esc(k)}</span>${PHONE ? "" : `<span class="wsbar"><i style="width:${Math.max(2, c / max * 100)}%"></i></span>`}<span class="wsc">${c}<small>${pc(c)}</small></span></button>`.replace("<button", i >= cap ? '<button hidden' : "<button")).join("")
+    + (rows.length > cap ? `<button class="link wsall" style="align-self:flex-start;margin:4px 6px">Show all ${rows.length}</button>` : "");
+}
+function studyAsk(){
+  const rec = LS.get("kjvmark.wsrecent", []);
+  const p = openPanel(`${head("Word study")}
+    <p class="hint" style="margin-top:0">A Hebrew or Greek word by its Strong's number, or any English word. You'll see what it means, how the Bible you read renders it, where and how often it's used, and every verse.</p>
+    <form id="wsf" class="row" style="gap:8px"><input type="text" id="wsq" placeholder="love, or G26, or H2617" autocomplete="off" autocapitalize="off" style="flex:1"><button class="btn pri">Study</button></form>
+    ${rec.length ? `<p class="lab" style="margin-top:16px">Recent</p><div class="row" style="gap:6px;flex-wrap:wrap">${rec.map((q, i) => `<button class="pchip" data-wsrec="${i}">${esc(wsLabel(q))}</button>`).join("")}</div>` : ""}
+    <p class="hint">Tip: tap a word in the text and choose Study.</p>`);
+  loadStrongs().then(() => p.querySelectorAll("[data-wsrec]").forEach(b => b.textContent = wsLabel(rec[+b.dataset.wsrec]))).catch(() => {});
+  p.querySelector("#wsq").focus();
+  p.querySelector("#wsf").onsubmit = e => { e.preventDefault(); const v = p.querySelector("#wsq").value.trim(); if (!v) return; const n = wsNum(v); openWordStudy(n ? {n} : {w: v.split(/\s+/)[0]}); };
+  p.onclick = e => { const t = e.target.closest("[data-wsrec]"); if (t) openWordStudy(rec[+t.dataset.wsrec]); };
+}
+async function openWordStudy(q = {}){
+  if (!q.n && !q.w) return studyAsk();
+  LS.set("kjvmark.wsrecent", [{n: q.n, w: q.n ? undefined : q.w}, ...LS.get("kjvmark.wsrecent", []).filter(x => (x.n || x.w) !== (q.n || q.w))].slice(0, 8));
+  const alts = q.alts?.length > 1 ? q.alts : null;
+  let ver = q.ver || VER;
+  const tabs = alts ? `<div class="tabs">${radios("wsalt", alts.map((a, i) => [String(i), a.n ? a.n : `“${a.w}”`]), String(alts.findIndex(a => (a.n || a.w) === (q.n || q.w))))}</div>` : "";
+  const p = openPanel(`<div class="stick">${head("Word study")}${tabs}</div><div id="wsb"><p class="hint" id="wsprog">Reading the ${esc(verAbbr(ver))}…</p></div>`, true);
+  p.classList.add("wspanel");
+  const prog = b => { const el = p.querySelector("#wsprog"); if (el) el.textContent = `Reading ${bookName(b)} in the ${verAbbr(ver)}…`; };
+  if (alts) p.querySelector(".tabs").onchange = e => { const a = alts[+e.target.value]; navStack.push(navCur); openWordStudy({...a, alts, ver: q.ver}); };
+  try { await loadStrongs(); } catch {}
+  let data = await wsGather(ver, q, prog), note = "";
+  if (!data.tagged && (q.n || !data.hits.length) && ver !== "kjv") { note = `The ${verAbbr(ver)} has no Strong's numbers, so this is the KJV.`; ver = "kjv"; data = await wsGather(ver, q, prog); }
+  if (!panelAlive(p)) return;
+  const hits = data.hits, total = hits.length, verses = new Set(hits.map(h => h.vk)).size, books = wsCount(hits, h => h.b);
+  const byBook = new Map(books);
+  const tagVers = VERS.filter(v => v.strongs || v.id === ver);
+  const verSel = `<select id="wsver" aria-label="Bible">${(tagVers.some(v => v.id === ver) ? tagVers : [verInfo(ver), ...tagVers]).map(v => `<option value="${esc(v.id)}"${v.id === ver ? " selected" : ""}>${esc(v.abbr)}</option>`).join("")}</select>`;
+  const tile = (n, l) => `<div class="wst"><b>${n}</b><small>${l}</small></div>`;
+  let h = "";
+  if (q.n) {
+    const d = STRONGS?.[q.n] || [], [lang = q.n[0] === "G" ? "greek" : "hebrew", lemma = "", tr = "", pron = "", , der = "", def = "", kjv = ""] = d, greek = lang === "greek";
+    h += `<div class="wshd"><span class="lemma" dir="${greek ? "ltr" : "rtl"}" lang="${greek ? "grc" : "hbo"}">${esc(lemma)}</span><div><b>${esc(tr)}</b> <span class="hint">${esc(pron || "")}</span><br><span class="num">${esc(q.n)} · ${greek ? "Greek" : "Hebrew"}</span></div></div>
+      ${def ? `<p>${esc(def)}</p>` : ""}${kjv ? `<p><span class="hint">The KJV renders it:</span> ${esc(kjv)}</p>` : ""}
+      <button class="link" data-wsfull>Full dictionary entry</button><div class="wsfull pl" hidden></div>`;
+    const rel = [...new Set(String(der).match(/[GH]\d+/g) || [])].filter(n => n !== q.n && STRONGS?.[n]?.[1]);   // (not the grammar codes, G5600 and up)
+    if (rel.length) h += `<p class="lab">Related words</p><div class="row" style="gap:6px;flex-wrap:wrap">${rel.map(n => `<button class="pchip" data-wsn="${n}">${esc(n)} ${esc(STRONGS?.[n]?.[2] || "")}</button>`).join("")}</div>`;
+  } else {
+    const forms = wsCount(hits, h => h.r);
+    h += `<div class="wshd"><span class="lemma" style="font-size:30px">“${esc(q.w)}”</span><div>${forms.length ? `<span class="hint">Forms: ${forms.slice(0, 8).map(([f, c]) => `${esc(f)} ${c}`).join(" · ")}</span>` : ""}</div></div>`;
+  }
+  h += `<div class="row wsmeta"><span class="hint">${note ? esc(note) + " " : ""}Counted in the</span>${verSel}</div>`;
+  if (!total) { h += `<p class="hint">${q.n ? `${esc(q.n)} isn't used in the ${esc(verAbbr(ver))}.` : `“${esc(q.w)}” isn't in the ${esc(verAbbr(ver))}.`}</p>`; p.querySelector("#wsb").innerHTML = h; return wsBind(p, q, ver, hits); }
+  const nums = q.n ? [] : wsCount(hits, x => x.n);
+  h += `<div class="wstiles">${tile(total, total === 1 ? "time" : "times")}${tile(verses, verses === 1 ? "verse" : "verses")}${tile(books.length, books.length === 1 ? "book" : "books")}${q.n ? `<button class="wst wfirst" data-go="${hits[0].vk}"><b>${esc(shortRef(hits[0].vk))}</b><small>first use</small></button>` : tile(nums.filter(([n]) => n).length, "Hebrew & Greek words")}</div>`;
+  if (q.n) h += `<p class="lab">How the ${esc(verAbbr(ver))} renders it</p><div class="wsrows">${wsRows(wsCount(hits, x => x.r), total, "data-wsr")}</div>`;
+  else h += `<p class="lab">The Hebrew and Greek words behind it</p><div class="wsrows">${wsRows(nums, total, "data-wsn", n => n ? `<b>${esc(n)}</b> <span lang="${n[0] === "G" ? "grc" : "hbo"}">${esc(STRONGS?.[n]?.[1] || "")}</span> ${esc(STRONGS?.[n]?.[2] || "")}<small>${esc(String(STRONGS?.[n]?.[6] || "").split(/[;:,]/)[0].slice(0, 60))}</small>` : `<span class="hint">No Strong's number</span>`)}</div>`;
+  h += `<p class="lab">Where it's used</p>` + (PHONE ? `<div class="wsrows">${wsRows(books.slice(0, 6), total, "data-wsb", b => esc(bookName(+b)))}</div>`
+    : wsChart(byBook, data.lo, data.hi) + `<p class="hint" style="margin-top:2px">Most in ${books.slice(0, 3).map(([b, c]) => `${esc(bookName(b))} (${c})`).join(", ")}. Tap a bar to see that book's verses.</p>`);
+  if (q.n && !PHONE) h += `<p class="lab">In other versions</p><div id="wsoth"><button class="btn sm" data-wsoth>Compare how the other versions render it</button></div>`;
+  h += `<div class="row" style="gap:8px;align-items:baseline"><p class="lab grow">Every verse</p><span id="wsfil"></span></div><div id="wsocc" class="wsocc"></div>`;
+  p.querySelector("#wsb").innerHTML = h;
+  wsBind(p, q, ver, hits);
+}
+function wsBind(p, q, ver, hits){
+  let fil = null, shown = 0;
+  const list = () => fil ? hits.filter(fil.f) : hits;
+  const more = () => { const L = list(), el = p.querySelector("#wsocc"); if (!el) return; const n = PHONE ? 40 : 80;
+    el.querySelector(".wsmore")?.remove();
+    el.insertAdjacentHTML("beforeend", L.slice(shown, shown + n).map(h => `<button class="wso" data-go="${h.vk}"><b>${esc(shortRef(h.vk))}</b> ${wsSnip(h)}</button>`).join("") + (L.length > shown + n ? `<button class="btn sm wsmore">Show more (${L.length - shown - n} left)</button>` : ""));
+    shown += n; };
+  const setFil = f => { fil = f; shown = 0; const el = p.querySelector("#wsocc"); if (!el) return; el.innerHTML = ""; more();
+    p.querySelector("#wsfil").innerHTML = f ? `<button class="pchip on" data-wsclr>${esc(f.l)} · ${list().length}</button>` : `<span class="hint">${hits.length}</span>`;
+    p.querySelectorAll(".wsbr").forEach(x => x.classList.toggle("dim", !!f?.b && +x.dataset.b !== f.b)); };
+  if (hits.length) setFil(null);
+  const tip = p.querySelector(".wstip"), chart = p.querySelector(".wschart");
+  if (chart) {
+    chart.onpointermove = e => { const r = e.target.closest?.("[data-wsb]"); if (!r) { tip.hidden = true; return; } const b = +r.dataset.wsb, c = hits.filter(h => h.b === b).length, box = chart.getBoundingClientRect();
+      tip.hidden = false; tip.textContent = `${bookName(b)}: ${c} time${c === 1 ? "" : "s"}`; tip.style.left = Math.min(box.width - tip.offsetWidth, Math.max(0, e.clientX - box.left - tip.offsetWidth / 2)) + "px"; };
+    chart.onpointerleave = () => tip.hidden = true;
+  }
+  p.querySelector("#wsver")?.addEventListener("change", e => openWordStudy({...q, ver: e.target.value}));
+  p.onclick = async e => {
+    const t = e.target.closest("button, rect[data-wsb]"); if (!t) return;
+    if (t.dataset.go) { closePanel(); goVk(+t.dataset.go); return; }
+    if (t.classList.contains("wsmore")) return more();
+    if (t.classList.contains("wsall")) { t.parentElement.querySelectorAll(".wsrow[hidden]").forEach(x => x.hidden = false); t.remove(); return; }
+    if (t.dataset.wsclr !== undefined) return setFil(null);
+    if (t.dataset.wsr !== undefined) { const r = t.dataset.wsr; return setFil({l: `“${r}”`, f: h => h.r === r}); }
+    if (t.dataset.wsb) { const b = +t.dataset.wsb; if (!hits.some(h => h.b === b)) return; setFil({l: bookName(b), b, f: h => h.b === b}); p.querySelector("#wsocc")?.scrollIntoView({block: "start", behavior: "smooth"}); return; }
+    if (t.dataset.wsn !== undefined) { if (!t.dataset.wsn) return setFil({l: "No Strong's number", f: h => !h.n}); navStack.push(navCur); return openWordStudy({n: t.dataset.wsn, ver}); }
+    if (t.dataset.wsfull !== undefined) { const el = p.querySelector(".wsfull"); el.hidden = !el.hidden; t.textContent = el.hidden ? "Full dictionary entry" : "Hide the full entry";
+      if (!el.hidden && !el.innerHTML) { el.innerHTML = '<p class="hint">Loading…</p>'; const lex = await lexFor(q.n).catch(() => null), mnc = q.n[0] === "G" ? await mounceFor(q.n).catch(() => null) : null; el.innerHTML = lexHTML(q.n, {lex, mnc, forms: []}); } return; }
+    if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; return; }
+    if (t.dataset.wsoth !== undefined) {
+      const box = p.querySelector("#wsoth"), others = VERS.filter(v => v.strongs && v.id !== ver);
+      if (!others.length) { box.innerHTML = '<p class="hint">No other version with Strong\'s numbers is in your library.</p>'; return; }
+      box.innerHTML = '<p class="hint" id="wsprog">Reading…</p>';
+      let h = "";
+      for (const v of others) { const d = await wsGather(v.id, q, b => { const el = box.querySelector("#wsprog"); if (el) el.textContent = `Reading ${bookName(b)} in the ${v.abbr}…`; }); if (!panelAlive(p)) return;
+        const rs = wsCount(d.hits, x => x.r); h += `<div class="wsother"><b>${esc(v.abbr)}</b> <span class="hint">${d.hits.length}×</span><span>${rs.slice(0, 5).map(([r, c]) => `${esc(r)} <span class="hint">${c}</span>`).join(" · ") || '<span class="hint">not used</span>'}</span></div>`; }
+      box.innerHTML = h;
+    }
+  };
 }
 
 // ================================================================ prayer list
@@ -4652,6 +4857,7 @@ function navWrap(fn){
   };
   return w;
 }
+openWordStudy = navWrap(openWordStudy); studyAsk = navWrap(studyAsk);
 openMenu = navWrap(openMenu); openPicker = navWrap(openPicker); openSearch = navWrap(openSearch); openKeys = navWrap(openKeys);
 openEditor = navWrap(openEditor); openPlaces = navWrap(openPlaces); openStudy = navWrap(openStudy); openTopic = navWrap(openTopic);
 openNote = navWrap(openNote); openList = navWrap(openList); openListStart = navWrap(openListStart); addHeading = navWrap(addHeading);
@@ -4669,7 +4875,7 @@ $("#dockb").onclick = () => toggleDock();
 $("#deskb").onclick = () => toggleDesk();
 $("#verb").onclick = () => openBibles();
 $("#searchb").onclick = () => openSearch();
-$("#hprev").onclick = () => step(-1); $("#hnext").onclick = () => step(1);
+$("#hprev").onclick = $("#bprev").onclick = () => step(-1); $("#hnext").onclick = $("#bnext").onclick = () => step(1);
 $("#edgeprev").onclick = () => turnPage(-1); $("#edgenext").onclick = () => turnPage(1);
 // Swipe sideways across the text to turn the chapter.
 { let sx = 0, sy = 0, st = 0;
@@ -6808,7 +7014,7 @@ window.markingApp = {
   go: (b, c, v) => go(b, c, v || 0), step: d => step(d), hist: d => histGo(d),
   async verses(b, c){ try { return ((await loadBook(b, b > 66 ? "kjv" : VER)).c[c - 1] || []).length; } catch { return 0; } },
   open(m){ if (!($("#harm") && (m === "bibles" || m === "display"))) closeViews(); closePanel(); const f = {book: () => openPicker(), search: () => openSearch(), bibles: openBibles, cmt: openCommentaries, maps: openMaps, dict: openDicts, lex: openLexicons, key: openKeys,
-    notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu, parallels: openParallels, workspaces: openWorkspaces}[m]; if (f) f(); },
+    notes: () => openStudy("notes"), topics: () => openStudy("topics"), memory: () => openStudy("memory"), plan: () => openPlans(), sermon: openSermons, pray: () => openPrayers(), display: () => openDisplay(), menu: openMenu, parallels: openParallels, workspaces: openWorkspaces, wordstudy: () => openWordStudy()}[m]; if (f) f(); },
     ws: id => wsSwitch(typeof id === "number" ? WS.list[id]?.id : id), wsNew: () => wsAsk(), paneAdd: () => paneAdd(),
   search: q => { closeViews(); closePanel(); openSearch({q, run: true}); },
   dock: open => toggleDock(!!open), desk: open => { if (deskFits()) toggleDesk(!!open); nativeState(); },
