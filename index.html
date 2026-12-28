@@ -6,6 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
+<meta name="marking-page" content="202612281930">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -724,6 +725,8 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 @media (max-width:430px){header button{min-width:40px}#where{font-size:17px}}
 .pa,.pl{position:absolute;z-index:24;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0000002e}
 .pa{padding:4px 6px 4px;max-width:calc(100vw - 16px)}
+.pchips[hidden]{display:none}
+.pacts button.on{background:var(--panel);color:var(--accent)}
 .pchips{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 6px;max-width:min(460px,calc(100vw - 30px));scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 .pchip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;padding:2px 10px;display:inline-flex;align-items:center}
 .pchip:hover{border-color:var(--soft)}
@@ -2344,20 +2347,21 @@ function openPop(){
     const rec = LS.get("kjvmark.recent", []), rank = k => { const i = rec.indexOf(k.id); return i < 0 ? 1e6 + keys.indexOf(k) : i; };
     const ordered = [...keys.filter(k => on.has(k.id)), ...keys.filter(k => !on.has(k.id)).sort((a, b) => rank(a) - rank(b))];
     // the word's menu shows only the marks on it and the ones you used last; the mark button opens them all
-    const chipsShort = [...keys.filter(k => on.has(k.id)), ...ordered.filter(k => !on.has(k.id)).slice(0, PHONE ? 5 : 7)];
+    const chipsShort = [...keys.filter(k => on.has(k.id)), ...rec.map(id => keys.find(k => k.id === id && !on.has(id))).filter(Boolean).slice(0, PHONE ? 5 : 7)];
     const btn = (a, label) => `<button data-act="${a}"><svg viewBox="0 0 24 24">${PICON[a]}</svg>${label}</button>`;
     const acts = single ? [btn("note", "Note"), btn("connect", "Connect"), btn("phrase", "Phrase"), btn("topic", "Topic"), btn("memorize", "Memorize")]
       : multi ? [btn("note", "Note"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")]
       : [btn("note", "Note"), btn("connect", "Connect"), btn("topic", "Topic"), btn("memorize", "Memorize"), btn("copy", "Copy")];
     const hasMark = on.size || conns.length;
-    if (on.size) acts.unshift(btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
-    else if (conns.length === 1) acts.unshift(`<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
+    acts.unshift(btn("mark", "Mark").replace("<button", '<button aria-expanded="false"'));
+    if (on.size) acts.splice(1, 0, btn("erase", on.size > 1 ? "Remove marks" : "Remove mark"));
+    else if (conns.length === 1) acts.splice(1, 0, `<button data-unlink="${esc(conns[0].id)}"><svg viewBox="0 0 24 24">${PICON.erase}</svg>Remove connection</button>`);
     acts.push(btn("list", "List"), btn("refs", "Refs"), btn("compare", "Compare"));
     if (single) acts.splice(acts.findIndex(x => x.includes('"refs"')), 0, btn("study", "Study"));
     if (!MAPP) loadMaps().catch(() => {});
     const placeHere = single && !sel.seg ? placeForWord(sel.vk, (vo.t.split(" ")[sel.s] || "")) : -1;
     if (placeHere >= 0 && !PHONE) acts.push(`<button data-act="map" data-place="${placeHere}"><svg viewBox="0 0 24 24">${PICON.map}</svg>Map</button>`);
-    if (deskSermon() || liveSermon()) acts.splice(hasMark ? 1 : 0, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
+    if (deskSermon() || liveSermon()) acts.splice(hasMark ? 2 : 1, 0, btn("sermon", "Sermon")); else acts.push(btn("sermon", "Sermon"));
     // "every …" choices only for a single word
     const modes = [["word", single ? "This word" : multi ? "This passage" : "This phrase"]];
     if (single && eng) modes.push(["eng", `Every “${eng}”`]);
@@ -2365,9 +2369,8 @@ function openPop(){
     if (!modes.some(([v]) => v === (applyMode === "str" ? "str:" + applyNum : applyMode))) applyMode = "word";
     const modeVal = applyMode === "str" ? "str:" + applyNum : applyMode;
     h += `<div class="pa" role="toolbar" aria-label="Mark ${what}"><div class="pmark">`
-      + (keys.length ? `<div class="pchips"><button class="pchip mbtn" data-allmarks aria-expanded="false" aria-label="All your marks, and the marking key" title="All your marks, and the marking key"><svg viewBox="0 0 24 24">${PICON.mark}</svg></button>${chipsShort.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}</div>`
-          + `<div class="pall" hidden><div class="pallg">${ordered.map(chip).join("")}</div><div class="row" style="gap:14px;padding:6px 2px 2px"><button class="link" data-act="editkey">Set up the marking key</button></div></div>`
-        : `<div class="pchips"><button class="pchip" data-act="mkkey">Set up your marking key</button></div>`)
+      + (chipsShort.length || conns.length ? `<div class="pchips">${chipsShort.map(chip).join("")}${conns.map(l => `<button class="pchip on" data-unlink="${esc(l.id)}" title="Tap to remove this connection"><span class="sample" style="color:${safeColor(l.color)}">⟷ ${esc(l.label || "connected")}</span></button>`).join("")}</div>` : "")
+      + `<div class="pall" hidden><p class="lab" style="margin:10px 2px 6px">All your marks</p>${keys.length ? `<div class="pallg">${ordered.map(chip).join("")}</div>` : `<p class="hint" style="margin:0 2px">You haven't made any marks yet.</p>`}<div class="row" style="gap:14px;padding:6px 2px 2px"><button class="link" data-act="${keys.length ? "editkey" : "mkkey"}">Set up the marking key</button></div></div>`
       + (keys.length && modes.length > 1 ? `<div class="pmode"><select id="pmode" aria-label="What to mark">${modes.map(([v, l]) => `<option value="${esc(v)}"${v === modeVal ? " selected" : ""}>Mark: ${esc(l)}</option>`).join("")}</select>
           <select id="pscope" aria-label="Where"${applyMode === "word" ? " hidden" : ""}>${SCOPES.map(([v, l]) => `<option value="${v}"${applyScope === v ? " selected" : ""}>${v === "book" ? esc(bookName(cur.b)) + " only" : l}</option>`).join("")}</select></div>` : "")
       + (on.size || conns.length ? `<p class="phint">Marks with × are already here. Tap one to remove it.</p>` : "")
@@ -2411,7 +2414,7 @@ function openPop(){
     if (t.dataset.every) { closePop(); openSearch({q: t.dataset.every, run: true}); return; }
     if (t.dataset.lexmore !== undefined) { full = !full; t.textContent = full ? "Show less" : "Show full entry"; pop.querySelector(".pl").classList.toggle("full", full); if (STRONGS) fillLex(); placePop(!full); return; }
     if (t.dataset.more !== undefined) { const m = t.nextElementSibling; m.hidden = !m.hidden; t.textContent = m.hidden ? "Word origin and senses" : "Hide origin and senses"; placePop(true); return; }
-    if (t.dataset.allmarks !== undefined) { const a = pop.querySelector(".pall"); a.hidden = !a.hidden; t.setAttribute("aria-expanded", String(!a.hidden)); t.classList.toggle("on2", !a.hidden); t.parentElement.querySelectorAll(".pchip:not(.mbtn)").forEach(x => x.hidden = !a.hidden); placePop(true); return; }
+    if (t.dataset.act === "mark") { const a = pop.querySelector(".pall"); if (!a) return; a.hidden = !a.hidden; t.setAttribute("aria-expanded", String(!a.hidden)); t.classList.toggle("on", !a.hidden); const r = pop.querySelector(".pchips"); if (r) r.hidden = !a.hidden; placePop(true); return; }
     if (t.dataset.off) return eraseSel(t.dataset.off);
     if (t.dataset.unlink) { getSelection().removeAllRanges(); return unLink(t.dataset.unlink); }
     if (t.dataset.apply) { if (multi) return applyRange(t.dataset.apply); getSelection().removeAllRanges(); return applyKey(t.dataset.apply, words); }
