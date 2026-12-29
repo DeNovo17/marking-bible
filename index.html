@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612290400">
+<meta name="marking-page" content="202612290500">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1864,9 +1864,15 @@ function liveLabel(){
 }
 { let raf = 0, idle = 0;
   addEventListener("scroll", () => { if (readMode() !== "scroll") return;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; liveLabel(); });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; liveLabel();
+      // close to the end of what's loaded (either way): hand over now rather than when the scroll settles, so it never runs out
+      const below = document.documentElement.scrollHeight - innerHeight - scrollY;
+      if (below < innerHeight * 1.5 || scrollY < innerHeight * 1.5) checkSwap(); });
     clearTimeout(idle); idle = setTimeout(checkSwap, 160); }, {passive: true}); }
 for (const ev of ["touchstart", "wheel", "keydown"]) addEventListener(ev, () => { holdSwap = false; }, {passive: true, capture: true});
+// At the very top (or bottom) of what's loaded the page can't scroll, so no scroll event comes: the wheel or the finger asks for the next chapter.
+{ let t = 0; const edge = () => { if (readMode() !== "scroll" || t) return; t = requestAnimationFrame(() => { t = 0; const below = document.documentElement.scrollHeight - innerHeight - scrollY; if (scrollY < innerHeight * 1.5 || below < innerHeight * 1.5) checkSwap(); }); };
+  addEventListener("wheel", edge, {passive: true}); addEventListener("touchmove", edge, {passive: true}); addEventListener("keydown", e => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) edge(); }, {passive: true}); }
 function scrollToChapterTop(){ const y = $("#title").getBoundingClientRect().top + scrollY - $("header").offsetHeight - 12; window.scrollTo(0, Math.max(0, y)); }
 
 // Turn pages: the chapter is laid out in page-sized columns and moved a page at a time.
