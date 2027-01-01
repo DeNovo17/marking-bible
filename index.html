@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202701010200">
+<meta name="marking-page" content="202701010300">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5147,7 +5147,8 @@ $("#prev2").onclick = () => step(-1);
 $("#next2").onclick = () => step(1);
 $("#bback").onclick = () => histGo(-1); $("#bfwd").onclick = () => histGo(1);
 $("#where").onclick = () => openPicker();
-$("#menub").onclick = () => openMenu();
+// On the iPad the app has a sidebar (Library, Study); the menu button shows and hides it.
+$("#menub").onclick = () => { if (IPAD && window.markingNative?.sidebar) { closePanel(); nativePost({sidebar: 1}); } else openMenu(); };
 $("#dispb").onclick = () => openDisplay();
 $("#dockb").onclick = () => toggleDock();
 $("#deskb").onclick = () => toggleDesk();
