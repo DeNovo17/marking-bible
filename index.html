@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202701010100">
+<meta name="marking-page" content="202701010200">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1785,7 +1785,7 @@ function noteRefsHTML(t, vk){
     if (m[1]) { const r = parseRef(`${m[1]} ${m[2]}:${m[3]}`); if (r?.b && bk(r.b)) { b = r.b; c = +m[2]; html = link("", m[0], b, c, +m[3]); } }
     else if (m[4]) { b = B; c = +m[5]; html = link("", m[0], b, c, +m[6]); }
     else if (m[7]) { b = B; c = C; html = esc(m[7]) + link("", m[8], b, c, +m[8]); }
-    else if (m[9] && m.index === end && b && (m[10] || m[9][0] === ",")) {   // carrying on a list just linked: "; 90:2" or ", 2"
+    else if (m[9] && m.index === end && b && (m[10] || m[9][0] === "," || !/^\s?(?:[A-Za-z&]|\d)/.test(t.slice(re.lastIndex)))) {   // carrying on a list just linked: "; 90:2", ", 2", or "; 21" (a verse in the same chapter, unless a book follows: "; 1 Tim.")
       if (m[10]) c = +m[10];
       html = link(m[9], (m[10] ? m[10] + ":" : "") + m[11], b, c, +m[11]);
     }
