@@ -6,7 +6,7 @@
 <!-- The oldest build of the Apple app this page works in. The app takes updates of this page from the website only when it's
      at least that build; raise it when the page starts relying on something new in the app. -->
 <meta name="marking-native" content="1">
-<meta name="marking-page" content="202612290500">
+<meta name="marking-page" content="202701010100">
 <script>if (window.markingNative && markingNative.platform === "mac") document.documentElement.classList.add("mac");</script>
 <meta name="theme-color" content="#1b2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@
 :root[data-theme=night]{color-scheme:dark;--bg:#0f1722;--ink:#dfe6ee;--soft:#94a3b5;--line:#253345;--panel:#16212f;--bar:#0a111b;--accent:#8fb6e8;--red:#ff8a8a}
 :root[data-theme=paper]{color-scheme:light;--bg:#f4f4f1;--ink:#26282b;--soft:#6c6f74;--line:#dfdfda;--panel:#eaeae5;--bar:#2b3640;--accent:#2f5d8a}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px;overflow-x:hidden;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:84px;overflow-x:hidden;overflow-x:clip}
 body{margin:0;background:var(--page,var(--bg));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -144,6 +144,14 @@ p.sup{font-style:italic;font-size:.88em;color:var(--soft);margin-bottom:.3em !im
 .j{color:var(--red)}
 .sc{font-variant:small-caps;letter-spacing:.03em}
 .sel{outline:2px dashed var(--gold);outline-offset:1px;background:light-dark(#c79a3b22,#c79a3b33)}
+/* the rest of the English for the same Hebrew or Greek word ("only begotten", "should … perish") */
+/* interlinear: the Hebrew or Greek (and how it sounds) under the first English word that translates it */
+.inter .txt .w[data-o]{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;line-height:1.25;text-indent:0}
+.inter .txt .w[data-o]::after{content:attr(data-o);display:block;font:400 .78em/1.2 "SBL Greek","Times New Roman",serif;color:var(--accent);margin-top:.1em;white-space:nowrap;font-style:normal;text-transform:none;letter-spacing:0}
+.inter .txt .w[data-o][data-ot]::before{content:attr(data-ot);order:3;display:block;font:italic 400 .56em/1.2 Inter,system-ui,sans-serif;color:var(--soft);white-space:nowrap;text-transform:none;letter-spacing:0}
+.inter .txt .w[data-o][data-heb]::after{font-family:"SBL Hebrew","Times New Roman",serif;font-size:.9em}
+.inter .txt{line-height:1.7}
+.selg{background:light-dark(#c79a3b2e,#c79a3b40);box-shadow:0 2px 0 light-dark(#c79a3b99,#c79a3bbb);border-radius:2px}
 #text.multi .sel{outline:0;background:light-dark(#c79a3b38,#c79a3b4d);box-shadow:0 2px 0 var(--gold)}
 .qx{font:700 .5em Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--page,var(--bg));background:var(--refc,var(--accent));border-radius:4px;padding:.1em .35em;margin-left:.25em;vertical-align:.7em;cursor:pointer;white-space:nowrap}
 .qx.echo{background:none;color:var(--refc,var(--accent));box-shadow:inset 0 0 0 1px var(--refc,var(--accent))}
@@ -626,7 +634,7 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 .sbody{flex:1;min-width:0;cursor:text}
 .spt{display:flex;gap:10px;align-items:baseline;font:600 18px/1.35 var(--tf)}
 .spn{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px Inter,system-ui,sans-serif;transform:translateY(-2px)}
-.sref{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;color:var(--accent);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.sref{display:inline-flex;align-items:center;gap:2px;border:0;text-decoration:none;background:none;padding:0;color:var(--accent);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 .sref svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4}
 .squote{margin:3px 0 0;font:16px/1.45 var(--tf);color:var(--ink);opacity:.85}
 .squote sup{font-size:.65em;color:var(--accent);margin-right:2px}
@@ -648,6 +656,21 @@ body:has(#pickbar:not(:empty)) main{padding-bottom:220px}
 .keytag{display:block;font:700 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .sfilt{margin:10px 0 2px;gap:6px}.sfilt span{min-height:32px;padding:4px 10px;font-size:13.5px}
 .scomp{position:sticky;bottom:0;z-index:2;box-shadow:0 40px 0 var(--bg);background:var(--bg);padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin:0 -2px}
+.scrow{display:flex;gap:6px;align-items:flex-end;flex-wrap:nowrap}
+.scrow textarea{flex:1;min-width:0}
+.sptt{flex:none;min-height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.sptt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sbk{flex:none;width:40px;min-height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:pointer}
+.sbk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9}
+/* following a sermon: one quiet row of actions per entry, so the notes read as a list */
+.sermon:not(.smine) .sit{padding:6px 0}
+.sermon:not(.smine) .smeta{flex-direction:row;align-items:center;gap:0}
+.sermon:not(.smine) .smeta small{margin-right:4px}
+.sermon:not(.smine) .sflag,.sermon:not(.smine) .snote{opacity:.45}
+.sermon:not(.smine) .sflag.on,.sermon:not(.smine) .snote.on,.sermon:not(.smine) .sit:hover .sflag,.sermon:not(.smine) .sit:hover .snote{opacity:1}
+.sermon:not(.smine) .snote{border:0;background:none;padding:3px 4px;min-height:28px}
+.sermon:not(.smine) .sflag svg{width:16px;height:16px}
+.sit .sx .xr{color:var(--accent);font-weight:600;cursor:pointer}
 .seg.stype{gap:5px}
 .seg.stype label{flex:none}
 .seg.stype span{white-space:nowrap;min-height:34px;padding:5px 10px;font-size:13.5px}
@@ -748,6 +771,18 @@ body:has(#pickbar:not(:empty)) #histbar{display:none}
 .warn{color:var(--red);font-size:13px;margin:6px 0 0}
 @media (max-width:430px){header button{min-width:40px}#where{font-size:17px}}
 .pa,.pl{position:absolute;z-index:24;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0000002e}
+/* a passage link's preview: the verses, and a way to go there */
+#refpop{position:fixed;z-index:80;width:min(420px,calc(100vw - 16px));max-height:min(60vh,460px);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #0000003a;font-family:var(--font,inherit)}
+#refpop[hidden]{display:none}
+#refpop .rph{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 14px;font:600 15px Inter,system-ui,sans-serif}
+#refpop .rph .hint{font-weight:400;font-size:13px}
+#refpop .rph b{flex:1}
+#refpop .rpb{overflow:auto;padding:0 14px 8px;line-height:1.55;font-size:calc(var(--fs,18px) * .9)}
+#refpop .rpb p{margin:0 0 6px}#refpop .rpb sup{font:600 11px Inter,system-ui,sans-serif;color:var(--mute,#888);margin-right:2px}
+#refpop .rpf{display:flex;gap:8px;justify-content:flex-end;padding:8px 10px 10px;border-top:1px solid var(--line)}
+#refpop button{font:500 14px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+#refpop button.go{background:var(--gold,#c79a3b);border-color:transparent;color:#fff}
+#refpop .rpx{padding:4px 9px;border:0;font-size:18px;line-height:1}
 .pa{padding:4px 6px 4px;max-width:calc(100vw - 16px)}
 .pchips[hidden]{display:none}
 .pacts button.on{background:var(--panel);color:var(--accent)}
@@ -1122,7 +1157,7 @@ button.wst b{color:var(--accent);font-size:16px}
 </nav>
 <div id="histbar" hidden></div>
 <div id="pickbar"></div>
-<div id="pop"></div>
+<div id="pop"></div><div id="refpop" hidden role="dialog" aria-label="Passage"></div>
 <div id="layer"></div>
 <div id="toastbox"></div>
 <script>
@@ -2020,6 +2055,55 @@ async function go(b, c, v, then, opt = {}){
   const n = c < bk(b)[3] ? b : b + 1; if (bk(n) && (n > 66) === isApoc()) { loadBook(n).catch(() => {}); if (PAR && PAR !== VER) loadBook(n, PAR).catch(() => {}); }
 }
 const goVk = (vk, then) => go(bOf(vk), cOf(vk), vOf(vk), then);
+// A tap on a passage link shows the passage in a box by the link; "Go to passage" goes there as the link always did.
+let refGo = null;
+function closeRefPop(){ const r = $("#refpop"); if (r) { r.hidden = true; r.innerHTML = ""; r._x = null; } }
+async function openRefPop(x){
+  const k = +x.dataset.ref; if (!k) return;
+  const b = bOf(k), c = cOf(k), v = vOf(k) || 1, label = x.textContent.trim();
+  // the end of the passage, from the link's own words: "5:4–7", "5:4-6:2"
+  const m = label.match(/[–-]\s*(\d{1,3})(?:[:.](\d{1,3}))?\s*$/);
+  let c2 = c, v2 = v; if (m) { if (m[2]) { c2 = +m[1]; v2 = +m[2]; } else v2 = +m[1]; }
+  if (c2 < c || (c2 === c && v2 < v)) { c2 = c; v2 = v; }
+  const box = $("#refpop"); box._x = x;
+  const ver = b > 66 ? "apoc" : isApoc() ? "kjv" : VER;
+  box.innerHTML = `<div class="rph"><b>${esc(refOf(k) + (v2 !== v || c2 !== c ? "–" + (c2 !== c ? c2 + refSep() : "") + v2 : ""))}</b><span class="hint">${esc(verAbbr(ver))}</span><button class="rpx" aria-label="Close">×</button></div><div class="rpb"><p class="hint">Loading…</p></div><div class="rpf"><button class="go">Go to passage</button></div>`;
+  box.hidden = false; placeRefPop();
+  let h = "";
+  try {
+    const d = await loadBook(b, ver); let n = 0;
+    for (let C = c; C <= c2 && n < 40; C++) for (const vo of d.c[C - 1] || []) {
+      if ((C === c && vo.v < v) || (C === c2 && vo.v > v2)) continue;
+      h += `${C !== c && vo.v === 1 ? `<br>` : ""}<sup>${C !== c ? C + refSep() : ""}${vo.v}</sup>${esc(vo.t)} `; if (++n >= 40) break;
+    }
+  } catch {}
+  if (box._x !== x) return;
+  box.querySelector(".rpb").innerHTML = h ? `<p>${h}</p>` : `<p class="hint">This passage isn't in the ${esc(verAbbr(ver))}.</p>`;
+  placeRefPop();
+}
+function placeRefPop(){
+  const box = $("#refpop"), x = box._x; if (box.hidden || !x) return;
+  const r = x.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  box.style.top = (r.bottom + 8 + h < innerHeight - 8 || r.top < h + 16 ? Math.min(r.bottom + 8, innerHeight - h - 8) : r.top - h - 8) + "px";
+}
+addEventListener("click", e => {
+  const box = $("#refpop");
+  if (box && !box.hidden && box.contains(e.target)) {
+    if (e.target.closest(".rpx")) { closeRefPop(); return; }
+    if (e.target.closest(".go")) { const x = box._x, k = +x?.dataset.ref; closeRefPop(); if (!k) return;
+      if (x.isConnected) { refGo = x; x.click(); refGo = null; } else goVk(k); }
+    return;
+  }
+  const x = e.target.closest?.(".xr[data-ref]");
+  if (!x || refGo === x) { if (box && !box.hidden) closeRefPop(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (box._x === x && !box.hidden) { closeRefPop(); return; }   // a second tap closes it
+  openRefPop(x);
+}, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("#refpop").hidden) { closeRefPop(); e.stopImmediatePropagation(); } }, true);
+addEventListener("resize", () => placeRefPop());
+addEventListener("scroll", e => { const box = $("#refpop"); if (!box.hidden && !box.contains(e.target)) closeRefPop(); }, true);
 // ---------------------------------------------------------------- back & forward between passages you jumped to
 // hist: places as verse keys; hi: where you are in it. Reading on (next chapter, scrolling, turning pages) doesn't add places,
 // but going back first notes where you had read to, so Forward returns you there.
@@ -2150,9 +2234,47 @@ function markSel(){
     const scope = r.seg ? $("#text").querySelector(`p.sup[data-v="${r.v}"]`) : document.getElementById("v" + vOf(r.vk || r.v));
     scope?.querySelectorAll(".w").forEach(w => { const i = +w.dataset.i; if (i >= r.s && i <= r.e) w.classList.add("sel"); });
   }
+  document.querySelectorAll(".selg").forEach(x => x.classList.remove("selg"));
+  if (sel && !sel.v2 && !sel.seg && sel.s === sel.e) for (const i of sameWord(sel.v, sel.s)) document.getElementById("v" + sel.v)?.querySelector(`.w[data-i="${i}"]`)?.classList.add("selg");
   $("#text").classList.toggle("multi", document.querySelectorAll("#text .sel").length > 1);
   lightLinks();
 }
+// The other English words that translate the same Hebrew or Greek word as word i: its tagged range, and parts of it
+// split around a word or two ("should not perish": ἀπόληται is "should … perish").
+function sameWord(v, i){
+  const g = verseObj(v)?.g || [], at = g.find(([s, e]) => i >= s && i <= e); if (!at) return [];
+  const out = new Set(); const add = ([s, e]) => { for (let k = s; k <= e; k++) if (k !== i) out.add(k); };
+  add(at);
+  let lo = at[0], hi = at[1];
+  for (const r of [...g].sort((a, b) => a[0] - b[0])) if (r !== at && r[2] === at[2]) {
+    if (r[0] > hi && r[0] - hi <= 3) { add(r); hi = r[1]; }
+  }
+  for (const r of [...g].sort((a, b) => b[0] - a[0])) if (r !== at && r[2] === at[2]) {
+    if (r[1] < lo && lo - r[1] <= 3) { add(r); lo = r[0]; }
+  }
+  return [...out];
+}
+// Interlinear: each English word group gets the Hebrew or Greek word it translates (matched by Strong's number, in order).
+let interT = 0;
+const interSoon = () => { clearTimeout(interT); interT = setTimeout(interDecorate, 30); };
+async function interDecorate(){
+  if (D.inter !== "on") return;
+  const vss = [...document.querySelectorAll("#prevch .vs[data-vk], #text .vs[data-vk], #nextch .vs[data-vk]")].filter(x => !x._il);
+  const books = new Map();
+  for (const el of vss) {
+    el._il = 1; const vk = +el.dataset.vk, b = bOf(vk); if (b > 66) continue;
+    let bkd = books.get(b); if (bkd === undefined) { try { bkd = await loadBook(b); } catch { bkd = null; } books.set(b, bkd); }
+    const vo = bkd?.c[cOf(vk) - 1]?.find(x => x.v === vOf(vk)); if (!vo?.g?.length) continue;
+    let gram; try { gram = await gramFor(vk); } catch { continue; } if (!gram.length || !el.isConnected) continue;
+    const used = new Set(), heb = b < 40;
+    for (const [s, , n] of [...vo.g].sort((a, z) => a[0] - z[0])) {
+      let j = gram.findIndex((x, k) => !used.has(k) && x.n === n); if (j < 0) continue; used.add(j);
+      const w = el.querySelector(`.w[data-i="${s}"]:not([data-seg])`); if (!w || w.dataset.o) continue;
+      w.dataset.o = gram[j].form.replace(/[\u0591-\u05AF\u05BD\u05C0\u05C3]/g, "").replace(/[־]$/, ""); if (gram[j].tr) w.dataset.ot = gram[j].tr; if (heb) w.dataset.heb = "1";
+    }
+  }
+}
+new MutationObserver(() => { if (D.inter === "on") interSoon(); }).observe(document.getElementById("text") ? document.body : document.documentElement, {childList: true, subtree: true});
 function setPick(p, text){
   pick = p;
   const bar = $("#pickbar");
@@ -2528,6 +2650,25 @@ document.addEventListener("pointerdown", e => {
   closePop();
 });
 addEventListener("resize", () => placePop(true));
+// "The NASB renders it:" — how the Bible you're reading translates the word, counted from its own Strong's tags
+// (every use in that testament). A version without tags shows the KJV's list, and says so.
+const REND = new Map();
+function rendHTML(n, kjv, ver = VER){
+  const vi = verInfo(ver), kj = kjv ? `<p><span class="hint">The KJV renders it:</span> ${esc(kjv)}</p>` : "";
+  if (ver === "kjv" || isApoc(ver) || vi.strongs === false) return kj;
+  const id = ver + "|" + n, got = REND.get(id);
+  if (got === null) return kj;
+  if (got) return `<p><span class="hint">The ${esc(vi.abbr)} renders it:</span> ${esc(got)}</p>`;
+  if (!REND.has(id)) { REND.set(id, undefined);
+    wsGather(ver, {n}).then(r => {
+      const rows = r.tagged ? wsCount(r.hits, x => x.r).filter(([w]) => w !== "(not translated)") : [];
+      const t = rows.length ? rows.map(([w, c]) => `${w} (${c})`).join(", ") + "." : null;
+      REND.set(id, t);
+      document.querySelectorAll(`.vrend[data-rn="${CSS.escape(id)}"]`).forEach(el => el.outerHTML = rendHTML(n, kjv, ver));
+    }).catch(() => { REND.set(id, null); document.querySelectorAll(`.vrend[data-rn="${CSS.escape(id)}"]`).forEach(el => el.outerHTML = kj); });
+  }
+  return `<p class="vrend" data-rn="${esc(id)}"><span class="hint">The ${esc(vi.abbr)} renders it:</span> <span class="hint">counting…</span></p>`;
+}
 function lexHTML(n, sd){
   const d = STRONGS?.[n]; if (!d && !sd?.lex) return `<span class="num">${esc(n)}</span> <span class="hint">Not in the dictionary.</span>`;
   const [lang, lemma, tr, pron, , der, def, kjv, outline, note] = d || [n[0] === "G" ? "greek" : "hebrew", sd.lex[0][1], sd.lex[0][2]];
@@ -2536,10 +2677,10 @@ function lexHTML(n, sd){
   const ent = sd?.lex && (sd.lex.find(x => x[0] === (forms[0]?.ext || "")) || sd.lex[0]), others = (sd?.lex || []).filter(x => x !== ent);
   return `<span class="num">${esc(n)} · ${esc(lang[0].toUpperCase() + lang.slice(1))}</span>
    <div class="row" style="gap:12px;margin-top:4px"><span class="lemma" dir="${greek ? "ltr" : "rtl"}" lang="${greek ? "grc" : "hbo"}">${esc(lemma)}</span><span><b>${esc(tr || "")}</b> <span class="hint">${esc(pron || "")}</span></span></div>
-   ${d ? `${def ? `<p>${esc(def)}</p>` : ""}${kjv ? `<p><span class="hint">KJV renders it:</span> ${esc(kjv)}</p>` : ""}${note ? `<p>${esc(note)}</p>` : ""}
+   ${d ? `${def ? `<p>${esc(def)}</p>` : ""}${rendHTML(n, kjv)}${note ? `<p>${esc(note)}</p>` : ""}
    ${more ? `<button class="link" data-more>Word origin and senses</button><p class="more" hidden>${esc(more)}</p>` : ""}` : ""}
    ${forms.length ? `<p class="lsec">In this verse</p>${forms.map(f => gramLine(f, true)).join("")}` : ""}
-   ${sd?.mnc ? `<p class="lsec">Mounce, Concise Greek Dictionary</p>${sd.mnc.map(m => `<p>${sd.mnc.length > 1 ? `<span lang="grc">${esc(m[0])}</span> · ` : ""}${esc(m[3])}${m[2] ? ` <span class="hint">(${m[2]}× in the NT)</span>` : ""}</p>`).join("")}<p class="hint" style="font-size:12px">${esc(LEXICONS[0].credit)}</p>` : ""}
+   ${sd?.mnc ? `<p class="lsec">Mounce, Concise Greek Dictionary</p>${sd.mnc.map(m => `<p>${sd.mnc.length > 1 ? `<span lang="grc">${esc(m[0])}</span> · ` : ""}${noteRefsHTML(m[3], 40001001)}${m[2] ? ` <span class="hint">(${m[2]}× in the NT)</span>` : ""}</p>`).join("")}<p class="hint" style="font-size:12px">${esc(LEXICONS[0].credit)}</p>` : ""}
    ${(sd?.my || []).map(x => `<p class="lsec">${esc(x.name)}</p>${x.h.map(h => `<div class="lexe mylex">${h}</div>`).join("")}`).join("")}
    ${sd?.thy ? `<p class="lsec">Thayer's Greek-English Lexicon</p><div class="lexe thy">${sd.thy}</div><p class="hint" style="font-size:12px">Thayer (1889), public domain · CrossWire Bible Society</p>` : ""}
    ${ent ? `<p class="lsec">${esc(LEXICONS.find(l => l.id === (n[0] === "G" ? "grk" : "heb")).name)}</p>${ent[3] ? `<p><b>${esc(ent[3].replace(/^:\s*/, ""))}</b></p>` : ""}<div class="lexe">${ent[4]}</div>`
@@ -3676,7 +3817,7 @@ async function openWordStudy(q = {}){
   if (q.n) {
     const d = STRONGS?.[q.n] || [], [lang = q.n[0] === "G" ? "greek" : "hebrew", lemma = "", tr = "", pron = "", , der = "", def = "", kjv = ""] = d, greek = lang === "greek";
     h += `<div class="wshd"><span class="lemma" dir="${greek ? "ltr" : "rtl"}" lang="${greek ? "grc" : "hbo"}">${esc(lemma)}</span><div><b>${esc(tr)}</b> <span class="hint">${esc(pron || "")}</span><br><span class="num">${esc(q.n)} · ${greek ? "Greek" : "Hebrew"}</span></div></div>
-      ${def ? `<p>${esc(def)}</p>` : ""}${kjv ? `<p><span class="hint">The KJV renders it:</span> ${esc(kjv)}</p>` : ""}
+      ${def ? `<p>${esc(def)}</p>` : ""}${ver === "kjv" && kjv ? `<p><span class="hint">The KJV renders it:</span> ${esc(kjv)}</p>` : ""}
       <button class="link" data-wsfull>Full dictionary entry</button><div class="wsfull pl" hidden></div>`;
     const rel = [...new Set(String(der).match(/[GH]\d+/g) || [])].filter(n => n !== q.n && STRONGS?.[n]?.[1]);   // (not the grammar codes, G5600 and up)
     if (rel.length) h += `<p class="lab">Related words</p><div class="row" style="gap:6px;flex-wrap:wrap">${rel.map(n => `<button class="pchip" data-wsn="${n}">${esc(n)} ${esc(STRONGS?.[n]?.[2] || "")}</button>`).join("")}</div>`;
@@ -3955,6 +4096,21 @@ function openSermons(){
   };
 }
 
+// A reference at the start of what you typed: "Rom 5:8", "John 3:16-18 — God gave", "Psalm 23 my shepherd".
+// Returns {ref, rest} or null. A bare chapter counts only after a real book name ("Psalm 23", not "Is 5").
+function leadRef(x){
+  const ws = String(x).trim().split(/\s+/);
+  for (let n = Math.min(5, ws.length); n >= 2; n--) {
+    const head = ws.slice(0, n).join(" ").replace(/[,;:.]+$/, ""); if (!/\d/.test(ws[n - 1])) continue;
+    const r = parseRef(head); if (!r) continue;
+    const verse = /\d\s*[:.]\s*\d/.test(head), name = head.replace(/[\d\s:.–-]+$/, "").replace(/\./g, "").trim().toLowerCase();
+    if (!verse && !(name.length >= 4 && BOOKS.some(b => b[1].toLowerCase().replace(/[^a-z0-9 ]/g, "") === name || (name.length >= 4 && b[1].toLowerCase().startsWith(name))))) continue;
+    return {ref: head, rest: ws.slice(n).join(" ").replace(/^[—–\-:,;]+\s*/, "")};
+  }
+  return null;
+}
+// References inside a note are tappable (they open in a box, with a way to go there).
+function sLinks(t){ return refsHTML(String(t || "")); }
 function openSermon(id, fresh){
   const s = sermons.find(x => x.id === id); if (!s) return openSermons();
   const TYPES = s.mine ? PREP_TYPES : SERM_TYPES;
@@ -3968,13 +4124,20 @@ function openSermon(id, fresh){
     <div id="slive"></div>
     <div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" id="sallnotes">Add all to my notes</button><button class="btn sm" id="scopy">Copy outline</button><span style="flex:1"></span><button class="btn sm" id="sdel">Delete</button></div>
     <div id="sfilt"></div><div id="sitems" class="sitems"></div>
-    <div class="scomp"><div class="seg stype" role="radiogroup">${TYPES.map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <div class="scomp">${s.mine ? `<div class="seg stype" role="radiogroup">${TYPES.map(([v, l]) => `<label><input type="radio" name="stype" value="${v}"${v === type ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
       <button class="btn spick" id="spick" hidden><svg viewBox="0 0 24 24">${MICON.book}</svg>Choose a passage</button>
-      <form id="sadd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><textarea id="sx" rows="1" placeholder=""></textarea><button class="btn pri" id="saddb">Add</button></form><p class="hint" id="shint" style="margin:6px 0 0"></p></div>
+      <form id="sadd" class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><textarea id="sx" rows="1" placeholder=""></textarea><button class="btn pri" id="saddb">Add</button></form>`
+      : `<form id="sadd" class="scrow"><button type="button" class="sptt" id="spt" aria-pressed="false" title="Make the next entry a main point">Point</button><textarea id="sx" rows="1" placeholder=""></textarea><button type="button" class="sbk" id="spick" aria-label="Choose a passage" title="Choose a passage"><svg viewBox="0 0 24 24">${MICON.book}</svg></button><button class="btn pri" id="saddb">Add</button></form>`}<p class="hint" id="shint" style="margin:6px 0 0"></p></div>
 `, true);
   p.classList.add("sermon"); if (s.inbox) p.classList.add("sinbox"); if (s.mine) p.classList.add("smine");
   const box = p.querySelector("#sitems"), ta = p.querySelector("#sx");
+  let ptOn = false;
   const hintFor = () => {
+    if (!s.mine) {
+      ta.placeholder = ptOn ? "Main point, e.g. God's love is personal" : "Note or reference (Rom 5:8)";
+      const hn = p.querySelector("#shint"); hn.textContent = s.items.length ? "" : "Just type. A reference like “John 3:16” becomes a passage by itself; words after it are your comment. Tap Point for a main point. Enter adds it."; hn.hidden = !hn.textContent;
+      return;
+    }
     ta.placeholder = {point: "Main point, e.g. God's love is personal", passage: "Reference, e.g. Romans 5:8", note: "A thought, quote, question, anything", quote: "A quotation", illus: "A story or an example", apply: "What to do with it"}[type] || "";
     p.querySelector("#spick").hidden = type !== "passage";
     if (type === "passage") ta.placeholder = "Or type it, e.g. Isaiah 53:5";
@@ -3998,8 +4161,8 @@ function openSermon(id, fresh){
         <button class="mini" data-up="${i}" aria-label="Move up"${i ? "" : " disabled"}>↑</button><button class="mini" data-down="${i}" aria-label="Move down"${i < s.items.length - 1 ? "" : " disabled"}>↓</button><button class="btn sm" data-rm="${i}">Remove</button></div>
         ${it.k === "passage" ? '<p class="hint" style="margin:4px 0 0">Reference first; anything after a dash is your comment on it.</p>' : ""}</div>`;
       const body = it.k === "point" ? `<div class="spt"><span class="spn">${pn}</span><b>${esc(it.x)}</b></div>`
-        : it.k === "passage" ? `<button class="sref" data-read="${i}">${esc(refOf(it.v, it.ve))}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><p class="squote" data-q="${i}"></p>${it.x ? `<p class="sx">${esc(it.x)}</p>` : ""}`
-        : `<p class="sx ${it.k}">${it.k === "quote" ? `“${esc(it.x)}”` : it.k === "note" ? esc(it.x) : `<em>${SERM_TYPE[it.k]}</em>${esc(it.x)}`}</p>`;
+        : it.k === "passage" ? `<span class="sref xr" role="button" tabindex="0" data-ref="${it.v}" data-read="${i}">${esc(refOf(it.v, it.ve))}</span>${s.mine ? `<p class="squote" data-q="${i}"></p>` : ""}${it.x ? `<p class="sx">${sLinks(it.x, i)}</p>` : ""}`
+        : `<p class="sx ${it.k}">${it.k === "quote" ? `“${sLinks(it.x, i)}”` : it.k === "note" ? sLinks(it.x, i) : `<em>${SERM_TYPE[it.k]}</em>${sLinks(it.x, i)}`}</p>`;
       const fl = f => `<button class="sflag f-${f}${it[f] ? " on" : ""}" data-flag="${f}" data-fi="${i}" aria-pressed="${!!it[f]}" aria-label="${f === "star" ? "Star" : "Key"}" title="${f === "star" ? (it.star ? "Starred. Tap to unstar" : "Star it") : (it.key ? "Marked key. Tap to unmark" : "Mark as key")}"><svg viewBox="0 0 24 24">${SFLAG[f]}</svg></button>`;
       return `<div class="sit k-${it.k}${under && it.k !== "point" ? " under" : ""}${it.key ? " iskey" : ""}${it.star ? " isstar" : ""}" data-i="${i}"><div class="sbody" data-edit="${i}">${it.key ? '<span class="keytag">Key</span>' : ""}${body}</div>
         <div class="smeta"><small>${tm}</small><div class="sflags">${fl("star")}${fl("key")}</div><button class="snote${saved ? " on" : ""}" data-tonote="${i}" aria-label="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}" title="${saved ? "In your notes. Tap to take it out" : "Add to my notes"}"><svg viewBox="0 0 24 24">${PICON.note}</svg>${saved ? "✓" : "+"}</button></div></div>`;
@@ -4018,6 +4181,24 @@ function openSermon(id, fresh){
   const reNote = pairs => { for (const [it, n] of pairs) { notes.push(n); saveItem("notes", n); it.nid = n.id; } saveSermon(s); if (panelAlive(p)) draw(); renderText(); };
   const add = async () => {
     const x = ta.value.trim(); if (!x) { ta.focus(); return; }
+    if (!s.mine) {   // one box: a point if Point is on; a passage if it starts with a reference (more can follow: "Rom 5:8; John 3:16"); otherwise a note
+      const made = [];
+      if (ptOn) made.push({id: newId("i"), k: "point", x, at: Date.now()});
+      else {
+        let rest = x, lr;
+        while ((lr = leadRef(rest))) {
+          const r = await refRange(lr.ref); if (!r) break;
+          const it = {id: newId("i"), k: "passage", v: r.v, x: "", at: Date.now()}; if (r.ve) it.ve = r.ve; made.push(it);
+          rest = lr.rest;
+          if (!/^(?:and\s+)?(?:[1-3]\s?)?[A-Za-z]/.test(rest) || !leadRef(rest.replace(/^and\s+/i, ""))) break;
+          rest = rest.replace(/^and\s+/i, "");
+        }
+        if (made.length) made.at(-1).x = rest; else made.push({id: newId("i"), k: "note", x, at: Date.now()});
+      }
+      s.items.push(...made); saveSermon(s); ta.value = ""; grow();
+      if (ptOn) { ptOn = false; const b = p.querySelector("#spt"); b.setAttribute("aria-pressed", "false"); }
+      draw(); hintFor(); box.lastElementChild?.scrollIntoView({block: "nearest"}); ta.focus(); return;
+    }
     let it = {id: newId("i"), k: type, x, at: Date.now()};
     if (type === "passage") {
       const [ref, ...rest] = x.split(/\s+[—–-]\s+/);
@@ -4040,8 +4221,10 @@ function openSermon(id, fresh){
     for (const q of parts) { const r = await refRange(q); if (r) out.push(r.ve ? r : {v: r.v}); else toast(`“${q}” isn't a reference I know.`); }
     s.text = out; e.target.value = out.map(r => refOf(r.v, r.ve)).join("; "); saveSermon(s);
   };
-  p.querySelector(".stype").onchange = e => { type = e.target.value; LS.set("kjvmark.stype", type); hintFor(); ta.focus(); };
+  p.querySelector("#spt")?.addEventListener("click", e => { ptOn = !ptOn; e.currentTarget.setAttribute("aria-pressed", String(ptOn)); hintFor(); ta.focus(); });
+  if (p.querySelector(".stype")) p.querySelector(".stype").onchange = e => { type = e.target.value; LS.set("kjvmark.stype", type); hintFor(); ta.focus(); };
   p.onclick = e => {
+    const xr = e.target.closest(".xr[data-ref]"); if (xr) { meta(); closePanel(); goVk(+xr.dataset.ref); return; }
     const t = e.target.closest("button, [data-edit]"); if (!t || t.disabled) return;
     const d = t.dataset;
     if (t.id === "spick") { meta(); return openRefPick(s.id); }
@@ -5008,7 +5191,7 @@ const SWATCHES = ["#ffffff", "#fbf6ea", "#f6eedc", "#f1e4c6", "#eeeeeb", "#e9f2e
   "#1d3b2a", "#2e5d3a", "#2e8b57", "#7fb88f", "#138a8a", "#0f4c5c", "#0a111b", "#16212f",
   "#1d2c4c", "#2f5d8a", "#1f5fbf", "#3a9ad9", "#8fb6e8", "#2d1b4e", "#4b2a7b", "#7b3fa0"];
 const THEMES = [["auto", "Match device"], ["light", "Light"], ["sepia", "Sepia"], ["paper", "Paper"], ["dark", "Dark"], ["night", "Night blue"], ["black", "Black"]];
-const DDEF = {mode: "scroll", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on",
+const DDEF = {mode: "scroll", inter: "off", theme: "auto", font: "schoolbook", fs: 21, lh: "2.2", mw: "720", layout: "para", vn: "sup", red: "on",
   vnz: 100, vnf: "auto", vnw: "bold", vnshape: "plain", vngap: "normal", chnum: "plain", vnital: "off", vnund: "off", vnold: "off", vnwrap: "none",   // verse numbers
   reffont: "auto", refital: "off", refbold: "off", refcaps: "off", hfont: "auto", hital: "off", hund: "off",
   refline: "dotted", refbk: "full", refsep: ":", pref: "small", ntm: "dagger",                          // references
@@ -5037,6 +5220,7 @@ const hexOk = c => /^#[0-9a-f]{6}$/i.test(c || "");
 const loadedFonts = new Set(["Crimson Pro", "Inter"]);
 function applyDisplay(){
   const r = document.documentElement, st = r.style;
+  r.classList.toggle("inter", D.inter === "on"); if (D.inter === "on") interSoon();
   if (D.theme === "auto") delete r.dataset.theme; else r.dataset.theme = D.theme;
   const f = FONTS[D.font] || FONTS[DDEF.font];
   ensureFont(FONTS[D.font] ? D.font : DDEF.font);
@@ -5217,6 +5401,8 @@ function openDisplay(openRow, keepFocus){
       <p class="lab" style="margin-top:12px">Chapter title</p>${radios("dttl", [["large", "Large"], ["small", "Small"]], D.ttl)}
       <p class="lab" style="margin-top:12px">Pop-up notices</p>${radios("dnotice", [["off", "Off"], ["on", "On, with Undo"]], LS.get("kjvmark.notices", false) === true ? "on" : "off")}
       <p class="hint">Short messages at the bottom of the screen, such as “Mark removed” with a button to undo it.</p></div>
+    <div class="sec"><p class="lab">Interlinear</p>${radios("dinter", [["off", "Off"], ["on", "Hebrew and Greek under the English"]], D.inter === "on" ? "on" : "off")}
+      <p class="hint">Each word's original Hebrew or Greek, with how it sounds, under the English it's translated by. In Bibles with Strong's numbers (KJV, WEB, BSB, ASV).</p></div>
     <div class="sec"><p class="lab">Section headings</p>${radios("dheads", [["on", "Show"], ["off", "Hide"]], D.heads === "off" ? "off" : "on")}
       <p class="lab" style="margin-top:12px">Size</p>${radios("dhz", [["small", "Small"], ["normal", "Normal"], ["large", "Large"]], D.hz)}
       <p class="lab" style="margin-top:12px">Style</p>${radios("dhst", [["serif", "In the text's font"], ["caps", "Small capitals"], ["plain", "Text color"]], D.hst)}
@@ -5283,7 +5469,7 @@ function openDisplay(openRow, keepFocus){
     if (t.name === "dmode") { D.mode = t.value; applyDisplay(); const y = p.scrollTop; openDisplay(); const np = $(".panel"); if (np) np.scrollTop = y; return; }
     if (t.id === "fontfile") { importFont(t.files[0]).then(ok => { if (ok && $(".dprev")) redraw(); }); return; }
     if (t.dataset.dset) { set(t.dataset.dset, t.value); return; }
-    const map = {dmarks: "marks", dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes",
+    const map = {dmarks: "marks", dfont: "font", dlh: "lh", dmw: "mw", dlayout: "layout", dred: "red", dvn: "vn", dheads: "heads", dquotes: "quotes", dinter: "inter",
       dvnwrap: "vnwrap", dvnw: "vnw", dvnshape: "vnshape", dvngap: "vngap", dchnum: "chnum", drefbk: "refbk", drefsep: "refsep", drefline: "refline", dpref: "pref", dntm: "ntm",
       dhz: "hz", dhst: "hst", dhal: "hal", dtalign: "talign", dpstart: "pstart", dpad: "pad", dttl: "ttl"};
     if (t.name === "dtab") { dispTab = t.value; openDisplay(); return; }
